@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { CapacityWorkspace } from '@/registry/blocks/capacity-workspace/capacity-workspace'
 import { CtaSection } from '@/registry/blocks/cta-section/cta-section'
 import { FaqSection } from '@/registry/blocks/faq-section/faq-section'
 import { HeroSection } from '@/registry/blocks/hero-section/hero-section'
@@ -433,6 +434,12 @@ export function Landing({
         'Every animation has a reduced-motion path. Transforms are skipped and fades shorten when the system asks for less motion.',
       category: 'Accessibility',
     },
+    {
+      question: 'How does energy-adapted UI work?',
+      answer:
+        'Install the opt-in energy layer (energy, energy-dial, energy-check-in) to connect Iris UI to @kumbatio/energy-system. Motion calms through MotionConfig at Low and Rest, Undo toasts widen from 5 s to 20 s, non-urgent alerts hold in NotificationCenter, and AI approvals narrow their options with an explicit override. Components you do not wire stay untouched.',
+      category: 'Accessibility',
+    },
   ]
   return (
     <div className={C.page}>
@@ -457,7 +464,7 @@ export function Landing({
         primaryAction={{ label: 'Explore components', href: '/components' }}
         secondaryAction={{ label: 'Read the brand book', href: '/brand' }}
         install={[{ label: 'shadcn', command: foundationInstall }]}
-        meta={['React 19', 'Light and dark', 'Reduced motion']}
+        meta={['React 19', 'Light and dark', 'Reduced motion', 'Energy-adapted']}
       />
       <div className={C.wrap}>
         <section className={C.sec}>
@@ -479,6 +486,30 @@ export function Landing({
             <JustAdded news={news} />
           </section>
         )}
+        <section id="energy" className={C.sec}>
+          <SecHead
+            title="Interfaces that adapt to changing capacity"
+            text="Opt-in, neuroinclusive patterns powered by @kumbatio/energy-system. Move the dial and watch motion calm down, routine alerts hold quietly in the inbox, Undo windows widen, and AI approvals narrow to what fits."
+          />
+          <CapacityWorkspace defaultLevel={50} />
+          <nav aria-label="Energy-adapted pieces" className={C.chips}>
+            <Link className={C.chip} href="/components/energy">
+              Energy provider &amp; hooks
+            </Link>
+            <Link className={C.chip} href="/components/energy-dial">
+              EnergyDial
+            </Link>
+            <Link className={C.chip} href="/components/energy-check-in">
+              EnergyCheckIn
+            </Link>
+            <Link className={C.chip} href="/components/capacity-workspace">
+              CapacityWorkspace
+            </Link>
+          </nav>
+          <Link className={C.more} href="/components/capacity-workspace">
+            Inspect the energy workspace block <Arrow />
+          </Link>
+        </section>
         <section className={C.sec}>
           <SecHead
             title="Components, then complete blocks"

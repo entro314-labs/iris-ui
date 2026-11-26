@@ -141,6 +141,16 @@
       "meta": { "kind": "lib" }
     },
     {
+      "name": "energy",
+      "type": "registry:lib",
+      "title": "Energy system",
+      "description": "Opt-in cognitive capacity layer powered by @kumbatio/energy-system: IrisEnergyProvider with MotionConfig calming, localStorage and browser-extension sync, staleness check-ins, and hooks for Undo scaling, alert deferral and AI pacing.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [{ "path": "src/lib/energy.tsx", "type": "registry:lib" }],
+      "meta": { "kind": "lib", "status": "new" }
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -4505,6 +4515,54 @@
         "status": "new"
       },
       "dir": "src/registry/components/prompt-diff"
+    },
+    {
+      "name": "energy-dial",
+      "type": "registry:ui",
+      "title": "Energy dial",
+      "description": "Escape-path-preserving selector for the five discrete Kumbatio cognitive energy levels (100 Peak down to 0 Rest), built on Iris UI's neutral tokens, LevelBars and Popover.",
+      "categories": ["ai-interface"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "EnergyDial",
+        "tags": ["energy", "capacity", "accessibility", "control"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/energy-dial"
+    },
+    {
+      "name": "energy-check-in",
+      "type": "registry:ui",
+      "title": "Energy check-in",
+      "description": "A quiet, dismissible staleness check-in (Kumbatio Pattern 10) that asks once after a capacity reading ages past its threshold whether it still feels right.",
+      "categories": ["feedback"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Feedback",
+        "export": "EnergyCheckIn",
+        "tags": ["energy", "capacity", "accessibility", "check-in"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/energy-check-in"
+    },
+    {
+      "name": "capacity-workspace",
+      "type": "registry:block",
+      "title": "Capacity-aware workspace",
+      "description": "An interactive workspace block wiring IrisEnergyProvider, EnergyDial, EnergyCheckIn, ToastStack, NotificationCenter and ApprovalCard to @kumbatio/energy-system.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "CapacityWorkspace",
+        "tags": ["energy", "capacity", "ai-interface", "accessibility"],
+        "status": "new"
+      },
+      "dir": "src/registry/blocks/capacity-workspace"
     }
   ]
 }

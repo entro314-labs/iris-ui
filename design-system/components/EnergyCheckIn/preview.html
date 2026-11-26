@@ -1,0 +1,82 @@
+<!-- @dsCard group="Feedback" height=210 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>EnergyCheckIn — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: grid;
+        gap: 12px;
+        max-width: 520px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement,
+        useState = React.useState
+      function Demo() {
+        var openState = useState(true)
+        var levelState = useState(75)
+        return h(
+          React.Fragment,
+          null,
+          h('span', { className: 'ax-label' }, 'Dismissible staleness check-in · Pattern 10'),
+          openState[0]
+            ? h(A.EnergyCheckIn, {
+                open: true,
+                level: levelState[0],
+                message: 'You set your energy about 3 hours ago. Still feels right?',
+                onConfirm: function () {
+                  openState[1](false)
+                },
+                onChangeLevel: function (next) {
+                  levelState[1](next)
+                  openState[1](false)
+                },
+                onDismiss: function () {
+                  openState[1](false)
+                },
+              })
+            : h(
+                'div',
+                { className: 'ax-row' },
+                h(
+                  'span',
+                  { className: 'ax-label' },
+                  'Check-in closed (level ' + levelState[0] + ').',
+                ),
+                h(
+                  A.Button,
+                  {
+                    variant: 'secondary',
+                    size: 'xs',
+                    onClick: function () {
+                      openState[1](true)
+                    },
+                  },
+                  'Show check-in again',
+                ),
+              ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
