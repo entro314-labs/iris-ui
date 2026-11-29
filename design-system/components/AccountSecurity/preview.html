@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" height=1200 -->
+<!-- @dsCard group="Blocks" height=1360 -->
 <!doctype html>
 <html>
   <head>
@@ -61,7 +61,7 @@
           h(
             'div',
             { className: 'ax-label' },
-            'Every section · the handlers change this sample account · adding a passkey or connecting a provider asks "is it you?" first (any password but "wrong")',
+            'Every section · the handlers change this sample account · adding a passkey or connecting a provider asks "is it you?" first (any password but "wrong") · deleting the account asks about the two workspaces it owns alone',
           ),
           h(A.AccountSecurity, {
             onChangePassword: function (current) {
@@ -145,6 +145,20 @@
                 connections[1](function (list) {
                   return list.concat({ provider: provider, account: 'dafni@mail.example' })
                 })
+              })
+            },
+            // The sample account is the only owner of two workspaces: the first call answers with
+            // them, the second, which carries their ids, deletes.
+            onDeleteAccount: function (acknowledged) {
+              return soon().then(function () {
+                if (!acknowledged) {
+                  return {
+                    soleOwnerOf: [
+                      { id: 'o1', name: 'Kypseli Studio' },
+                      { id: 'o2', name: 'Dafni & Partners' },
+                    ],
+                  }
+                }
               })
             },
             onDisconnect: function (provider) {

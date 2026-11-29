@@ -69,6 +69,27 @@ export function isIdentityRequired(error: unknown) {
   return error instanceof Error && error.name === 'IdentityRequired'
 }
 
+/** An organization a person is the only owner of, as the server names it. */
+export interface OwnedOrganization {
+  id: string
+  name: string
+}
+
+/**
+ * What a delete-account handler resolves with.
+ *
+ * - Nothing: the account is deleted.
+ * - `{ confirmByEmail }`: a link went to the account's address, and the account is deleted once it is
+ *   opened.
+ * - `{ soleOwnerOf }`: nothing is deleted yet. The account is the only owner of these organizations,
+ *   which would be left with nobody to manage them. The block shows them, and calls the handler
+ *   again with their ids once the person accepts that.
+ */
+export type DeleteAccountResult =
+  | void
+  | { confirmByEmail: true }
+  | { soleOwnerOf: OwnedOrganization[] }
+
 /** The message a handler threw, or the fallback when it threw none. */
 export function authErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback

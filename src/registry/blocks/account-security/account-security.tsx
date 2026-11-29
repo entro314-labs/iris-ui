@@ -1,12 +1,18 @@
 'use client'
 
-import { KeyRound, Monitor } from 'lucide-react'
+import { Building2, KeyRound, Monitor } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { ProviderMark, isIdentityRequired, useAuthTask as useTask } from '@/lib/auth-flow'
-import type { AuthProvider, IdentityWay } from '@/lib/auth-flow'
+import type {
+  AuthProvider,
+  DeleteAccountResult,
+  IdentityWay,
+  OwnedOrganization,
+} from '@/lib/auth-flow'
 import { AccountSection as Section } from '@/registry/components/account-section/account-section'
+import { AlertDialog } from '@/registry/components/alert-dialog/alert-dialog'
 import { Badge } from '@/registry/components/badge/badge'
 import { Button } from '@/registry/components/button/button'
 import { ConfirmMorph } from '@/registry/components/confirm-morph/confirm-morph'
@@ -147,6 +153,22 @@ export interface AccountSecurityLabels {
   /** The links to the other ways the account has. */
   useIdentityWay: Record<IdentityWay, string>
   closeIdentity: string
+  deleteTitle: string
+  deleteIntro: string
+  /** The button of the section, and the answer that confirms the first question. */
+  deleteAccount: string
+  deleteQuestion: string
+  deleteWarning: string
+  /** The second question, when the account is the only owner of organizations. */
+  deleteOrganizationsQuestion: (count: number) => string
+  deleteOrganizationsWarning: string
+  /** What has to be typed before the account is deleted over those organizations. */
+  deleteOrganizationsPhrase: string
+  deleteOrganizationsPhraseLabel: (phrase: string) => string
+  deleteAnyway: string
+  /** In place of the button, once a link to confirm is on its way to the account's address. */
+  deleteEmailSent: string
+  accountDeleted: string
 }
 
 export const defaultAccountSecurityLabels: AccountSecurityLabels = {
@@ -230,6 +252,23 @@ export const defaultAccountSecurityLabels: AccountSecurityLabels = {
     passkey: 'Use a passkey',
   },
   closeIdentity: 'Cancel and close',
+  deleteTitle: 'Delete account',
+  deleteIntro: 'Remove your account and sign out everywhere. This cannot be undone.',
+  deleteAccount: 'Delete account',
+  deleteQuestion: 'Delete your account?',
+  deleteWarning:
+    'Your account, the ways you sign in and every place you are signed in are removed for good.',
+  deleteOrganizationsQuestion: (count) =>
+    count === 1
+      ? 'Leave this organization without an owner?'
+      : 'Leave these organizations without an owner?',
+  deleteOrganizationsWarning:
+    'You are the only owner. Once your account is gone, nobody can manage what is listed here. Make someone else an owner or delete it first, or go on.',
+  deleteOrganizationsPhrase: 'delete my account',
+  deleteOrganizationsPhraseLabel: (phrase) => `Type “${phrase}” to go on`,
+  deleteAnyway: 'Delete account anyway',
+  deleteEmailSent: 'We sent a link to your email address. Open it to finish deleting your account.',
+  accountDeleted: 'Your account is deleted.',
 }
 
 /**
@@ -285,6 +324,13 @@ export interface AccountSecurityProps {
    * offered. The code goes out when the person asks for it, not when the question opens.
    */
   onSendIdentityCode?: () => Promise<void>
+  /**
+   * Delete the account. Shows the delete section. Resolve with nothing once it is deleted, with `{
+   * confirmByEmail: true }` when a link to confirm went to the account's address, or with `{
+   * soleOwnerOf }` when the account is the only owner of organizations: the block lists them, asks
+   * for a typed confirmation, and calls this again with their ids.
+   */
+  onDeleteAccount?: (acknowledged?: string[]) => Promise<DeleteAccountResult>
   /** Replace any of the block's words. */
   labels?: Partial<AccountSecurityLabels>
   className?: string
@@ -818,6 +864,103 @@ function TwoFactorSection({
   )
 }
 
+/**
+ * Deleting the account: one question, and a second one that has to be typed through when the
+ * account is the only owner of organizations. Each question closes before the handler runs, so the
+ * section's button carries the wait and "is it you?" can open alone.
+ */
+function DeleteAccountSection({
+  labels,
+  onDeleteAccount,
+}: {
+  labels: AccountSecurityLabels
+  onDeleteAccount: (acknowledged?: string[]) => Promise<DeleteAccountResult>
+}) {
+  const task = useTask(labels.failed)
+  /**
+   * The organizations the server will not leave without an owner unasked. Kept while its question
+   * closes.
+   */
+  const [owned, setOwned] = useState<OwnedOrganization[]>([])
+  const [askingAboutOwned, setAskingAboutOwned] = useState(false)
+  const [outcome, setOutcome] = useState<'sent' | 'deleted' | null>(null)
+
+  function remove(acknowledged?: string[]) {
+    void task.run('delete', async () => {
+      const result = await onDeleteAccount(acknowledged)
+      if (result && 'soleOwnerOf' in result) {
+        setOwned(result.soleOwnerOf)
+        setAskingAboutOwned(true)
+        return
+      }
+      setOutcome(result && 'confirmByEmail' in result ? 'sent' : 'deleted')
+    })
+  }
+
+  return (
+    <Section
+      tone="danger"
+      title={labels.deleteTitle}
+      intro={labels.deleteIntro}
+      error={task.error}
+      action={
+        outcome === null && (
+          <AlertDialog
+            tone="danger"
+            trigger={
+              <Button type="button" variant="danger" size="sm" loading={task.busy === 'delete'}>
+                {labels.deleteAccount}
+              </Button>
+            }
+            title={labels.deleteQuestion}
+            description={labels.deleteWarning}
+            confirmLabel={labels.deleteAccount}
+            cancelLabel={labels.cancel}
+            onConfirm={() => {
+              remove()
+            }}
+          />
+        )
+      }
+    >
+      {outcome !== null && (
+        <p role="status" className="m-0 text-sm leading-body text-ink-2">
+          {outcome === 'sent' ? labels.deleteEmailSent : labels.accountDeleted}
+        </p>
+      )}
+      <AlertDialog
+        tone="danger"
+        open={askingAboutOwned}
+        onOpenChange={setAskingAboutOwned}
+        title={labels.deleteOrganizationsQuestion(owned.length)}
+        description={labels.deleteOrganizationsWarning}
+        confirmLabel={labels.deleteAnyway}
+        cancelLabel={labels.cancel}
+        confirmPhrase={labels.deleteOrganizationsPhrase}
+        confirmPhraseLabel={labels.deleteOrganizationsPhraseLabel(labels.deleteOrganizationsPhrase)}
+        onConfirm={() => {
+          remove(owned.map((organization) => organization.id))
+        }}
+      >
+        <ItemGroup divided>
+          {owned.map((organization) => (
+            <Item key={organization.id} as="li" size="sm">
+              <ItemMedia variant="icon">
+                <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>
+                  <span>{organization.name}</span>
+                </ItemTitle>
+              </ItemContent>
+            </Item>
+          ))}
+        </ItemGroup>
+      </AlertDialog>
+    </Section>
+  )
+}
+
 export function AccountSecurity({
   onChangePassword: changePassword,
   minLength = 8,
@@ -839,6 +982,7 @@ export function AccountSecurity({
   identityWays: accountWays = noWays,
   onConfirmIdentity,
   onSendIdentityCode,
+  onDeleteAccount: deleteAccount,
   labels: labelOverrides,
   className,
 }: AccountSecurityProps) {
@@ -861,6 +1005,7 @@ export function AccountSecurity({
   const onRevokeOtherSessions = identity.gate(revokeOtherSessions)
   const onConnect = identity.gate(connect)
   const onDisconnect = identity.gate(disconnect)
+  const onDeleteAccount = identity.gate(deleteAccount)
   const passkeyTask = useTask(labels.failed)
   const sessionTask = useTask(labels.failed)
   const connectionTask = useTask(labels.failed)
@@ -1056,6 +1201,10 @@ export function AccountSecurity({
             })}
           </ItemGroup>
         </Section>
+      )}
+
+      {onDeleteAccount && (
+        <DeleteAccountSection labels={labels} onDeleteAccount={onDeleteAccount} />
       )}
 
       {onConfirmIdentity && (
