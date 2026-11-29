@@ -1119,7 +1119,15 @@ export function LoginCentered({
                           if (email.trim()) setTouched(true)
                         }}
                       />
-                      <Button type="submit" className="w-full" loading={busy === 'email'}>
+                      {/* Pressing the button must not blur the field being typed in: a blur shows that
+                          field's error, the button moves down by the height of the message, and a press
+                          in its upper part is released above it, so nothing is submitted. */}
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        loading={busy === 'email'}
+                        onMouseDown={(event) => event.preventDefault()}
+                      >
                         {signingUp ? labels.createAccount : labels.sendCode}
                       </Button>
                     </form>
