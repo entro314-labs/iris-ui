@@ -92,15 +92,21 @@ export function AlertDialog({
   const [typed, setTyped] = useState('')
   const locked = confirmPhrase !== undefined && typed !== confirmPhrase
   const [error, setError] = useState<string | null>(null)
+  // Each opening starts clean, whoever opened it. A parent that controls `open` never goes through
+  // `setOpen`, and a phrase typed before a cancel must not leave the next question already answered.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) {
+      setError(null)
+      setTyped('')
+    }
+  }
   const cancelRef = useRef<HTMLButtonElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const pointerFocus = usePointerFocus(triggerRef)
   const setOpen = (next: boolean) => {
     if (openProp === undefined) setUncontrolled(next)
-    if (next) {
-      setError(null)
-      setTyped('')
-    }
     onOpenChange?.(next)
   }
   const cancel = () => {

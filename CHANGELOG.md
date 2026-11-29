@@ -255,6 +255,7 @@
 
 ### Fixed
 
+- `AlertDialog` starts each opening clean when a parent controls `open`. The typed confirmation and the last error were cleared only when the dialog opened itself, so a phrase typed before a cancel left the next question already answered, with its confirm button on.
 - `KanbanBoard` on a narrow screen: an open column takes most of the width with the next one peeking in, a long word in a title or description breaks instead of leaving the card, the description keeps its two-line clamp, and badges wrap as whole pills.
 - `OtpInput` in text mode drops spaces and dashes, so a pasted `BCDF-GHJK` fills all eight slots. `CodeBlock` shows markdown and plain text as written instead of colouring stray words. `TableOfContents` lands a chosen heading below its `scroll-margin-top`. `ActivityHeatmap` lets its actions shrink and wrap on a phone, and builds under Cloudflare Workers' DOM typings.
 - `CodeBlock` line numbers of four digits and more no longer spill out of the gutter: it widens with the highest line number, and a number never breaks across lines.
