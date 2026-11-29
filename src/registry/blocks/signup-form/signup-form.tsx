@@ -767,7 +767,15 @@ export function SignupForm({
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  <Button className="w-full" type="submit" loading={busy === 'form'}>
+                  {/* Pressing the button must not blur the field being typed in: a blur shows
+                      that field's error, the button moves down by the height of the message,
+                      and a press near its top edge is released above it, so nothing is submitted. */}
+                  <Button
+                    className="w-full"
+                    type="submit"
+                    loading={busy === 'form'}
+                    onMouseDown={(event) => event.preventDefault()}
+                  >
                     {labels.submit}
                   </Button>
                 </form>
