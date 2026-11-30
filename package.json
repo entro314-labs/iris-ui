@@ -29,11 +29,11 @@
     "@kumbatio/energy-system": "3.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "glimm": "^0.4.1",
+    "glimm": "^0.5.0",
     "iconoir-react": "^7.12.2",
     "liveline": "^0.0.7",
-    "lucide-react": "^1.77.0",
-    "marked": "^18.2.1",
+    "lucide-react": "^1.84.0",
+    "marked": "^18.4.0",
     "motion": "^14.14.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
@@ -45,13 +45,13 @@
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.1",
     "pngjs": "^7.0.0",
@@ -61,5 +61,5 @@
   "engines": {
     "node": ">=22.23"
   },
-  "packageManager": "pnpm@12.22.0"
+  "packageManager": "pnpm@12.25.1"
 }

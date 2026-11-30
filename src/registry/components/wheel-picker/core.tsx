@@ -924,8 +924,10 @@ function WheelPicker<T extends WheelPickerValue>({
   }, [value, valueProp, options]) // selected value is changed when options are changed
 
   // Determine tabIndex: if in group, only active picker is focusable
+  // oxlint-disable-next-line react/refs -- the group assigns this index when the wheel registers, and its activeIndex change re-renders the wheel
   const pickerIndex = pickerIndexRef.current
   const activeIndex = group?.activeIndex ?? -1
+  // oxlint-disable-next-line react/refs -- pickerIndex above, read from the registration ref
   const tabIndex = group && pickerIndex !== -1 ? (activeIndex === pickerIndex ? 0 : -1) : 0
 
   // Iris addition: the focusable wheel is a spinbutton, so the chosen option is announced by name.

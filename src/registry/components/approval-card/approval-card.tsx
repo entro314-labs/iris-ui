@@ -279,6 +279,7 @@ export default function ApprovalCard({
     const withAnim = measured.current
     measured.current = true
     sync(withAnim)
+    // oxlint-disable-next-line react/set-state-in-effect -- the viewport height is measured from the DOM before paint, so it cannot be derived during render
     setReady(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qi, answers, custom, open, sent])

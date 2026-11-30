@@ -347,6 +347,7 @@ export const CookieConsent = forwardRef<CookieConsentHandle, CookieConsentProps>
       if (loaded || !storageKey) return
       const stored = readCookieConsent(storageKey, version)
       // Storage is only readable after hydration; this runs once to seed the saved choice.
+      // oxlint-disable-next-line react/set-state-in-effect -- storage is read on the client only, after hydration, so the server and first client render match
       if (stored) setInternal(stored.value)
       setLoaded(true)
     }, [loaded, storageKey, version])

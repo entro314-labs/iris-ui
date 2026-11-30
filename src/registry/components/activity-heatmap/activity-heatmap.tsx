@@ -1250,7 +1250,7 @@ export function ActivityHeatmap({
     const ring = ringRef.current
     if (ring && ringShown && !ringWasShown.current) {
       ring.style.transitionProperty = 'opacity'
-      void ring.offsetWidth
+      ring.getBoundingClientRect()
       ring.style.transitionProperty = ''
     }
     ringWasShown.current = ringShown
