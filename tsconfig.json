@@ -60,7 +60,6 @@
     "global.d.ts",
     "proxy.ts",
     "instrumentation.ts",
-    "playwright.config.ts",
     "tailwind.config.ts",
     "postcss.config.mjs",
     "src/**/*",
@@ -78,7 +77,6 @@
     "out",
     "build",
     "dist",
-    "coverage",
     "public",
     "docker",
     "_archived",
@@ -87,12 +85,6 @@
     ".claude",
     ".cursor",
     ".github",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "**/__tests__/**",
-    "**/__mocks__/**",
     "**/*.stories.ts",
     "**/*.stories.tsx"
   ]
