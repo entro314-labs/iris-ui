@@ -119,6 +119,11 @@ export interface KanbanBoardProps<T extends KanbanItem = KanbanItem> {
    * opened longest ago fold first, and the first column last.
    */
   maxOpen?: number
+  /**
+   * The most cards a column shows. Past it the column stops at the bottom of that card and its
+   * cards scroll inside it, the edges shaded where there is more to see.
+   */
+  maxVisible?: number
   /** Accessible name of the board, such as “Tasks”. */
   label?: string
   className?: string
@@ -194,8 +199,8 @@ export function dropIndex(
  * and draws a line where it would land; ⌥/Alt with the arrow keys moves the focused card to the
  * neighbouring column or along its own, and a polite live region says where it went. Locked and
  * collapsed columns refuse cards. Each column counts its cards, warns past its WIP limit, collapses
- * to a strip, and can take a new card at its foot. Cards glide to their new place; with reduced
- * motion they are simply there.
+ * to a strip, can take a new card at its foot, and with `maxVisible` scrolls past that many cards.
+ * Cards glide to their new place; with reduced motion they are simply there.
  */
 export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   columns,
@@ -206,6 +211,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   cardActions,
   onOpen,
   maxOpen,
+  maxVisible,
   label = 'Board',
   className,
 }: KanbanBoardProps<T>) {
@@ -216,6 +222,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   const focusNext = useRef<string | null>(null)
   const press = useRef<Press | null>(null)
   const ghost = useRef<HTMLDivElement>(null)
+  const lists = useRef(new Map<string, HTMLElement>())
   /**
    * Where a card was on screen before it was mounted afresh in another place, so it can glide from
    * there.
@@ -274,6 +281,34 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
     if (!node) return
     focusNext.current = null
     if (document.activeElement !== node) node.focus({ preventScroll: true })
+    // In a column that scrolls, the card may have moved out of its view. Offsets, not
+    // scrollIntoView: a gliding card's box is still drawn where it was.
+    const list = node.parentElement
+    if (!list || list.scrollHeight <= list.clientHeight) return
+    const top = node.offsetTop - 8
+    const bottom = node.offsetTop + node.offsetHeight + 8
+    if (top < list.scrollTop) list.scrollTop = top
+    else if (bottom > list.scrollTop + list.clientHeight)
+      list.scrollTop = bottom - list.clientHeight
+  })
+
+  // A column past `maxVisible` cards is as tall as its first `maxVisible` (and the slot of a
+  // lifted card), measured again whenever one of them changes size.
+  useLayoutEffect(() => {
+    if (maxVisible === undefined) return
+    const fit = () => {
+      for (const list of lists.current.values()) {
+        const rows = list.querySelectorAll<HTMLElement>(':scope > li:not([data-kanban-line])')
+        const last = rows.length > maxVisible ? rows[maxVisible - 1] : undefined
+        const padding = Number.parseFloat(getComputedStyle(list).paddingBottom)
+        list.style.maxHeight = last ? `${last.offsetTop + last.offsetHeight + padding}px` : ''
+      }
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    for (const list of lists.current.values())
+      for (const row of list.children) observer.observe(row)
+    return () => observer.disconnect()
   })
 
   /**
@@ -511,6 +546,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
           const sourceIndex = dragged && dragged.column === column.id ? list.indexOf(dragged) : -1
           const line = target && !refused && target.index !== sourceIndex ? target.index : -1
           const others = list.filter((item) => item.id !== drag?.id)
+          const capped = maxVisible !== undefined && list.length > maxVisible
           const headingId = `${uid}-${column.id}`
           const toggle = () =>
             setOpened((current) => {
@@ -546,9 +582,17 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
                 onToggle={toggle}
               />
               {!isCollapsed && (
-                <ul
+                <motion.ul
+                  ref={(node) => {
+                    if (node) lists.current.set(column.id, node)
+                    else lists.current.delete(column.id)
+                  }}
                   id={`${headingId}-cards`}
-                  className="relative m-0 flex list-none flex-col gap-2 px-2 pb-2"
+                  layoutScroll={capped}
+                  className={cn(
+                    'relative m-0 flex list-none flex-col gap-2 px-2 pb-2',
+                    capped && 'overflow-y-auto overscroll-y-contain scroll-fade-y *:shrink-0',
+                  )}
                 >
                   {/* popLayout takes a leaving card out of the flow at once, so the cards below close the gap as it fades. */}
                   <AnimatePresence initial={false} custom={alive} mode="popLayout">
@@ -590,17 +634,18 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
                       {target && !refused ? 'Move here' : column.locked ? 'Locked' : 'Nothing here'}
                     </li>
                   )}
-                  {onCreate && !column.locked && (
-                    <li className="list-none">
-                      <NewCard
-                        column={column}
-                        onCreate={onCreate}
-                        announce={announce}
-                        reduced={reduced}
-                      />
-                    </li>
-                  )}
-                </ul>
+                </motion.ul>
+              )}
+              {!isCollapsed && onCreate && !column.locked && (
+                // Outside the list, so it stays in view when the cards scroll.
+                <div className="px-2 pb-2">
+                  <NewCard
+                    column={column}
+                    onCreate={onCreate}
+                    announce={announce}
+                    reduced={reduced}
+                  />
+                </div>
               )}
             </div>
           )
@@ -897,7 +942,13 @@ function ColumnHeader({
 
 function DropLine() {
   // Net zero height inside the 8px gap, so nothing shifts while the line moves.
-  return <li aria-hidden="true" className="my-[-5px] h-0.5 list-none rounded-full bg-accent" />
+  return (
+    <li
+      aria-hidden="true"
+      data-kanban-line=""
+      className="my-[-5px] h-0.5 list-none rounded-full bg-accent"
+    />
+  )
 }
 
 function Slot() {
