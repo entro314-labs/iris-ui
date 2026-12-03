@@ -1,5 +1,6 @@
 'use client'
 
+import { KeyRound } from 'lucide-react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import type { Transition, Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -18,6 +19,7 @@ import { PasswordField } from '@/registry/components/password-field/password-fie
 export interface SignupDetails {
   name: string
   email: string
+  /** Empty with `credential: 'passkey'`, where the form asks for none. */
   password: string
   productUpdates: boolean
 }
@@ -94,6 +96,18 @@ export interface SignupFormLabels {
   /** The names of the button that shows and hides the password. */
   showPassword: string
   hidePassword: string
+  /** The step that offers a passkey, with `credential: 'passkey'`. */
+  passkeyTitle: string
+  passkeyIntro: string
+  createPasskey: string
+  passkeyLater: string
+  /** `onCreatePasskey` failed without a message of its own. */
+  passkeyFailed: string
+  creatingPasskey: string
+  /** The row of the last step, and its two answers. */
+  passkeyRow: string
+  passkeyAdded: string
+  passkeySkipped: string
 }
 
 export const defaultSignupFormLabels: SignupFormLabels = {
@@ -157,6 +171,16 @@ export const defaultSignupFormLabels: SignupFormLabels = {
   signInHint: 'Sign in opens in your app',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+  passkeyTitle: 'Add a passkey',
+  passkeyIntro:
+    'Sign in with your fingerprint, your face or your screen lock. Without a passkey you sign in with a code we email you.',
+  createPasskey: 'Create a passkey',
+  passkeyLater: 'Not now',
+  passkeyFailed: "We couldn't create a passkey. Try again, or leave it for now.",
+  creatingPasskey: 'Waiting for your passkey',
+  passkeyRow: 'Passkey',
+  passkeyAdded: 'Added',
+  passkeySkipped: 'Not added',
 }
 
 /**
@@ -187,8 +211,21 @@ export interface SignupFormProps {
   /** Check the code of a `{ confirmEmail: 'code' }` answer. */
   onConfirmCode?: (email: string, code: string) => Promise<void>
   /**
-   * Called once the account is ready: created, and confirmed when that was asked for. Go on to your
-   * app from here.
+   * What the account signs in with. With `'passkey'` the form asks for no password: after the
+   * details, and the emailed code when your handlers ask for one, a last step offers to create a
+   * passkey. That step can be skipped, so your sign in has to offer another way in, such as an
+   * emailed code. Single sign-on goes past it.
+   */
+  credential?: 'password' | 'passkey'
+  /**
+   * Create the passkey, for `credential: 'passkey'`. It is called from the button's own press,
+   * which is what lets a browser open its passkey sheet. Throw to show a message and offer the
+   * button again.
+   */
+  onCreatePasskey?: () => Promise<void>
+  /**
+   * Called once the account is ready: created, confirmed when that was asked for, and past the
+   * passkey step when there is one. Go on to your app from here.
    */
   onSignUp?: (account: { name: string; email: string }, method: 'Email' | AuthProvider) => void
   /** Send the confirmation again. Adds the button that asks for it. */
@@ -210,7 +247,7 @@ export interface SignupFormProps {
 }
 
 type Field = 'name' | 'email' | 'password'
-type Step = 'form' | 'confirm' | 'done'
+type Step = 'form' | 'confirm' | 'passkey' | 'done'
 interface StepCustom {
   direction: number
   reduce: boolean
@@ -233,11 +270,12 @@ const providerColumns: Partial<Record<number, string>> = {
   3: 'grid-cols-3',
 }
 
-function getErrors(name: string, email: string, password: string, labels: SignupFormLabels) {
+/** `password` is left out for a form that asks for none. */
+function getErrors(name: string, email: string, password: string | null, labels: SignupFormLabels) {
   return {
     name: name.trim().length < 2 ? labels.nameMissing : '',
     email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? labels.emailInvalid : '',
-    password: password.length < 8 ? labels.passwordShort : '',
+    password: password !== null && password.length < 8 ? labels.passwordShort : '',
   }
 }
 
@@ -363,6 +401,8 @@ export function SignupForm({
   providers = defaultProviders,
   onProvider,
   onConfirmCode,
+  credential = 'password',
+  onCreatePasskey,
   onResendConfirmation,
   onSignUp,
   onSignIn,
@@ -379,6 +419,7 @@ export function SignupForm({
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
   const confirmRef = useRef<HTMLHeadingElement>(null)
+  const passkeyRef = useRef<HTMLHeadingElement>(null)
   const doneRef = useRef<HTMLHeadingElement>(null)
   const timers = useRef<number[]>([])
   const [step, setStep] = useState<Step>('form')
@@ -393,18 +434,25 @@ export function SignupForm({
     password: false,
   })
   const [submitted, setSubmitted] = useState(false)
-  const [busy, setBusy] = useState<null | 'form' | 'code' | 'resend' | AuthProvider>(null)
+  const [busy, setBusy] = useState<null | 'form' | 'code' | 'resend' | 'passkey' | AuthProvider>(
+    null,
+  )
   const [method, setMethod] = useState<'Email' | AuthProvider>('Email')
   const [submitError, setSubmitError] = useState('')
   const [confirm, setConfirm] = useState<'link' | 'code'>('link')
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
+  const [passkeyError, setPasskeyError] = useState('')
+  const [passkeyAdded, setPasskeyAdded] = useState(false)
   const [status, setStatus] = useState('')
   const { track, height } = useStepHeight(step, reduce)
   /** One handler makes the block real: from then on single sign-on is not simulated. */
   const live = !!(onSubmit ?? onProvider)
   const offered = !live || onProvider ? providers : []
-  const errors = getErrors(name, email, password, labels)
+  const withPassword = credential === 'password'
+  /** A live block offers the passkey step only when it was given the handler that makes one. */
+  const offersPasskey = !withPassword && (!live || !!onCreatePasskey)
+  const errors = getErrors(name, email, withPassword ? password : null, labels)
   const score = passwordScore(password)
   const visibleError = (field: Field) => (touched[field] || submitted ? errors[field] : '')
   const passwordError = visibleError('password')
@@ -422,6 +470,7 @@ export function SignupForm({
   }, [])
   useEffect(() => {
     if (step === 'confirm') confirmRef.current?.focus()
+    if (step === 'passkey') passkeyRef.current?.focus()
     if (step === 'done') doneRef.current?.focus()
   }, [step])
 
@@ -443,6 +492,23 @@ export function SignupForm({
     onSignUp?.(given ?? { name: name.trim(), email: email.trim() }, how)
   }
 
+  /**
+   * The account exists. A form that asks for no password offers a passkey first, and the app is
+   * told after that step.
+   */
+  function ready(how: 'Email' | AuthProvider, given?: { name: string; email: string }) {
+    if (!offersPasskey || how !== 'Email') {
+      complete(how, given)
+      return
+    }
+    setBusy(null)
+    setMethod(how)
+    setPasskeyError('')
+    setDirection(1)
+    setStep('passkey')
+    setStatus(labels.passkeyTitle)
+  }
+
   /** Takes a handler's answer: the address still has to be confirmed, or the account is ready. */
   function settle(result: SignUpResult, how: 'Email' | AuthProvider) {
     if (!result || !('confirmEmail' in result)) {
@@ -450,7 +516,7 @@ export function SignupForm({
         setName(result.account.name)
         setEmail(result.account.email)
       }
-      complete(how, result?.account)
+      ready(how, result?.account)
       return
     }
     setBusy(null)
@@ -468,7 +534,7 @@ export function SignupForm({
     if (busy) return
     setSubmitted(true)
     setSubmitError('')
-    const nextErrors = getErrors(name, email, password, labels)
+    const nextErrors = getErrors(name, email, withPassword ? password : null, labels)
     const firstInvalid = (Object.keys(nextErrors) as Field[]).find((field) => nextErrors[field])
     if (firstInvalid) {
       ;({ name: nameRef, email: emailRef, password: passwordRef })[firstInvalid].current?.focus()
@@ -481,7 +547,7 @@ export function SignupForm({
         onSubmit?.({
           name: name.trim(),
           email: email.trim(),
-          password,
+          password: withPassword ? password : '',
           productUpdates: productUpdatesChoice && productUpdates,
         }),
         new Promise((resolve) => window.setTimeout(resolve, 700)),
@@ -532,7 +598,7 @@ export function SignupForm({
     setBusy('code')
     setStatus(labels.checkingCode)
     onConfirmCode(email.trim(), value).then(
-      () => complete(method),
+      () => ready(method),
       (err: unknown) => {
         const message = authErrorMessage(err, labels.codeMismatch)
         setBusy(null)
@@ -569,6 +635,37 @@ export function SignupForm({
     )
   }
 
+  /** Runs from the press itself: a browser opens its passkey sheet only for one. */
+  function createPasskey() {
+    if (busy) return
+    setBusy('passkey')
+    setPasskeyError('')
+    setStatus(labels.creatingPasskey)
+    const made = onCreatePasskey
+      ? onCreatePasskey()
+      : new Promise<void>((resolve) => {
+          timers.current.push(window.setTimeout(resolve, 900))
+        })
+    made.then(
+      () => {
+        setPasskeyAdded(true)
+        complete('Email')
+      },
+      (err: unknown) => {
+        const message = authErrorMessage(err, labels.passkeyFailed)
+        setBusy(null)
+        setPasskeyError(message)
+        setStatus(message)
+      },
+    )
+  }
+
+  function skipPasskey() {
+    if (busy) return
+    setPasskeyAdded(false)
+    complete('Email')
+  }
+
   /** Back to the form with the details kept, to correct the address. */
   function editDetails() {
     if (busy) return
@@ -585,6 +682,8 @@ export function SignupForm({
     setTouched({ name: false, email: false, password: false })
     setSubmitted(false)
     setSubmitError('')
+    setPasskeyError('')
+    setPasskeyAdded(false)
     setDirection(-1)
     setStep('form')
     setStatus(labels.startAgain)
@@ -684,56 +783,58 @@ export function SignupForm({
                     error={visibleError('email')}
                     readOnly={!!busy}
                   />
-                  <div className="grid min-w-0">
-                    <PasswordField
-                      ref={passwordRef}
-                      label={labels.password}
-                      messages={labels}
-                      name="password"
-                      autoComplete="new-password"
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      onBlur={() => {
-                        if (password) markTouched('password')
-                      }}
-                      aria-invalid={passwordError ? true : undefined}
-                      aria-describedby={feedbackId}
-                      readOnly={!!busy}
-                    />
-                    <div className="mt-2 flex min-h-[18px] items-center justify-between gap-3 text-xs leading-body">
-                      <span
-                        id={feedbackId}
-                        className={cn(
-                          'relative min-w-0 flex-1 *:block',
-                          passwordError ? 'text-red' : 'text-ink-3',
-                        )}
-                        data-error={passwordError ? true : undefined}
-                        role={passwordError ? 'alert' : undefined}
-                      >
-                        <AnimatePresence mode="popLayout" initial={false}>
-                          <motion.span key={feedback.key} {...swap(reduce)}>
-                            {feedback.text}
-                          </motion.span>
-                        </AnimatePresence>
-                      </span>
-                      <span
-                        className="flex flex-none gap-[3px]"
-                        data-level={score}
-                        aria-hidden="true"
-                      >
-                        {[1, 2, 3, 4].map((bar) => (
-                          <span
-                            key={bar}
-                            className={cn(
-                              'h-[3px] w-5 rounded-full transition-[background-color] duration-fast ease-standard motion-reduce:transition-none @max-[380px]/signup:w-3.5',
-                              bar <= score ? (meterTone[score] ?? 'bg-accent') : 'bg-line',
-                            )}
-                            data-on={bar <= score || undefined}
-                          />
-                        ))}
-                      </span>
+                  {withPassword && (
+                    <div className="grid min-w-0">
+                      <PasswordField
+                        ref={passwordRef}
+                        label={labels.password}
+                        messages={labels}
+                        name="password"
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        onBlur={() => {
+                          if (password) markTouched('password')
+                        }}
+                        aria-invalid={passwordError ? true : undefined}
+                        aria-describedby={feedbackId}
+                        readOnly={!!busy}
+                      />
+                      <div className="mt-2 flex min-h-[18px] items-center justify-between gap-3 text-xs leading-body">
+                        <span
+                          id={feedbackId}
+                          className={cn(
+                            'relative min-w-0 flex-1 *:block',
+                            passwordError ? 'text-red' : 'text-ink-3',
+                          )}
+                          data-error={passwordError ? true : undefined}
+                          role={passwordError ? 'alert' : undefined}
+                        >
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            <motion.span key={feedback.key} {...swap(reduce)}>
+                              {feedback.text}
+                            </motion.span>
+                          </AnimatePresence>
+                        </span>
+                        <span
+                          className="flex flex-none gap-[3px]"
+                          data-level={score}
+                          aria-hidden="true"
+                        >
+                          {[1, 2, 3, 4].map((bar) => (
+                            <span
+                              key={bar}
+                              className={cn(
+                                'h-[3px] w-5 rounded-full transition-[background-color] duration-fast ease-standard motion-reduce:transition-none @max-[380px]/signup:w-3.5',
+                                bar <= score ? (meterTone[score] ?? 'bg-accent') : 'bg-line',
+                              )}
+                              data-on={bar <= score || undefined}
+                            />
+                          ))}
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  )}
                   {productUpdatesChoice && (
                     <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)-18px)/-2)]">
                       <Checkbox
@@ -865,6 +966,49 @@ export function SignupForm({
                 </div>
               </motion.div>
             )}
+            {step === 'passkey' && (
+              <motion.div
+                key="passkey"
+                className={stepClass}
+                custom={custom}
+                variants={stepMotion}
+                initial="enter"
+                animate="center"
+                exit="exit"
+              >
+                <div className={headingClass}>
+                  <h2 ref={passkeyRef} tabIndex={-1}>
+                    {labels.passkeyTitle}
+                  </h2>
+                  <p>{labels.passkeyIntro}</p>
+                </div>
+                {passkeyError && (
+                  <p role="alert" className="mx-0 mt-0 mb-4 text-xs leading-body text-red">
+                    {passkeyError}
+                  </p>
+                )}
+                <div className="grid gap-2">
+                  <Button
+                    type="button"
+                    className="w-full"
+                    loading={busy === 'passkey'}
+                    onClick={createPasskey}
+                  >
+                    <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
+                    {labels.createPasskey}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full"
+                    aria-disabled={busy === 'passkey' || undefined}
+                    onClick={skipPasskey}
+                  >
+                    {labels.passkeyLater}
+                  </Button>
+                </div>
+              </motion.div>
+            )}
             {step === 'done' && (
               <motion.div
                 key="done"
@@ -934,6 +1078,12 @@ export function SignupForm({
                     <dt>{labels.signedUpWith}</dt>
                     <dd>{method === 'Email' ? labels.methodEmail : method}</dd>
                   </div>
+                  {offersPasskey && method === 'Email' && (
+                    <div>
+                      <dt>{labels.passkeyRow}</dt>
+                      <dd>{passkeyAdded ? labels.passkeyAdded : labels.passkeySkipped}</dd>
+                    </div>
+                  )}
                   {productUpdatesChoice && (
                     <div>
                       <dt>{labels.productUpdatesRow}</dt>
