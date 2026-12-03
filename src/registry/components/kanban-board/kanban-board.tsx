@@ -384,13 +384,10 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
             move(item.id, column.id, inColumn(order, column.id).length, true, true),
           ),
       }))
-    const own = cardActions(item)
-    return [
-      ...moves,
-      ...own.map((action, k) =>
-        k === 0 && moves.length ? { ...action, separatorBefore: true } : action,
-      ),
-    ]
+    // The owner's actions follow the moves behind a separator, set on a copy of the first.
+    const [first, ...rest] = cardActions(item)
+    if (!first) return moves
+    return [...moves, moves.length ? { ...first, separatorBefore: true } : first, ...rest]
   }
 
   function onCardKeyDown(event: KeyboardEvent<HTMLElement>, item: T) {
@@ -587,10 +584,10 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
           const headingId = `${uid}-${column.id}`
           const toggle = () =>
             setOpened((current) => {
-              const others = current.filter((id) => id !== column.id)
+              const remaining = current.filter((id) => id !== column.id)
               return isCollapsed
-                ? [...others, column.id].slice(maxOpen === undefined ? 0 : -maxOpen)
-                : others
+                ? [...remaining, column.id].slice(maxOpen === undefined ? 0 : -maxOpen)
+                : remaining
             })
           return (
             <div
@@ -1049,18 +1046,18 @@ function NewCard({
         event.preventDefault()
         const value = title.trim()
         if (!value || busy) return
-        const done = () => {
+        const added = () => {
           setBusy(false)
           setTitle('')
           announce(`Added ${value} to ${column.label}.`)
         }
         const result = onCreate(column.id, value)
         if (!(result instanceof Promise)) {
-          done()
+          added()
           return
         }
         setBusy(true)
-        result.then(done, () => {
+        result.then(added, () => {
           setBusy(false)
           announce(`Could not add ${value} to ${column.label}.`)
         })
