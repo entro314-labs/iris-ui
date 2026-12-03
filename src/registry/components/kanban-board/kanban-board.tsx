@@ -157,6 +157,10 @@ const dots: Record<KanbanTone, string> = {
 }
 /** Pointer travel, in px, before a press becomes a drag; a shorter press is a click. */
 const THRESHOLD = 4
+/** How near, in px, a lifted card must come to a scrolling column's edge to scroll it. */
+const EDGE = 48
+/** The most a column scrolls per frame while a card is held at its very edge, in px. */
+const EDGE_SPEED = 14
 const SHORTCUTS = 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown'
 const standard = [...motionTokens.ease.standard] as [number, number, number, number]
 const INTERACTIVE = "a,button,input,textarea,select,label,[contenteditable='true']"
@@ -436,6 +440,38 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
         .map((node) => node.getBoundingClientRect())
       return { column: id, index: dropIndex(y, rects) }
     }
+    const retarget = (x: number, y: number) => {
+      const target = hit(x, y)
+      setDrag((value) =>
+        value && (value.target?.column !== target?.column || value.target?.index !== target?.index)
+          ? { ...value, target }
+          : value,
+      )
+    }
+    // A lifted card held near the top or bottom edge of a column whose cards scroll scrolls them,
+    // faster the closer it is, for as long as it stays there.
+    let pointer: { x: number; y: number } | null = null
+    let frame = 0
+    const scrollColumn = () => {
+      frame = 0
+      if (!pointer || !press.current?.started) return
+      const { x, y } = pointer
+      const column = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-kanban-column]')
+      const list = column ? lists.current.get(column.dataset.kanbanColumn ?? '') : undefined
+      if (!list || list.scrollHeight <= list.clientHeight) return
+      const rect = list.getBoundingClientRect()
+      const pull =
+        y < rect.top + EDGE
+          ? -(rect.top + EDGE - y) / EDGE
+          : y > rect.bottom - EDGE
+            ? (y - rect.bottom + EDGE) / EDGE
+            : 0
+      const before = list.scrollTop
+      list.scrollTop += Math.round(Math.max(-1, Math.min(1, pull)) * EDGE_SPEED)
+      if (list.scrollTop === before) return
+      retarget(x, y)
+      frame = requestAnimationFrame(scrollColumn)
+    }
     const onPointerMove = (event: PointerEvent) => {
       const current = press.current
       if (!current) return
@@ -451,16 +487,16 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
         setDrag({ id: current.id, width: rect.width / scale, target: null })
       }
       place(event.clientX, event.clientY)
-      const target = hit(event.clientX, event.clientY)
-      setDrag((value) =>
-        value && (value.target?.column !== target?.column || value.target?.index !== target?.index)
-          ? { ...value, target }
-          : value,
-      )
+      retarget(event.clientX, event.clientY)
+      pointer = { x: event.clientX, y: event.clientY }
+      if (!frame) frame = requestAnimationFrame(scrollColumn)
     }
     const end = (drop: boolean) => {
       const current = press.current
       press.current = null
+      pointer = null
+      cancelAnimationFrame(frame)
+      frame = 0
       if (!current?.started) return
       const target = latest.current.drag?.target
       focusNext.current = current.id
@@ -487,6 +523,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerCancel)
       window.removeEventListener('keydown', onKey)
+      cancelAnimationFrame(frame)
     }
   }, [ghostX, ghostY, latest])
 
