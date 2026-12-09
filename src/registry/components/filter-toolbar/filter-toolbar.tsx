@@ -106,8 +106,8 @@ export interface FilterMenuProps {
    */
   onSelect: (filter: FilterChip, field: FilterField, option: FilterOption) => void
   /**
-   * Called with the chip of a value of a `multiple` field that was turned off. A toolbar's Add
-   * filter removes that chip itself; a menu used alone must handle this.
+   * Called with the chip of a value of a `multiple` field that was turned off: the one in `active`.
+   * A toolbar's Add filter removes that chip itself; a menu used alone must handle this.
    */
   onDeselect?: (filter: FilterChip, field: FilterField, option: FilterOption) => void
   /**
@@ -1064,7 +1064,11 @@ export function FilterMenu({
         field: field.id,
         option: option.value,
       }
-      if (row.checked) onDeselect?.(chip, field, option)
+      // The chip to take away is the caller's own, which may not carry the id built above.
+      const picked = active.find(
+        (filter) => filter.field === field.id && filter.option === option.value,
+      )
+      if (picked) onDeselect?.(picked, field, option)
       else onSelect(chip, field, option)
       return
     }
