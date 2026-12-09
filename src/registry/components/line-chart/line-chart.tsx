@@ -127,10 +127,15 @@ export interface LineChartProps {
   unit?: string
   /** Plot height in pixels. The width follows the container. */
   height?: number
-  /** Formats values in the tooltip and data table. */
+  /** Formats values in the tooltip and data table. Defaults to a grouped number in `locale`. */
   formatValue?: (value: number, series: LineChartSeries) => string
-  /** Formats the value axis. Defaults to a compact number, such as 1.2K. */
+  /** Formats the value axis. Defaults to a compact number in `locale`, such as 1.2K. */
   formatTick?: (value: number) => string
+  /**
+   * The BCP 47 language tag the default number formats follow ("el-GR": 1.234,5), also the decimal
+   * mark of the percentage in the baseline reading. "en-US" by default.
+   */
+  locale?: string
   /** Controlled hidden series keys. */
   hiddenSeries?: string[]
   defaultHiddenSeries?: string[]
@@ -214,8 +219,12 @@ const PALETTE = [
   'color-mix(in oklab, var(--ink) 46%, var(--surface))',
   'color-mix(in oklab, var(--ink) 26%, var(--surface))',
 ]
-const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
-const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+/** The number formats the chart falls back on when `formatValue` and `formatTick` are not given. */
+const numberFormats = (locale: string) => ({
+  grouped: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+  compact: new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }),
+  percent: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+})
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 const colorOf = (series: LineChartSeries, index: number) =>
   series.color ?? PALETTE[Math.min(index, PALETTE.length - 1)]
@@ -404,8 +413,6 @@ function axisPicks(data: Array<{ axisLabel?: string }>, width: number) {
     .toReversed()
 }
 
-const DEFAULT_FORMAT_TICK: NonNullable<LineChartProps['formatTick']> = (value) =>
-  compact.format(value)
 const DEFAULT_ODDS: NonNullable<LineChartProps['forecastOdds']> = (share) =>
   share < 0.34 ? 'Likely' : share < 0.7 ? 'Possible' : 'A long shot'
 
@@ -416,7 +423,8 @@ export function LineChart({
   unit = '',
   height = 220,
   formatValue,
-  formatTick = DEFAULT_FORMAT_TICK,
+  formatTick,
+  locale = 'en-US',
   hiddenSeries,
   defaultHiddenSeries,
   onHiddenSeriesChange,
@@ -437,6 +445,7 @@ export function LineChart({
   className,
 }: LineChartProps) {
   const labels = { ...defaultLabels, ...givenLabels }
+  const numbers = useMemo(() => numberFormats(locale), [locale])
   const reduced = useReducedMotionSafe()
   const figure = useRef<HTMLElement>(null)
   const plot = useRef<HTMLDivElement>(null)
@@ -901,7 +910,7 @@ export function LineChart({
   }
 
   const format = (value: number, line: LineChartSeries) =>
-    `${formatValue ? formatValue(value, line) : grouped.format(value)}${unit ? ` ${unit}` : ''}`
+    `${formatValue ? formatValue(value, line) : numbers.grouped.format(value)}${unit ? ` ${unit}` : ''}`
   const reading = index === null ? null : (data[index] ?? null)
   const first = series[0]
   const aheadAt =
@@ -918,7 +927,7 @@ export function LineChart({
     const from = anchorDatum.values[first.key] ?? 0,
       diff = (reading.values[first.key] ?? 0) - from
     const sign = diff < 0 ? '−' : '+'
-    against = `${sign}${format(Math.abs(diff), first)} (${sign}${Math.abs(from ? (diff / from) * 100 : 0).toFixed(1)}%)`
+    against = `${sign}${format(Math.abs(diff), first)} (${sign}${numbers.percent.format(Math.abs(from ? (diff / from) * 100 : 0))}%)`
   }
   const valueText = aheadAt
     ? labels.forecastAt(aheadAt.label, rangeText(aheadAt), odds)
@@ -1296,7 +1305,7 @@ export function LineChart({
                     }}
                   />
                   <span className="font-medium whitespace-nowrap text-ink tabular-nums">
-                    {`${formatValue ? formatValue(aheadAt.low, first) : grouped.format(aheadAt.low)}–${format(aheadAt.high, first)}`}
+                    {`${formatValue ? formatValue(aheadAt.low, first) : numbers.grouped.format(aheadAt.low)}–${format(aheadAt.high, first)}`}
                   </span>
                 </p>
                 <p className="m-0 text-xs leading-body text-ink-2">
@@ -1370,7 +1379,7 @@ export function LineChart({
                 value={value}
                 scale={scale}
                 height={height}
-                format={formatTick}
+                format={formatTick ?? numbers.compact.format}
               />
             ))}
           </AnimatePresence>

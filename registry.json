@@ -3060,7 +3060,7 @@
         "export": "LineChart",
         "tags": ["data", "new"],
         "status": "updated",
-        "changes": "Takes labels for every word it draws and announces."
+        "changes": "Takes labels for every word it draws and announces, and locale for its default number formats."
       },
       "dir": "src/registry/components/line-chart"
     },
