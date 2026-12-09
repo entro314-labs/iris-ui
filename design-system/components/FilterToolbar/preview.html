@@ -237,8 +237,75 @@
           }),
         )
       }
+      // A field that takes several values: each country is a toggle, the menu stays open, and every
+      // pick is a chip of its own.
+      function MultiDemo() {
+        var s = React.useState([
+            {
+              id: 'country:Greece',
+              label: 'Country',
+              value: 'Greece',
+              field: 'country',
+              option: 'Greece',
+            },
+            {
+              id: 'country:Cyprus',
+              label: 'Country',
+              value: 'Cyprus',
+              field: 'country',
+              option: 'Cyprus',
+            },
+          ]),
+          filters = s[0],
+          setFilters = s[1]
+        return h(
+          'div',
+          { className: 'ax-col ax-second' },
+          h(
+            'span',
+            { className: 'ax-label' },
+            'OpsisID sessions — several values for one field, each its own chip',
+          ),
+          h(A.FilterToolbar, {
+            label: 'Country filters',
+            filters: filters,
+            onRemove: function (id) {
+              setFilters(function (cur) {
+                return cur.filter(function (f) {
+                  return f.id !== id
+                })
+              })
+            },
+            onClearAll: function () {
+              setFilters([])
+            },
+            addFilter: {
+              align: 'start',
+              fields: [
+                {
+                  id: 'country',
+                  label: 'Country',
+                  multiple: true,
+                  searchable: true,
+                  options: countries,
+                },
+                { id: 'status', label: 'Status', options: ['Verified', 'Pending'] },
+              ],
+              onAdd: function (chip) {
+                setFilters(function (cur) {
+                  return cur
+                    .filter(function (f) {
+                      return f.id !== chip.id
+                    })
+                    .concat([chip])
+                })
+              },
+            },
+          }),
+        )
+      }
       function Both() {
-        return h(React.Fragment, null, h(Demo), h(SearchDemo))
+        return h(React.Fragment, null, h(Demo), h(SearchDemo), h(MultiDemo))
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Both))
     </script>

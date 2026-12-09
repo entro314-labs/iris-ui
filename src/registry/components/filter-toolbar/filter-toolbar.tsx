@@ -28,6 +28,14 @@ export interface FilterChip {
   id: string
   label: string
   value?: string
+  /**
+   * On a chip for one value of a `multiple` field: the field's id, so the menu can list every value
+   * picked for it. The chip's own `id` then names the value ("region:attiki"), as the chips the
+   * menu hands out do.
+   */
+  field?: string
+  /** On the same chip: the `value` of the picked option, which the menu shows checked. */
+  option?: string
 }
 /** One value a field can take. `hint` sits at the end of the row, for example a count. */
 export interface FilterOption {
@@ -45,6 +53,12 @@ export interface FilterField {
    * them.
    */
   options: Array<string | FilterOption>
+  /**
+   * Several values at once. Each value is a toggle and the menu stays open: a value turned on goes
+   * to `onSelect` as a chip of its own (`id` `"{field}:{value}"`, with `field` and `option` set),
+   * and one turned off to `onDeselect`. Without it a second pick replaces the first.
+   */
+  multiple?: boolean
   /**
    * Shows a search input above the values, and the menu narrows `options` to the typed text itself,
    * ignoring case and accents. For a long fixed list.
@@ -91,7 +105,15 @@ export interface FilterMenuProps {
    * the option picked (its `value` may differ from the chip's text).
    */
   onSelect: (filter: FilterChip, field: FilterField, option: FilterOption) => void
-  /** Applied filters. Each field shows its current value and the value step marks it. */
+  /**
+   * Called with the chip of a value of a `multiple` field that was turned off. A toolbar's Add
+   * filter removes that chip itself; a menu used alone must handle this.
+   */
+  onDeselect?: (filter: FilterChip, field: FilterField, option: FilterOption) => void
+  /**
+   * Applied filters. Each field shows its current values and the value step marks them: a chip
+   * matches a field by its `id`, or by `field` for a `multiple` field.
+   */
   active?: FilterChip[]
   label?: string
   /**
@@ -377,14 +399,15 @@ function MenuList({
   onChoose,
   onBack,
   onLeave,
-  radio,
+  choice,
 }: {
   rows: Row[]
   labelledBy: string
   onChoose: (row: Row, keyboard: boolean) => void
   onBack?: (keyboard: boolean) => void
   onLeave: () => void
-  radio?: boolean
+  /** Rows that hold a value: one of them (radio) or any of them (checkbox). */
+  choice?: 'radio' | 'checkbox'
 }) {
   const reduced = useReducedMotion() ?? false
   const present = useIsPresent()
@@ -529,8 +552,14 @@ function MenuList({
           key={row.key}
           type="button"
           className="relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-panel)-6px)] border-0 bg-transparent px-2.5 text-left text-(length:--text-sm) tracking-body text-ink outline-none [-webkit-tap-highlight-color:transparent]"
-          role={radio ? 'menuitemradio' : 'menuitem'}
-          aria-checked={radio ? !!row.checked : undefined}
+          role={
+            choice === 'radio'
+              ? 'menuitemradio'
+              : choice === 'checkbox'
+                ? 'menuitemcheckbox'
+                : 'menuitem'
+          }
+          aria-checked={choice ? !!row.checked : undefined}
           tabIndex={index === current ? 0 : -1}
           data-row={row.key}
           data-text={row.label}
@@ -589,9 +618,11 @@ function SearchList({
   const list = useRef<HTMLDivElement>(null)
   const [kept, setKept] = useState(0)
   const [active, setActive] = useState(0)
-  const [seenRows, setSeenRows] = useState(rows)
-  if (seenRows !== rows) {
-    setSeenRows(rows)
+  // The highlight goes back to the top when the values change, not when only their checks do.
+  const keys = rows.map((row) => row.key).join('\u0000')
+  const [seenKeys, setSeenKeys] = useState(keys)
+  if (seenKeys !== keys) {
+    setSeenKeys(keys)
     setActive(0)
   }
   const current = rows.length ? Math.min(active, rows.length - 1) : -1
@@ -775,6 +806,7 @@ const DEFAULT_ACTIVE: NonNullable<FilterMenuProps['active']> = []
 export function FilterMenu({
   fields,
   onSelect,
+  onDeselect,
   active = DEFAULT_ACTIVE,
   label = 'Add filter',
   align = 'end',
@@ -1023,11 +1055,29 @@ export function FilterMenu({
     const option =
       field.options.map(toOption).find((entry) => entry.value === row.key) ??
       ({ value: row.key, label: row.label } satisfies FilterOption)
+    if (field.multiple) {
+      // Each value toggles and the menu stays open for the next.
+      const chip = {
+        id: `${field.id}:${option.value}`,
+        label: field.label,
+        value: row.label,
+        field: field.id,
+        option: option.value,
+      }
+      if (row.checked) onDeselect?.(chip, field, option)
+      else onSelect(chip, field, option)
+      return
+    }
     onSelect({ id: field.id, label: field.label, value: row.label }, field, option)
     closeMenu(keyboard ? 'keyboard' : 'pointer')
   }
 
-  const current = (entry: FilterField) => active.find((filter) => filter.id === entry.id)?.value
+  const valuesOf = (entry: FilterField) =>
+    active.flatMap((filter) =>
+      filter.value !== undefined && (filter.id === entry.id || filter.field === entry.id)
+        ? [filter.value]
+        : [],
+    )
   const fieldRows: Row[] = fields.map((entry) => ({
     key: entry.id,
     label: entry.label,
@@ -1035,7 +1085,9 @@ export function FilterMenu({
     drill: true,
     meta: (
       <>
-        {current(entry) ? <span className="truncate">{current(entry)}</span> : null}
+        {valuesOf(entry).length ? (
+          <span className="truncate">{valuesOf(entry).join(', ')}</span>
+        ) : null}
         <ChevronRight size={15} strokeWidth={1.8} aria-hidden="true" />
       </>
     ),
@@ -1057,7 +1109,9 @@ export function FilterMenu({
   const valueRows: Row[] = field
     ? shownOptions.map((entry) => {
         const text = optionText(entry),
-          checked = current(field) === text
+          checked = field.multiple
+            ? active.some((filter) => filter.field === field.id && filter.option === entry.value)
+            : valuesOf(field)[0] === text
         return {
           key: entry.value,
           label: text,
@@ -1253,7 +1307,7 @@ export function FilterMenu({
                     <MenuList
                       rows={valueRows}
                       labelledBy={titleId}
-                      radio
+                      choice={field.multiple ? 'checkbox' : 'radio'}
                       onChoose={chooseValue}
                       onBack={goBack}
                       onLeave={() => panel.current?.focus({ preventScroll: true })}
@@ -1439,6 +1493,9 @@ export function FilterToolbar({
           <FilterMenu
             fields={addFilter.fields}
             onSelect={addFilter.onAdd}
+            onDeselect={(chip) => {
+              onRemove(chip.id)
+            }}
             active={filters}
             label={addFilter.label}
             align={addFilter.align}

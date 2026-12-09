@@ -1495,7 +1495,7 @@
         "export": "FilterToolbar",
         "tags": ["data", "filter"],
         "status": "updated",
-        "changes": "Fields can be searchable, or hand the typed text to a search of your own (onQueryChange, loading); onAdd also receives the option."
+        "changes": "A field can be multiple: each value toggles and is a chip of its own (onDeselect). Fields can be searchable, or hand the typed text to a search of your own (onQueryChange, loading)."
       },
       "dir": "src/registry/components/filter-toolbar"
     },
