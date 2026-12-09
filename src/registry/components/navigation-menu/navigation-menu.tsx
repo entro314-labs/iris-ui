@@ -3,7 +3,6 @@
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion, useIsPresent, useReducedMotion } from 'motion/react'
 import type { Transition, Variants } from 'motion/react'
-import Image from 'next/image'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type {
   HTMLAttributes,
@@ -14,7 +13,7 @@ import type {
 } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
-import { ProvidedLink } from '@/lib/provider'
+import { ProvidedImage, ProvidedLink } from '@/lib/provider'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 
@@ -641,7 +640,7 @@ export function NavigationMenu({
                       >
                         {openItem.feature.image && (
                           <span className="relative mb-1 block aspect-16/10 overflow-hidden rounded-[calc(var(--radius-window)-8px)] bg-line">
-                            <Image
+                            <ProvidedImage
                               className="object-cover transition-transform duration-considered ease-standard group-hover/feature:scale-103 motion-reduce:transition-none"
                               src={openItem.feature.image.src}
                               alt={openItem.feature.image.alt}
