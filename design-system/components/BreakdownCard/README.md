@@ -40,12 +40,16 @@ h(BreakdownCard, {
 | `defaultView`  | `"list" \| "bars" \| "change"` | `"list"`       | The view on first render.                                                                       |
 | `onViewChange` | `(view) => void`               | —              | Called when the view switch changes.                                                            |
 | `format`       | `(value: number) => string`    | grouped number | Shown text for values; shares are always percentages.                                           |
-| `className`    | `string`                       | —              | The card is at most 384px wide.                                                                 |
+| `locale`       | `string`                       | `"en-US"`      | BCP 47 tag of the default number format and of the percentages (`"el-GR"`: 12,4%).             |
+| `onItemAction` | `(item) => void`               | —              | Makes a row an action: pressing it calls this with its item. The “N more” row never acts.       |
+| `labels`       | `Partial<BreakdownLabels>`     | English        | The words it draws and announces: `view`, `list`, `bars`, `change`, `more`, `from`, `shareOf`, `empty`, `group`. |
+| `className`    | `string`                       | —              | The card fills its container; give it a width here (`max-w-96`) when it should not.            |
 
 `icon` is a 14px line icon. In the bars view it is the only label under each bar, so keep icons distinct.
 
 ## Notes
 
+- With `onItemAction`, a press on a row calls it instead of pinning the row in the header (a mouse and the keyboard still show the row there on hover and focus), and the pointer shows the row is pressable. Use it to select the item or open its page.
 - Pointing at a row, focusing it with the keyboard, or tapping it puts that row's value, source, change and share in the header; the total comes back when the pointer leaves or a second tap lets go. Rows are buttons with the label, value and share as their name; arrow keys move between them.
 - Switching views morphs each fill into its bar and moves icons and values on one spring, a step apart per row; digits roll. Reduced motion switches at once.
 - Changes are never colour alone: each carries its sign. A row without a `change` shows a dash in the change view.

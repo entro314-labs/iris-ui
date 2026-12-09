@@ -27,6 +27,38 @@ export interface BreakdownItem {
  */
 export type BreakdownView = 'list' | 'bars' | 'change'
 
+/** The words the card draws and announces, for a language other than English. */
+export interface BreakdownLabels {
+  /** Names the view switch. */
+  view: string
+  /** The view switch's segments. */
+  list: string
+  bars: string
+  change: string
+  /** The row that joins the items beyond `limit`. */
+  more: (count: number) => string
+  /** The header's name for a row you point at, after its value. */
+  from: (label: string) => string
+  /** The header's share for a row you point at: "12% of visitors". */
+  shareOf: (share: string, unit: string) => string
+  /** Shown when no item has a value. */
+  empty: (unit: string) => string
+  /** Names the rows for assistive technology; `view` is the current view's name. */
+  group: (title: string, view: string) => string
+}
+
+const defaultLabels: BreakdownLabels = {
+  view: 'View',
+  list: 'List',
+  bars: 'Bars',
+  change: 'Change',
+  more: (count) => `${count} more`,
+  from: (label) => `from ${label}`,
+  shareOf: (share, unit) => `${share} of ${unit}`,
+  empty: (unit) => `No ${unit} yet`,
+  group: (title, view) => `${title}, ${view} view`,
+}
+
 export interface BreakdownCardProps {
   /** The card's heading, beside the view switch. */
   title: string
@@ -45,17 +77,24 @@ export interface BreakdownCardProps {
   /** The view on first render, uncontrolled. */
   defaultView?: BreakdownView
   onViewChange?: (view: BreakdownView) => void
-  /** Shown text for a value. Defaults to a grouped number. */
+  /** Shown text for a value. Defaults to a grouped number in `locale`. */
   format?: (value: number) => string
-  /** The card is at most 384px wide and never wider than its container. */
+  /**
+   * The BCP 47 language tag of the default number format and of the percentages ("el-GR": 12,4%).
+   * "en-US" by default.
+   */
+  locale?: string
+  /**
+   * Makes a row an action: pressing it calls this with its item, as it would select or open it. A
+   * row that is pressed to read, which is what a touch screen does without it, is then only pointed
+   * at. The "N more" row never acts.
+   */
+  onItemAction?: (item: BreakdownItem) => void
+  labels?: Partial<BreakdownLabels>
+  /** The card fills its container; give it a width here when it should not. */
   className?: string
 }
 
-const VIEWS = [
-  { value: 'list', label: 'List' },
-  { value: 'bars', label: 'Bars' },
-  { value: 'change', label: 'Change' },
-]
 const isView = (value: string): value is BreakdownView =>
   value === 'list' || value === 'bars' || value === 'change'
 
@@ -64,12 +103,13 @@ const ROW = 32
 const GAP = 6
 const OTHER = '__other'
 const STEPS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
-const grouped = (value: number) => value.toLocaleString('en-US')
-const signed = (value: number) =>
-  `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(1)}%`
 const trend = (value: number) => (value >= 0 ? 'text-green' : 'text-red')
 
 interface Shared {
+  /** Calls the card's `onItemAction`; undefined when rows only inspect. */
+  act: ((item: BreakdownItem) => void) | undefined
+  /** A change in percent as text: "+12.4%". */
+  signed: (value: number) => string
   items: BreakdownItem[]
   scope: string
   max: number
@@ -109,9 +149,29 @@ export function BreakdownCard({
   view,
   defaultView = 'list',
   onViewChange,
-  format = grouped,
+  format: givenFormat,
+  locale = 'en-US',
+  onItemAction,
+  labels: givenLabels,
   className,
 }: BreakdownCardProps) {
+  const labels = { ...defaultLabels, ...givenLabels }
+  const numbers = useMemo(
+    () => ({
+      grouped: new Intl.NumberFormat(locale),
+      whole: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
+      tenth: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    }),
+    [locale],
+  )
+  const format = givenFormat ?? numbers.grouped.format
+  const signed = (value: number) =>
+    `${value > 0 ? '+' : value < 0 ? '−' : ''}${numbers.tenth.format(Math.abs(value))}%`
+  const views = [
+    { value: 'list', label: labels.list },
+    { value: 'bars', label: labels.bars },
+    { value: 'change', label: labels.change },
+  ]
   const scope = useId()
   const reduced = useReducedMotion() ?? false
   const [own, setOwn] = useState<BreakdownView>(defaultView)
@@ -131,7 +191,7 @@ export function BreakdownCard({
             ...ranked.slice(0, keep - 1),
             {
               id: OTHER,
-              label: `${rest.length} more`,
+              label: labels.more(rest.length),
               value: rest.reduce((sum, item) => sum + item.value, 0),
               icon: <Ellipsis strokeWidth={1.75} />,
             },
@@ -139,7 +199,7 @@ export function BreakdownCard({
         : ranked
     const sum = rows.reduce((total, item) => total + item.value, 0)
     return { rows, sum, max: rows[0]?.value ?? 1 }
-  }, [items, limit])
+  }, [items, limit, labels.more])
 
   const focus = (id: string | null) => {
     clearTimeout(leave.current)
@@ -147,7 +207,7 @@ export function BreakdownCard({
   }
   const share = (value: number) => {
     const part = value / (data.sum || 1)
-    return `${(part * 100).toFixed(part < 0.1 ? 1 : 0)}%`
+    return `${(part < 0.1 ? numbers.tenth : numbers.whole).format(part * 100)}%`
   }
   const hit = (item: BreakdownItem): HitHandlers => ({
     onPointerEnter: (event) => {
@@ -163,7 +223,10 @@ export function BreakdownCard({
       touch.current = event.pointerType !== 'mouse'
     },
     // A tap pins a row and a second tap lets it go; a mouse already focuses on hover.
-    onClick: () => focus(touch.current && focused === item.id ? null : item.id),
+    onClick: () => {
+      if (onItemAction && item.id !== OTHER) onItemAction(item)
+      else focus(touch.current && focused === item.id ? null : item.id)
+    },
     onFocus: (event) => {
       if (event.currentTarget.matches(':focus-visible')) focus(item.id)
     },
@@ -182,6 +245,8 @@ export function BreakdownCard({
 
   const area = Math.max(180, data.rows.length * (ROW + GAP) - GAP)
   const shared: Shared = {
+    act: onItemAction,
+    signed,
     items: data.rows,
     scope,
     max: data.max,
@@ -199,16 +264,13 @@ export function BreakdownCard({
 
   return (
     <div
-      className={cn(
-        'flex w-full max-w-96 flex-col rounded-window bg-canvas p-1.5 shadow-card',
-        className,
-      )}
+      className={cn('flex w-full flex-col rounded-window bg-canvas p-1.5 shadow-card', className)}
     >
       <div className="flex items-center justify-between gap-3 py-1 pl-3">
         <h3 className="min-w-0 truncate text-label font-medium text-ink">{title}</h3>
         <SegmentedControl
-          label="View"
-          options={VIEWS}
+          label={labels.view}
+          options={views}
           value={current}
           onValueChange={(next) => {
             if (!isView(next)) return
@@ -228,7 +290,7 @@ export function BreakdownCard({
               />
             </span>
             <span className="truncate text-label-sm text-ink-2">
-              {on ? `from ${on.label}` : unit}
+              {on ? labels.from(on.label) : unit}
             </span>
           </p>
           <p className="flex shrink-0 items-center gap-2 pb-0.5 text-xs tabular-nums">
@@ -236,7 +298,7 @@ export function BreakdownCard({
               <span className={cn('font-medium', trend(shownChange))}>{signed(shownChange)}</span>
             )}
             <span className="text-ink-2 max-[360px]:hidden">
-              {on ? `${share(on.value)} of ${unit}` : period}
+              {on ? labels.shareOf(share(on.value), unit) : period}
             </span>
           </p>
         </div>
@@ -245,13 +307,16 @@ export function BreakdownCard({
             className="grid place-items-center text-label-sm text-ink-2"
             style={{ height: area }}
           >
-            No {unit} yet
+            {labels.empty(unit)}
           </div>
         ) : (
           <LayoutGroup id={scope}>
             <div
               role="group"
-              aria-label={`${title}, ${current} view`}
+              aria-label={labels.group(
+                title,
+                views.find((entry) => entry.value === current)?.label ?? current,
+              )}
               className="relative"
               style={{ height: area }}
             >
@@ -280,16 +345,18 @@ function Hit({
   children: ReactNode
 }) {
   const on = shared.focused === item.id
+  const acts = shared.act !== undefined && item.id !== OTHER
   return (
     <button
       type="button"
       data-hit=""
       data-on={on ? '' : undefined}
-      aria-pressed={on}
+      aria-pressed={acts ? undefined : on}
       aria-label={`${item.label}, ${shared.format(item.value)}, ${shared.share(item.value)}`}
       {...shared.hit(item)}
       className={cn(
-        'group cursor-default rounded-control text-left [-webkit-tap-highlight-color:transparent]',
+        'group rounded-control text-left [-webkit-tap-highlight-color:transparent]',
+        acts ? 'cursor-pointer' : 'cursor-default',
         className,
       )}
       style={style}
@@ -373,7 +440,7 @@ const fill = (index: number) =>
   cn(index === 0 ? 'bg-hover-2' : 'bg-hover', 'group-data-on:bg-accent-tint')
 
 function List(shared: Shared) {
-  const { items, max, format, move, reduced } = shared
+  const { items, max, format, move, reduced, signed } = shared
   return (
     <div className="flex h-full flex-col" style={{ gap: GAP }}>
       {items.map((item, index) => (
@@ -479,7 +546,7 @@ function Bars(shared: Shared) {
 }
 
 function Change(shared: Shared) {
-  const { items } = shared
+  const { items, signed } = shared
   const rows = items.toSorted((a, b) => (b.change ?? 0) - (a.change ?? 0))
   const up = Math.max(0, ...rows.map((row) => row.change ?? 0))
   const down = Math.max(0, ...rows.map((row) => -(row.change ?? 0)))
