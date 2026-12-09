@@ -28,22 +28,22 @@ h(BreakdownCard, {
 
 ## Props
 
-| Prop           | Type                           | Default        | Description                                                                                     |
-| -------------- | ------------------------------ | -------------- | ----------------------------------------------------------------------------------------------- |
-| `title`        | `string`                       | —              | Required. Heading beside the view switch; also names the rows group.                            |
-| `items`        | `BreakdownItem[]`              | —              | Required. `{ id, label, value, change?, icon }` in any order; ranked by value, zeroes left out. |
-| `unit`         | `string`                       | `"visitors"`   | What is counted, after the total and in “No visitors yet”.                                      |
-| `period`       | `string`                       | —              | The period the total covers, at the right of the header.                                        |
-| `change`       | `number`                       | —              | Change of the total in percent; shown as `+14.6%` in `green` or `−2.4%` in `red`.               |
-| `limit`        | `number`                       | `6`            | Rows shown; the rest join one “N more” row. At least 2.                                         |
-| `view`         | `"list" \| "bars" \| "change"` | —              | The view, controlled.                                                                           |
-| `defaultView`  | `"list" \| "bars" \| "change"` | `"list"`       | The view on first render.                                                                       |
-| `onViewChange` | `(view) => void`               | —              | Called when the view switch changes.                                                            |
-| `format`       | `(value: number) => string`    | grouped number | Shown text for values; shares are always percentages.                                           |
-| `locale`       | `string`                       | `"en-US"`      | BCP 47 tag of the default number format and of the percentages (`"el-GR"`: 12,4%).             |
-| `onItemAction` | `(item) => void`               | —              | Makes a row an action: pressing it calls this with its item. The “N more” row never acts.       |
+| Prop           | Type                           | Default        | Description                                                                                                      |
+| -------------- | ------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `title`        | `string`                       | —              | Required. Heading beside the view switch; also names the rows group.                                             |
+| `items`        | `BreakdownItem[]`              | —              | Required. `{ id, label, value, change?, icon }` in any order; ranked by value, zeroes left out.                  |
+| `unit`         | `string`                       | `"visitors"`   | What is counted, after the total and in “No visitors yet”.                                                       |
+| `period`       | `string`                       | —              | The period the total covers, at the right of the header.                                                         |
+| `change`       | `number`                       | —              | Change of the total in percent; shown as `+14.6%` in `green` or `−2.4%` in `red`.                                |
+| `limit`        | `number`                       | `6`            | Rows shown; the rest join one “N more” row. At least 2.                                                          |
+| `view`         | `"list" \| "bars" \| "change"` | —              | The view, controlled.                                                                                            |
+| `defaultView`  | `"list" \| "bars" \| "change"` | `"list"`       | The view on first render.                                                                                        |
+| `onViewChange` | `(view) => void`               | —              | Called when the view switch changes.                                                                             |
+| `format`       | `(value: number) => string`    | grouped number | Shown text for values; shares are always percentages.                                                            |
+| `locale`       | `string`                       | `"en-US"`      | BCP 47 tag of the default number format and of the percentages (`"el-GR"`: 12,4%).                               |
+| `onItemAction` | `(item) => void`               | —              | Makes a row an action: pressing it calls this with its item. The “N more” row never acts.                        |
 | `labels`       | `Partial<BreakdownLabels>`     | English        | The words it draws and announces: `view`, `list`, `bars`, `change`, `more`, `from`, `shareOf`, `empty`, `group`. |
-| `className`    | `string`                       | —              | The card fills its container; give it a width here (`max-w-96`) when it should not.            |
+| `className`    | `string`                       | —              | The card fills its container; give it a width here (`max-w-96`) when it should not.                              |
 
 `icon` is a 14px line icon. In the bars view it is the only label under each bar, so keep icons distinct.
 
