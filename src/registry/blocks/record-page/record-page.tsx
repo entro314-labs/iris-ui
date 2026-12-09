@@ -226,12 +226,25 @@ export interface RecordFactProps {
   copy?: string
   /** Names the copy button; "Copy {label}" by default. */
   copyLabel?: string
+  /** What the copy button says once the text is on the clipboard; "Copied" by default. */
+  copiedLabel?: string
+  /** What the copy button says when the clipboard refuses; "Failed" by default. */
+  failedLabel?: string
   /** Sets the value in the code face, for identifiers. */
   code?: boolean
 }
 
 /** One label and value of `RecordFacts`. Values wrap; none is cut. */
-export function RecordFact({ label, children, detail, copy, copyLabel, code }: RecordFactProps) {
+export function RecordFact({
+  label,
+  children,
+  detail,
+  copy,
+  copyLabel,
+  copiedLabel,
+  failedLabel,
+  code,
+}: RecordFactProps) {
   return (
     <div className="grid content-start gap-1 bg-surface px-5 py-3.5 @max-[640px]/record:px-4">
       <dt className="text-xs leading-body text-ink-2">{label}</dt>
@@ -242,6 +255,8 @@ export function RecordFact({ label, children, detail, copy, copyLabel, code }: R
             <CopyButton
               value={copy}
               label={copyLabel ?? `Copy ${label}`}
+              copiedLabel={copiedLabel}
+              failedLabel={failedLabel}
               iconOnly
               variant="plain"
             />

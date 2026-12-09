@@ -79,7 +79,7 @@ h(
 
 **RecordLead**: `children`, a sentence or two under the header.
 
-**RecordFacts** / **RecordFact**: a hairline grid, two columns and four from 768px. `RecordFact` takes `label`, `children` (the value; it wraps, never truncates), `detail` (a quiet line under it), `copy` (text to copy, adds an icon-only `CopyButton`), `copyLabel` ("Copy {label}" by default) and `code` (the code face, for identifiers).
+**RecordFacts** / **RecordFact**: a hairline grid, two columns and four from 768px. `RecordFact` takes `label`, `children` (the value; it wraps, never truncates), `detail` (a quiet line under it), `copy` (text to copy, adds an icon-only `CopyButton`), `copyLabel` ("Copy {label}" by default), `copiedLabel` ("Copied") and `failedLabel` ("Failed"), which the button says once the clipboard has answered, and `code` (the code face, for identifiers).
 
 **RecordLocked**: `children` (what is withheld and what opens it, in words), `action` (the control that unlocks it), `inline` (one quiet line for inside a fact or row, instead of an inset panel).
 
