@@ -216,7 +216,7 @@ export function TypeVisual() {
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <div className="text-balance text-ink" style={css}>
+                    <div className="text-balance wrap-anywhere text-ink" style={css}>
                       {style.sample}
                     </div>
                     {style.usage ? (

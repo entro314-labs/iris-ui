@@ -11,6 +11,8 @@ A full-page, passkey-first login screen: a centered card on a quiet ring backdro
 
 ## Usage
 
+Live sessions show Sign out only with `onSignOut` and show retention only with `labels.remembered`. A rejected sign-out leaves the signed-in step open for retry.
+
 ```js
 const { LoginCentered } = window.Iris
 

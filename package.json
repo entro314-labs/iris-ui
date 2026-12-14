@@ -9,13 +9,16 @@
     "build": "node scripts/registry/build.mjs && next build",
     "bundle": "bash scripts/bundle/make.sh",
     "bundle:libs": "node scripts/bundle/build-libs.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm bundle:libs && pnpm bundle",
     "dev": "next dev",
     "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
     "lint": "oxlint --type-aware && node scripts/audit/tokens.mjs",
     "lint:fix": "oxlint -c .oxlintrc.json --type-aware --type-check -f stylish --fix src/ && oxfmt --write src/",
     "registry": "node scripts/registry/build.mjs",
     "render": "node scripts/bundle/render.mjs",
     "start": "next start",
+    "test": "node --test scripts/tests/*.test.mjs",
     "tokens": "python3 -I scripts/tokens/tokens.py && python3 -I scripts/tokens/tokens_css.py design-system/tokens.json --no-font-face > src/styles/tokens.css",
     "typecheck": "tsc --noEmit",
     "visual:baseline": "node scripts/visual/snap.mjs baseline",
@@ -32,14 +35,13 @@
     "glimm": "^0.5.0",
     "iconoir-react": "^7.12.2",
     "liveline": "^0.0.7",
-    "lucide-react": "^1.84.0",
+    "lucide-react": "^1.86.0",
     "marked": "^18.4.0",
-    "motion": "^14.14.0",
-    "next": "^16.4.6",
+    "motion": "^15.0.2",
+    "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "shadow-plugin": "^2.1.1",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "uqr": "0.1.3"
   },
   "devDependencies": {
@@ -53,13 +55,13 @@
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "pixelmatch": "^8.0.0",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">=22.23"
+    "node": ">=24.23"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.26.0"
 }

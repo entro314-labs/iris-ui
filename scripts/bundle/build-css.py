@@ -10,7 +10,7 @@ open("dist/bundle/tw-entry.css", "w").write("""@import "tailwindcss" source(none
 @import "../../src/styles/strict.css";
 @import "../../src/styles/theme.css";
 """)
-r = subprocess.run(["npx", "@tailwindcss/cli", "-i", "dist/bundle/tw-entry.css", "-o", "dist/bundle/tw.css"], capture_output=True, text=True)
+r = subprocess.run(["pnpm", "exec", "tailwindcss", "-i", "dist/bundle/tw-entry.css", "-o", "dist/bundle/tw.css"], capture_output=True, text=True)
 print(r.stderr[-800:])
 if r.returncode: raise SystemExit(f"tailwind failed: {r.stderr[-800:]}")
 tw = open("dist/bundle/tw.css").read()

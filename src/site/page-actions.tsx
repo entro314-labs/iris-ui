@@ -35,27 +35,35 @@ export function PageActions({
       setLabel('Copied')
     } catch {
       setLabel('Copy failed')
+      return
     }
     window.setTimeout(() => setLabel('Copy page'), 1600)
   }
 
   return (
-    <SplitButton
-      variant="secondary"
-      label={label}
-      icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />}
-      onClick={copy}
-      actions={[
-        { label: 'View as Markdown', onSelect: () => open(markdownUrl) },
-        {
-          label: 'Open in Claude',
-          onSelect: () => open(`https://claude.ai/new?${new URLSearchParams({ q: prompt })}`),
-        },
-        {
-          label: 'Open in ChatGPT',
-          onSelect: () => open(`https://chatgpt.com/?${new URLSearchParams({ q: prompt })}`),
-        },
-      ]}
-    />
+    <div className="flex flex-wrap items-center gap-2">
+      {label === 'Copy failed' && (
+        <a className="text-sm text-accent-ink underline" href={markdownPath}>
+          View as Markdown
+        </a>
+      )}
+      <SplitButton
+        variant="secondary"
+        label={label}
+        icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />}
+        onClick={copy}
+        actions={[
+          { label: 'View as Markdown', onSelect: () => open(markdownUrl) },
+          {
+            label: 'Open in Claude',
+            onSelect: () => open(`https://claude.ai/new?${new URLSearchParams({ q: prompt })}`),
+          },
+          {
+            label: 'Open in ChatGPT',
+            onSelect: () => open(`https://chatgpt.com/?${new URLSearchParams({ q: prompt })}`),
+          },
+        ]}
+      />
+    </div>
   )
 }

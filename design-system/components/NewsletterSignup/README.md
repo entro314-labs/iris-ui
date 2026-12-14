@@ -11,6 +11,8 @@ An email signup framed by a stack of recent issues; subscribing drops the next i
 
 ## Usage
 
+Reader photos and story thumbnails use `IrisProvider` and default to standard images in a plain React app.
+
 ```js
 const { NewsletterSignup } = window.Iris
 

@@ -25,7 +25,7 @@ A design system for AI-native products: React components and page blocks on one 
 
 ## Commands
 
-Node ≥ 22.18, pnpm, Python 3 (tokens and bundle only).
+The manifest requires Node ≥ 24.23 and pins pnpm 12.26.0. Token generation uses Python 3. The classic bundle also uses Bash, grep, cat, cp and wc.
 
 ```sh
 pnpm install
@@ -35,7 +35,9 @@ pnpm typecheck           # TypeScript 7
 pnpm lint                # oxlint, type-aware
 pnpm format              # oxfmt
 pnpm tokens              # tokens.py → tokens.json → src/styles/tokens.css
-npx playwright install chromium   # once, for the visual checks
+pnpm exec playwright install chromium --only-shell  # once for tests and visual checks
+pnpm test                # local component contracts and registry generation
+pnpm check               # formatting, lint, types, production build, tests and classic bundle
 pnpm visual:baseline Name …       # with the site running: screenshot cards as the reference
 pnpm visual:check Name …          # compare against it (VISUAL_URL, default http://127.0.0.1:3000)
 pnpm bundle:libs         # once: React as classic scripts for the bundle
@@ -61,11 +63,11 @@ npx shadcn@latest add https://irisui.dev/r/foundation.json
 npx shadcn@latest add https://irisui.dev/r/split-button.json
 ```
 
-Or register `"registries": { "@iris": "https://irisui.dev/r/{name}.json" }` in `components.json` and run `npx shadcn@latest add @iris/split-button`. Then import the foundation once, after Tailwind v4:
+Or register `"registries": { "@iris": "https://irisui.dev/r/{name}.json" }` in `components.json` and run `npx shadcn@latest add @iris/split-button`. With the components alias pointing to `src/components`, import the foundation once in `src/app/globals.css` after Tailwind v4.
 
 ```css
 @import 'tailwindcss';
-@import './components/iris/styles/foundation.css';
+@import '../components/iris/styles/foundation.css';
 ```
 
 Components render a plain `<a>` for every link you give them. To use your router's link instead (and `next/image` in the components that take an image component), wrap the app once. The provider installs with any component that needs it:

@@ -25,7 +25,7 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
    is off. Press feedback is colour as well as scale, so menu triggers (which never scale) still answer the finger. */
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'border-accent bg-accent text-on-accent not-disabled:hover:border-accent-ink not-disabled:hover:bg-accent-ink not-disabled:active:opacity-90',
+    'border-accent-ink bg-accent-ink text-on-accent not-disabled:hover:brightness-95 not-disabled:hover:shadow-resting dark:border-accent dark:bg-accent dark:not-disabled:hover:border-accent-ink dark:not-disabled:hover:bg-accent-ink dark:not-disabled:hover:brightness-100 not-disabled:active:opacity-90',
   secondary:
     'border-line bg-surface text-ink not-disabled:hover:bg-hover not-disabled:hover:shadow-resting not-disabled:active:bg-hover disabled:bg-hover disabled:text-ink-3 disabled:opacity-100',
   ghost:

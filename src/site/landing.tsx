@@ -320,37 +320,46 @@ export interface LandingNews {
 
 /** A few of the newest components, live, then every new one as a link. */
 function JustAdded({ news }: { news: LandingNews }) {
+  const added = new Set(news.added.map((item) => item.name))
   return (
     <>
       <div className={C.grid}>
-        <Card
-          title="Terminal"
-          caption="A transcript that plays once, or a shell for your own commands."
-          wide
-          fresh
-        >
-          <Terminal />
-        </Card>
-        <Card title="Level dial" caption="Pick a level; the needle and the plan follow." fresh>
-          <div className={C.center}>
-            <LevelDial label="Your level today" levels={dialLevels} defaultValue="low" />
-          </div>
-        </Card>
-        <Card
-          title="Diff viewer"
-          caption="Word-level changes, folded context, and changes you can leave out."
-          wide
-          fresh
-        >
-          <DiffViewer title="docs/specs/search.md" selectable maxHeight={260} />
-        </Card>
-        <Card
-          title="Compatibility score"
-          caption="A match score with the weighted factors behind it."
-          fresh
-        >
-          <CompatibilityScore />
-        </Card>
+        {added.has('terminal') && (
+          <Card
+            title="Terminal"
+            caption="A transcript that plays once, or a shell for your own commands."
+            wide
+            fresh
+          >
+            <Terminal />
+          </Card>
+        )}
+        {added.has('level-dial') && (
+          <Card title="Level dial" caption="Pick a level; the needle and the plan follow." fresh>
+            <div className={C.center}>
+              <LevelDial label="Your level today" levels={dialLevels} defaultValue="low" />
+            </div>
+          </Card>
+        )}
+        {added.has('diff-viewer') && (
+          <Card
+            title="Diff viewer"
+            caption="Word-level changes, folded context, and changes you can leave out."
+            wide
+            fresh
+          >
+            <DiffViewer title="docs/specs/search.md" selectable maxHeight={260} />
+          </Card>
+        )}
+        {added.has('compatibility-score') && (
+          <Card
+            title="Compatibility score"
+            caption="A match score with the weighted factors behind it."
+            fresh
+          >
+            <CompatibilityScore />
+          </Card>
+        )}
       </div>
       <nav aria-label="New in this release" className={C.chips}>
         {news.added.map((item) => (
@@ -443,24 +452,30 @@ export function Landing({
   ]
   return (
     <div className={C.page}>
-      <AnnouncementBar
-        messages={[
-          {
-            id: 'registry',
-            message: `Iris UI: ${fresh}. ${count} pieces on one token set, installable with shadcn.`,
-            action: { label: "See what's new", href: '/components#new' },
-          },
-        ]}
-      />
+      {(news.added.length > 0 || news.updated > 0) && (
+        <AnnouncementBar
+          messages={[
+            {
+              id: 'registry',
+              message: `Iris UI: ${fresh}. ${count} pieces on one token set, installable with shadcn.`,
+              action: { label: "See what's new", href: '/components#new' },
+            },
+          ]}
+        />
+      )}
       <Header />
       <HeroSection
         variant="centered"
         title="The interface kit your AI product can grow into"
         description={`Agent states, data and forms, overlays and full page blocks: ${count} pieces on one calm token set, in light and dark.`}
-        announcement={{
-          label: `New: ${news.added.length} components and blocks`,
-          href: '/components#new',
-        }}
+        announcement={
+          news.added.length
+            ? {
+                label: `New: ${news.added.length} components and blocks`,
+                href: '/components#new',
+              }
+            : null
+        }
         primaryAction={{ label: 'Explore components', href: '/components' }}
         secondaryAction={{ label: 'Read the brand book', href: '/brand' }}
         install={[{ label: 'shadcn', command: foundationInstall }]}
@@ -503,10 +518,7 @@ export function Landing({
         </section>
         {news.added.length > 0 && (
           <section className={C.sec}>
-            <SecHead
-              title="Just added"
-              text={`${fresh}. Agent traces, diffs you can pick apart, boards, calendars and more. A few of them, live:`}
-            />
+            <SecHead title="Just added" text={fresh} />
             <JustAdded news={news} />
           </section>
         )}

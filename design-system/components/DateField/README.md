@@ -10,6 +10,8 @@ A date typed into day, month and year parts in the locale's order, with a label,
 
 ## Usage
 
+`disabledDates` accepts a date predicate. Matching complete dates remain editable, reach `onChange` and are marked invalid.
+
 ```js
 const { DateField } = window.Iris
 function Birthday() {

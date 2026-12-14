@@ -163,7 +163,7 @@
         "export": "Button",
         "tags": ["action", "control"],
         "status": "updated",
-        "changes": "Primary is accent-filled; the accent variant is gone. With an href it renders a link."
+        "changes": "Primary is accent-filled; the accent variant is gone. With an href it renders a link. Primary buttons use the higher-contrast accent ink with distinct hover feedback."
       },
       "dir": "src/registry/components/button"
     },
@@ -932,7 +932,7 @@
         "export": "DatePicker",
         "tags": ["date", "field"],
         "status": "updated",
-        "changes": "Takes typed: the date is typed into day, month and year parts, with the calendar on a button at the end of the field."
+        "changes": "Takes typed: the date is typed into day, month and year parts, with the calendar on a button at the end of the field. Typed dates matching disabledDates are marked invalid just like out-of-range dates."
       },
       "dir": "src/registry/components/date-picker"
     },
@@ -3478,7 +3478,7 @@
         "group": "Blocks",
         "export": "SignupForm",
         "status": "updated",
-        "changes": "Runs your auth: an email confirmation step by link or code, real single sign-on with the providers you choose, links you wire and labels for every word."
+        "changes": "Runs your auth: an email confirmation step by link or code, real single sign-on with the providers you choose, links you wire and labels for every word. In live mode the email form requires onSubmit."
       },
       "dir": "src/registry/blocks/signup-form"
     },
@@ -3537,7 +3537,13 @@
       "description": "A home for updates with read state, grouped information, and animated disclosure.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Feedback", "export": "NotificationCenter" },
+      "meta": {
+        "kind": "block",
+        "group": "Feedback",
+        "export": "NotificationCenter",
+        "status": "updated",
+        "changes": "New arrays refresh the list by ID."
+      },
       "dir": "src/registry/components/notification-center"
     },
     {
@@ -3567,7 +3573,13 @@
       "description": "Release notes you can filter, open in place, and scroll through month by month.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "ChangelogFeed" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "ChangelogFeed",
+        "status": "updated",
+        "changes": "Photos use the image component supplied through IrisProvider."
+      },
       "dir": "src/registry/blocks/changelog-feed"
     },
     {
@@ -3582,7 +3594,7 @@
         "group": "Blocks",
         "export": "SignIn",
         "status": "updated",
-        "changes": "Takes async handlers for your auth backend: emailed code, password with reset and sign-in link, username, passkey, single sign-on and a second step. Takes the providers to offer (Facebook added) and labels for every word."
+        "changes": "Takes async handlers for your auth backend: emailed code, password with reset and sign-in link, username, passkey, single sign-on and a second step. Takes the providers to offer (Facebook added) and labels for every word. A resumed second factor only offers Start over when a first step is configured."
       },
       "dir": "src/registry/blocks/sign-in"
     },
@@ -3674,7 +3686,7 @@
         "group": "Blocks",
         "export": "LoginCentered",
         "status": "updated",
-        "changes": "Runs your auth with the handlers SignIn takes: passkey, emailed code for sign in and sign up, and single sign-on with the providers you choose. Labels for every word."
+        "changes": "Runs your auth with the handlers SignIn takes: passkey, emailed code for sign in and sign up, and single sign-on with the providers you choose. Labels for every word. Live sessions show Sign out only with onSignOut and show retention only with labels.remembered."
       },
       "dir": "src/registry/blocks/login-centered"
     },
@@ -3855,7 +3867,13 @@
       "description": "An email signup framed by a stack of past issues; subscribing drops the next issue, addressed to you, onto the front.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Blocks", "export": "NewsletterSignup" },
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "NewsletterSignup",
+        "status": "updated",
+        "changes": "Reader photos and story thumbnails use IrisProvider and default to standard images in a plain React app."
+      },
       "dir": "src/registry/blocks/newsletter-signup"
     },
     {

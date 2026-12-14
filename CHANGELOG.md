@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Account changes consume identity proof once. Live authentication and signup expose only configured actions, preserve password input and report failed sign-out. Invitations use available roles.
+- Collection IDs survive parent updates. Older move failures cannot reorder a replacement board. Held updates remain in the inbox after release. Typed dates expose disabled-day errors.
+- Changelog and newsletter images use the shared provider. Registry builds validate before replacing output, and declaration builds fail on compiler errors or missing cards.
+- Documentation examples use installed imports. The sidebar accepts slugs and tags. A skip link, higher-contrast controls, narrow-screen wrapping, keyboard energy selection and visible recovery actions improve access.
+- The site and generated registry use Motion 15. Package selection also works with storage blocked.
+
 ### Added
 
 - `FilterToolbar` fields can take several values. With `multiple` on a field, each value is a toggle and the menu stays open; a value turned on is a chip of its own (`id` `"{field}:{value}"`, with `field` and `option`) and one turned off goes to `onDeselect`, which the toolbar's Add filter wires to `onRemove`. In a searchable field the highlighted row no longer jumps to the top when only a check changes.

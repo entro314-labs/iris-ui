@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+
 import { ContextMenu } from '@/registry/components/context-menu/context-menu'
 
 import { MARK_SVG } from './mark-svg'
@@ -18,50 +20,66 @@ function save(blob: Blob, name: string) {
  * still follows the brand link.
  */
 export function MarkMenu({ size }: { size?: number }) {
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (!failed) return
+    const timer = window.setTimeout(() => setFailed(false), 6000)
+    return () => window.clearTimeout(timer)
+  }, [failed])
   return (
-    <ContextMenu
-      label="Iris UI mark"
-      items={[
-        {
-          id: 'copy-svg',
-          label: 'Copy mark as SVG',
-          onSelect: () => {
-            void navigator.clipboard
-              .writeText(MARK_SVG)
-              .catch(() =>
-                save(new Blob([MARK_SVG], { type: 'image/svg+xml' }), 'iris-ui-mark.svg'),
-              )
+    <span className="relative inline-flex">
+      {failed && (
+        <span
+          role="alert"
+          className="absolute top-full left-0 z-50 mt-2 w-52 rounded-control bg-surface p-3 text-sm text-ink shadow-raised"
+        >
+          PNG download failed. Try the mark menu again.
+        </span>
+      )}
+      <ContextMenu
+        label="Iris UI mark"
+        items={[
+          {
+            id: 'copy-svg',
+            label: 'Copy mark as SVG',
+            onSelect: () => {
+              void Promise.resolve()
+                .then(async () => navigator.clipboard.writeText(MARK_SVG))
+                .catch(() =>
+                  save(new Blob([MARK_SVG], { type: 'image/svg+xml' }), 'iris-ui-mark.svg'),
+                )
+            },
           },
-        },
-        {
-          id: 'download-svg',
-          label: 'Download mark as SVG',
-          onSelect: () => save(new Blob([MARK_SVG], { type: 'image/svg+xml' }), 'iris-ui-mark.svg'),
-        },
-        {
-          id: 'download-png',
-          label: 'Download app icon as PNG',
-          onSelect: () => {
-            void fetch('/apple-icon.png')
-              .then(async (response) => {
-                if (!response.ok) throw new Error(`Icon request failed with ${response.status}`)
-                return response.blob()
-              })
-              .then((blob) => save(blob, 'iris-ui-icon-180.png'))
-              .catch((err: unknown) =>
-                console.error('Iris UI: could not download the app icon', err),
-              )
+          {
+            id: 'download-svg',
+            label: 'Download mark as SVG',
+            onSelect: () =>
+              save(new Blob([MARK_SVG], { type: 'image/svg+xml' }), 'iris-ui-mark.svg'),
           },
-        },
-        {
-          id: 'brand',
-          label: 'Open the brand book',
-          onSelect: () => window.location.assign('/brand'),
-        },
-      ]}
-    >
-      <IrisMark size={size} />
-    </ContextMenu>
+          {
+            id: 'download-png',
+            label: 'Download app icon as PNG',
+            onSelect: () => {
+              setFailed(false)
+              void fetch('/apple-icon.png')
+                .then(async (response) => {
+                  if (!response.ok) throw new Error(`Icon request failed with ${response.status}`)
+                  return response.blob()
+                })
+                .then((blob) => save(blob, 'iris-ui-icon-180.png'))
+                .catch(() => setFailed(true))
+            },
+          },
+          {
+            id: 'brand',
+            label: 'Open the brand book',
+            onSelect: () => window.location.assign('/brand'),
+          },
+        ]}
+      >
+        <IrisMark size={size} />
+      </ContextMenu>
+    </span>
   )
 }
 

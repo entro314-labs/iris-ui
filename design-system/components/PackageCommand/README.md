@@ -10,6 +10,8 @@ A command line with a pnpm, npm, yarn and bun switch and a copy button; the choi
 
 ## Usage
 
+When storage is blocked, the choice still applies across the page until reload.
+
 ```js
 const { PackageCommand } = window.Iris
 

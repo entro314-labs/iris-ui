@@ -3,12 +3,11 @@
 import { ArrowRight } from 'lucide-react'
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'motion/react'
 import type { Variants } from 'motion/react'
-import Image from 'next/image'
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
-import { ProvidedLink } from '@/lib/provider'
+import { ProvidedImage, ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { AnimatedCounter } from '@/registry/components/animated-counter/animated-counter'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
@@ -190,7 +189,7 @@ function IssueCard({
             key={story.title}
             className="grid min-h-11 grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 @max-[400px]/newsletter:grid-cols-[44px_minmax(0,1fr)]"
           >
-            <Image
+            <ProvidedImage
               className="block size-11 rounded-control bg-hover object-cover"
               src={story.image}
               alt=""
@@ -333,7 +332,7 @@ function Readers({
     >
       <span className="flex flex-none pl-1.5" aria-hidden="true">
         {readers.faces.slice(0, 3).map((src) => (
-          <Image
+          <ProvidedImage
             key={src}
             className={cn(
               '-ml-1.5 block size-7 rounded-full border-2 border-page object-cover @max-[400px]/newsletter:size-6',

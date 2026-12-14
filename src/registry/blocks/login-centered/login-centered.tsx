@@ -14,7 +14,7 @@ import type { MotionStyle, Transition, Variants } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, PointerEvent } from 'react'
 
-import { ProviderMark, authErrorMessage, isSecondFactor } from '@/lib/auth-flow'
+import { isEmail, ProviderMark, authErrorMessage, isSecondFactor } from '@/lib/auth-flow'
 import type { AuthProvider, AuthResult } from '@/lib/auth-flow'
 import { motionTokens } from '@/lib/motion-tokens'
 import { ProvidedLink } from '@/lib/provider'
@@ -282,7 +282,6 @@ const rings = Array.from({ length: 14 }, (_, index) => ({
   k: 1 + index * 0.34,
   major: index % 3 === 2,
 }))
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
 
 /** Steps rise into place out of a small blur; going back, they settle down from above. */
 const stepMotion: Variants = {
@@ -768,6 +767,10 @@ export function LoginCentered({
       setStatus(labels.codeVerified)
       later(() => complete(address, 'Email code'), 600)
     }
+    if (!onVerifyCode && live) {
+      refuse(labels.failed, labels.failed)
+      return
+    }
     if (!onVerifyCode) {
       later(() => {
         if (value === demoCode) accept(account)
@@ -858,6 +861,7 @@ export function LoginCentered({
     setStatus(labels.signUpHint)
   }
 
+  const [signOutError, setSignOutError] = useState('')
   function signOut() {
     if (busy) return
     const signedOut = () => {
@@ -871,14 +875,19 @@ export function LoginCentered({
       setStatus(labels.signedOut)
     }
     if (!onSignOut) {
-      signedOut()
+      if (!live) signedOut()
       return
     }
+    setSignOutError('')
     setBusy('signout')
-    onSignOut().then(signedOut, (err: unknown) => {
-      setBusy(null)
-      setStatus(authErrorMessage(err, labels.failed))
-    })
+    Promise.resolve()
+      .then(onSignOut)
+      .then(signedOut, (err: unknown) => {
+        setBusy(null)
+        const message = authErrorMessage(err, labels.failed)
+        setSignOutError(message)
+        setStatus(message)
+      })
   }
 
   function openLegal(href: string, label: string) {
@@ -1305,22 +1314,29 @@ export function LoginCentered({
                         <dt>{labels.method}</dt>
                         <dd>{methodName(method)}</dd>
                       </div>
-                      {labels.remembered && (
+                      {(!live || labelOverrides?.remembered) && labels.remembered && (
                         <div>
                           <dt>{labels.thisDevice}</dt>
                           <dd>{labels.remembered}</dd>
                         </div>
                       )}
                     </dl>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      className="w-full"
-                      loading={busy === 'signout'}
-                      onClick={signOut}
-                    >
-                      {labels.signOut}
-                    </Button>
+                    {signOutError && (
+                      <p role="alert" className="text-sm text-red">
+                        {signOutError}
+                      </p>
+                    )}
+                    {(!live || onSignOut) && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="w-full"
+                        loading={busy === 'signout'}
+                        onClick={signOut}
+                      >
+                        {labels.signOut}
+                      </Button>
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>

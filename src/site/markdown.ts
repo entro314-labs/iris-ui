@@ -1,6 +1,6 @@
 import { GROUPS, changedItems, items, readCard } from './catalog'
 import type { RegistryItem } from './catalog'
-import { importLine } from './docs'
+import { importLine, installedUsage } from './docs'
 import { baseUrl, installCommand } from './urls'
 
 /** An item's name as the site shows it. */
@@ -21,12 +21,11 @@ const statusNote = (item: RegistryItem) =>
  */
 export function componentMarkdown(item: RegistryItem): string {
   const readme = item.meta.export ? readCard(item.meta.export, 'README.md') : null
-  const imp = importLine(item)
+  const imp = importLine(item, readme)
   // The README opens with its title and the same summary as the description; both are already above.
-  const body = readme
-    ?.replace(/^# .*\n+/, '')
+  const body = installedUsage(readme ?? '')
+    .replace(/^# .*\n+/, '')
     .replace(/^[^\n#][^\n]*\n+/, '')
-    .replace(/^const \{[^}]*\} = window\.Iris;$/m, imp ?? '')
   const deps = item.registryDependencies
     .map((dep) => `[${dep}](${baseUrl}/components/${dep}.md)`)
     .join(', ')
@@ -51,7 +50,8 @@ export function componentMarkdown(item: RegistryItem): string {
     installCommand(item.name),
     '```',
     ...(imp ? ['', '```tsx', imp, '```'] : []),
-    ...(deps ? ['', `Brings in ${deps}.`] : []),
+    ...(deps ? ['', `Declared prerequisites include ${deps}.`] : []),
+    `[Full dependencies and files (JSON)](${baseUrl}/r/${item.name}.json)`,
     ...(body ? ['', body.trim()] : []),
     '',
   ].join('\n')
@@ -73,7 +73,7 @@ export function catalogueMarkdown(): string {
     '',
     '## Install',
     '',
-    'Add the foundation (tokens, fonts, theme, focus rules), import it after Tailwind, then add any item by its URL:',
+    'Add the foundation (tokens, fonts, theme, focus rules), import it in `src/app/globals.css` after Tailwind, then add any item by its URL:',
     '',
     '```bash',
     installCommand('foundation'),
@@ -81,7 +81,7 @@ export function catalogueMarkdown(): string {
     '',
     '```css',
     '@import "tailwindcss";',
-    '@import "./components/iris/styles/foundation.css";',
+    '@import "../components/iris/styles/foundation.css";',
     '```',
     '',
     ...groups.flatMap(({ group, list }) => [`## ${group}`, '', ...list.map(line), '']),

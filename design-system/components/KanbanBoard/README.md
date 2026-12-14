@@ -10,6 +10,8 @@ Columns of cards that people move by pointer drag or with Alt and the arrow keys
 
 ## Usage
 
+A pending move blocks another move of the same card. Passing a new `items` array replaces pending positions and ignores late rejections for the old list.
+
 ```js
 const { KanbanBoard } = window.Iris
 

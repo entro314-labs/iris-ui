@@ -10,6 +10,8 @@ A date field whose trigger opens a Calendar popover, with a rolling formatted va
 
 ## Usage
 
+Typed dates matching `disabledDates` are marked invalid just like out-of-range dates. The draft still reaches `onChange` so the host can validate it before saving.
+
 ```js
 const { DatePicker } = window.Iris
 function MoveIn() {

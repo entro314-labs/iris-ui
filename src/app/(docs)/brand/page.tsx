@@ -64,7 +64,7 @@ function sections() {
 export default function Brand() {
   const { intro, parts } = sections()
   return (
-    <main className={`${ui.main} max-w-[1040px]`}>
+    <main id="main-content" tabIndex={-1} className={`${ui.main} max-w-[1040px]`}>
       <p className={ui.eyebrow}>Guidelines</p>
       <h1 className={ui.title}>Brand book</h1>
       <div

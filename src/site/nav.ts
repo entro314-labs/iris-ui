@@ -1,9 +1,10 @@
-import { GROUPS, items } from './catalog'
+import { GROUPS, changedItems, items } from './catalog'
 import type { ItemStatus } from './catalog'
 
 export interface NavLink {
   label: string
   href: string
+  tags?: string[]
   status?: ItemStatus
 }
 
@@ -34,6 +35,7 @@ const byGroup = (group: string) =>
       label: item.meta.export ?? item.title,
       href: `/components/${item.name}`,
       status: item.meta.status,
+      tags: item.meta.tags,
     }))
     .toSorted((a, b) => a.label.localeCompare(b.label))
 
@@ -47,7 +49,7 @@ export function docsNav(): NavSection[] {
       title: 'Get started',
       links: [
         { label: 'Overview', href: '/components' },
-        { label: "What's new", href: '/components#new' },
+        ...(changedItems().length ? [{ label: "What's new", href: '/components#new' }] : []),
         { label: 'Install', href: '/components#install' },
         { label: 'Brand book', href: '/brand' },
       ],
@@ -63,7 +65,11 @@ export function docsNav(): NavSection[] {
       title: 'Foundation and helpers',
       links: items
         .filter((item) => !item.meta.group)
-        .map((item) => ({ label: item.title, href: `/components/${item.name}` })),
+        .map((item) => ({
+          label: item.title,
+          tags: item.meta.tags,
+          href: `/components/${item.name}`,
+        })),
     },
   ]
 }

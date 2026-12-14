@@ -89,7 +89,7 @@ export function View({
   style,
   children,
   ...props
-}: ViewProps) {
+}: ViewProps): React.ReactElement {
   const row = direction === 'row'
   const items = divided ? flatten(children) : null
   const list = as === 'ul' || as === 'ol'

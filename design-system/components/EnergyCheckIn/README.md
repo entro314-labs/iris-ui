@@ -10,7 +10,7 @@ A quiet, dismissible staleness check-in banner (Kumbatio Pattern 10) that asks o
 ## Usage
 
 ```js
-const { EnergyCheckIn } = window.Iris;
+const { EnergyCheckIn } = window.Iris
 
 h(EnergyCheckIn, {
   open: true,
@@ -26,16 +26,16 @@ Inside `<IrisEnergyProvider>`, render `<EnergyCheckIn />` with no props to bind 
 
 ## Props
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `open` | `boolean` | — | Controlled visibility. When omitted inside `IrisEnergyProvider`, follows the staleness monitor. |
-| `message` | `string` | Monitor message | Non-judgmental check-in prompt shown to the user. |
-| `level` | `0 \| 25 \| 50 \| 75 \| 100` | Provider level / `75` | Current energy level displayed in the card. |
-| `onConfirm` | `() => void` | Refreshes timestamp | Called when the person clicks "Still feels right". |
-| `onChangeLevel` | `(next: EnergyLevel) => void` | Updates provider | Called when the person switches directly to another level. |
-| `onDismiss` | `() => void` | Dismisses prompt | Called when the check-in is dismissed without changing state. |
-| `allowAtRest` | `boolean` | `false` | Keeps the check-in silent at Rest (`0`) unless explicitly overridden. |
-| `className` | `string` | — | Extra classes on the card. |
+| Prop            | Type                          | Default               | Description                                                                                     |
+| --------------- | ----------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `open`          | `boolean`                     | —                     | Controlled visibility. When omitted inside `IrisEnergyProvider`, follows the staleness monitor. |
+| `message`       | `string`                      | Monitor message       | Non-judgmental check-in prompt shown to the user.                                               |
+| `level`         | `0 \| 25 \| 50 \| 75 \| 100`  | Provider level / `75` | Current energy level displayed in the card.                                                     |
+| `onConfirm`     | `() => void`                  | Refreshes timestamp   | Called when the person clicks "Still feels right".                                              |
+| `onChangeLevel` | `(next: EnergyLevel) => void` | Updates provider      | Called when the person switches directly to another level.                                      |
+| `onDismiss`     | `() => void`                  | Dismisses prompt      | Called when the check-in is dismissed without changing state.                                   |
+| `allowAtRest`   | `boolean`                     | `false`               | Keeps the check-in silent at Rest (`0`) unless explicitly overridden.                           |
+| `className`     | `string`                      | —                     | Extra classes on the card.                                                                      |
 
 ## Notes
 

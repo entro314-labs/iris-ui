@@ -10,6 +10,8 @@ One collection of records shown as a board, a table, a list, a month calendar or
 
 ## Usage
 
+New cards get unique IDs across parent updates. A column with no compatible record type rejects creation.
+
 ```js
 const { CollectionViews } = window.Iris
 

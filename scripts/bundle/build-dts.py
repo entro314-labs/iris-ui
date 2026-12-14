@@ -1,13 +1,13 @@
-import re, json, os
+import re, json
 idx = open("src/index.tsx").read()
-mods = []  # (path, [(orig, alias, isdefault)])
+mods = {}
 for m in re.finditer(r'export \{ ([^}]+) \} from "\./([^"]+)";', idx):
     specs = []
     for s in m.group(1).split(","):
         s = s.strip()
         mm = re.match(r"(\w+)(?: as (\w+))?$", s)
         specs.append((mm.group(1), mm.group(2) or mm.group(1)))
-    mods.append((m.group(2), specs))
+    mods.setdefault(m.group(2), []).extend(specs)
 cards = {c["name"] for c in json.load(open("dist/bundle/cards.json"))}
 out = ["/* Iris UI — component types. Documentation only (not type-checked); generated from the TypeScript sources in src/registry.",
        " * Every component is on window.Iris. Card components carry a `<Name>Props` type. */",
@@ -21,9 +21,8 @@ def block_end(s, i):
             d -= 1
             if d == 0: return j
     return len(s) - 1
-for path, specs in mods:
+for path, specs in mods.items():
     f = "dist/bundle/dts/src/" + path + ".d.ts"
-    if not os.path.exists(f): continue
     t = open(f).read()
     t = re.sub(r'^import [^;]*;\n', "", t, flags=re.M)
     t = t.replace('import("react").', "React.")
@@ -48,7 +47,7 @@ for path, specs in mods:
     t = re.sub(r"^export function ", "export declare function ", t, flags=re.M)
     # lift inline props literal of card component into <Card>Props
     for a in alias.values():
-        if a not in cards or (a + "Props") in t: continue
+        if a not in cards or (a + "Props") in names_here: continue
         fm = re.search(r"^export declare function %s(<[^(]*>)?\(" % a, t, re.M)
         if not fm: continue
         p0 = fm.end() - 1; p1 = block_end(t, p0)
@@ -66,25 +65,17 @@ for path, specs in mods:
     defined |= set(re.findall(r"^export (?:declare )?(?:interface|type|function|const|class) (\w+)", t, re.M))
     out.append(f"// ── {', '.join(a for _, a in specs)} · src/{path}.tsx")
     out.append(t.strip() + "\n")
+# Root aliases and no-argument functions have no standalone props declaration.
+# Keep the emitted signature authoritative, including for the horizon variant.
+for card in sorted(cards):
+    name = "CtaSection" if card == "CtaHorizon" else card
+    if name not in defined:
+        raise ValueError(f"Missing component declaration for {card}")
+    if card + "Props" not in defined:
+        out.append(f"export type {card}Props = React.ComponentProps<typeof {name}>;")
 s = "\n".join(out)
+props = set(re.findall(r"^export (?:interface|type) (\w+)Props\b", s, re.M))
+if cards - props:
+    raise ValueError(f"Missing card props: {sorted(cards - props)}")
 open("dist/bundle/index.d.ts", "w").write(s)
-missing = [c for c in cards if f"{c}Props" not in s]
-print(len(s)//1024, "KB; cards without <Name>Props:", missing)
-extra = '''
-// ── Props for components whose signatures name Base UI root props or take none
-/** Base UI Dialog root props. Children: DialogTrigger + DialogContent. */
-export interface DialogProps { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean, details?: unknown) => void; modal?: boolean | 'trap-focus'; children?: ReactNode; }
-/** Base UI Dialog root props, rendered as a side drawer. Children: DrawerTrigger + DrawerContent. */
-export interface DrawerProps { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean, details?: unknown) => void; modal?: boolean | 'trap-focus'; children?: ReactNode; }
-/** A complete demo block: takes no props. Copy its source to change copy and data. */
-export interface PageHeaderProps {}
-/** A complete demo block: takes no props. */
-export interface EmptyStatesProps {}
-/** A complete demo block: takes no props. */
-export interface PlanComparisonProps {}
-/** The CtaHorizon card is CtaSection with variant="horizon". */
-export type CtaHorizonProps = CtaSectionProps;
-'''
-s = open("dist/bundle/index.d.ts").read() + extra
-open("dist/bundle/index.d.ts", "w").write(s)
-print("missing now:", [c for c in cards if f"{c}Props" not in s])
+print(len(s)//1024, "KB;", len(cards), "cards with props")

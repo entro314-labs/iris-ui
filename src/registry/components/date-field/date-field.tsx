@@ -53,6 +53,8 @@ export interface DateInputProps {
   maxDate?: Date
   disabled?: boolean
   invalid?: boolean
+  /** Mark a complete typed date invalid without interrupting editing. */
+  disabledDates?: (date: Date) => boolean
   /** Submits the date as `yyyy-mm-dd` under this name with a form. */
   name?: string
   /** Content at the end of the field, such as a calendar button. */
@@ -130,6 +132,7 @@ export function DateInput({
   maxDate,
   disabled,
   invalid,
+  disabledDates,
   name,
   endContent,
   id,
@@ -168,7 +171,7 @@ export function DateInput({
   const outOfRange = Boolean(
     date && ((minDate && date < startOfDay(minDate)) || (maxDate && date > startOfDay(maxDate))),
   )
-  const isInvalid = invalid || outOfRange
+  const isInvalid = invalid || outOfRange || Boolean(date && disabledDates?.(date))
 
   const commit = (next: Parts) => {
     const clamped = clampDay(next)

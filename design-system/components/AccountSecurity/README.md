@@ -10,6 +10,8 @@ The security page of an account: password, two-factor, passkeys, the places it i
 
 ## Usage
 
+Only one identity challenge can hold a change at a time. Cancelling it prevents a late proof from retrying the change. Passwords retain all whitespace.
+
 ```js
 const { AccountSecurity } = window.Iris
 
@@ -65,7 +67,7 @@ h(AccountSecurity, {
 - Two-factor: turning it on or off asks for the password first. The app setup shows a `QrCode` of the address to scan, the same key to type in for people who cannot scan, the backup codes to save, and a field for the first code.
 - With `'passkey'` among `twoFactorMethods`, the setup shows the backup codes and a button that runs the passkey ceremony; two-factor is on only once `onConfirmTwoFactor` resolves. Offer it only to an account that has a passkey: the block does not check. An empty `twoFactorMethods` hides the Turn on button.
 - "Is it you?": a server can refuse a change because the session signed in too long ago. When a handler says so by throwing an `Error` whose `name` is `IdentityRequired`, and `onConfirmIdentity` and `identityWays` are passed, the block asks in a dialog over the page: the password, the authenticator's code, a backup code or a passkey, with links to the other ways the account has. Once `onConfirmIdentity` resolves the change is made again, once; the button that asked stays busy meanwhile. Given up, or refused a second time, the change fails with the handler's own message at the foot of its section. `isIdentityRequired` in `@/lib/auth-flow` is the check.
-- Deleting the account asks twice at most. The button opens an `AlertDialog` that says it cannot be undone. When `onDeleteAccount` answers `{ soleOwnerOf }`, nothing is deleted yet: a second question lists those organizations, says they will be left with nobody to manage them, and keeps its button off until `labels.deleteOrganizationsPhrase` is typed. Confirming it calls `onDeleteAccount` again with the organizations' ids, for the handler to record that they were accepted. Each question closes before the handler runs, so the section's button carries the wait, and "is it you?" can open alone when the server wants it.
+- Each ownership response requires a fresh confirmation, including when the list of organizations changes. The button opens an `AlertDialog` that says it cannot be undone. When `onDeleteAccount` answers `{ soleOwnerOf }`, nothing is deleted yet: a second question lists those organizations, says they will be left with nobody to manage them, and keeps its button off until `labels.deleteOrganizationsPhrase` is typed. Confirming it calls `onDeleteAccount` again with the organizations' ids, for the handler to record that they were accepted. Each question closes before the handler runs, so the section's button carries the wait, and "is it you?" can open alone when the server wants it.
 - After a deletion the block shows `labels.accountDeleted` in place of the button; send the person somewhere that needs no session. After `{ confirmByEmail }` it shows `labels.deleteEmailSent`.
 - The current session carries a "This device" badge and cannot be signed out from here.
 - Each section is a labelled region, and the rows are list items.

@@ -47,8 +47,8 @@ export async function generateMetadata({
 export default async function ComponentPage({ params }: { params: Promise<{ name: string }> }) {
   const item = find((await params).name)
   if (!item) notFound()
-  const imp = importLine(item)
   const readme = item.meta.export ? readCard(item.meta.export, 'README.md') : null
+  const imp = importLine(item, readme)
   const previews = previewsFor(item).map((card) => ({
     card,
     ...cardSize(readCard(card, 'preview.html') ?? ''),
@@ -56,7 +56,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
   const { previous, next } = neighbours(item)
   return (
     <>
-      <main className={ui.main}>
+      <main id="main-content" tabIndex={-1} className={ui.main}>
         <p className={ui.eyebrow}>
           <Link href="/components">Components</Link>
           {item.meta.group && (
@@ -94,7 +94,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
             </span>
             {item.registryDependencies.length > 0 && (
               <span>
-                Brings in{' '}
+                Declared prerequisites{' '}
                 {item.registryDependencies.map((dep, i) => (
                   <span key={dep}>
                     {i ? ', ' : ''}
@@ -103,7 +103,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
                 ))}
               </span>
             )}
-            <a href={`/r/${item.name}.json`}>Registry JSON</a>
+            <a href={`/r/${item.name}.json`}>Full dependencies and files (JSON)</a>
           </div>
         </section>
 
@@ -123,7 +123,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ name
             {/* The README's first paragraph is the summary this page already shows as its lede. */}
             <div
               className={cn(ui.prose, '[&>h1:first-child+p]:hidden')}
-              dangerouslySetInnerHTML={{ __html: readmeHtml(readme, imp) }}
+              dangerouslySetInnerHTML={{ __html: readmeHtml(readme) }}
             />
           </section>
         )}

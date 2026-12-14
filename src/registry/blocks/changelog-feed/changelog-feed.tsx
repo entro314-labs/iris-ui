@@ -3,12 +3,11 @@
 import { ArrowRight, Bell, Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'motion/react'
 import type { Transition, Variants } from 'motion/react'
-import Image from 'next/image'
-import type { StaticImageData } from 'next/image'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FocusEvent, FormEvent, KeyboardEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedImage } from '@/lib/provider'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { CopyButton } from '@/registry/components/copy-button/copy-button'
@@ -18,7 +17,7 @@ type Kind = ChangelogKind
 export type ChangelogMedia =
   | {
       type: 'photo'
-      src: StaticImageData | string
+      src: string | { src: string; width: number; height: number; blurDataURL?: string }
       alt: string
       caption: string
       /** Pixel size, needed when `src` is a URL rather than an imported image. */ width?: number
@@ -620,7 +619,7 @@ function EntryMedia({ media }: { media: Media }) {
       <figure className="mt-[18px] max-w-[560px]">
         <div className="relative aspect-16/10 overflow-hidden rounded-card bg-hover after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)] after:content-['']">
           {typeof media.src === 'string' ? (
-            <Image
+            <ProvidedImage
               className={photoImage}
               src={media.src}
               alt={media.alt}
@@ -629,11 +628,12 @@ function EntryMedia({ media }: { media: Media }) {
               sizes="(max-width: 700px) 100vw, 560px"
             />
           ) : (
-            <Image
+            <ProvidedImage
               className={photoImage}
-              src={media.src}
+              src={media.src.src}
+              width={media.src.width}
+              height={media.src.height}
               alt={media.alt}
-              placeholder="blur"
               sizes="(max-width: 700px) 100vw, 560px"
             />
           )}

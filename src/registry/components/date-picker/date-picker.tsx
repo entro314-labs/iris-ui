@@ -243,6 +243,7 @@ export function DatePicker({
             locale={locale}
             minDate={minDate}
             maxDate={maxDate}
+            disabledDates={disabledDates}
             disabled={disabled}
             aria-labelledby={labelId}
             aria-describedby={hintId}

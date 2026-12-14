@@ -5,7 +5,7 @@
     "jsx": "react-jsx",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
@@ -13,14 +13,10 @@
     "types": [],
     "declaration": true,
     "emitDeclarationOnly": true,
-    "noEmitOnError": false,
+    "noEmitOnError": true,
     "outDir": "../../dist/bundle/dts",
     "rootDir": "../..",
-    "paths": {
-      "@/*": ["../../src/*"],
-      "next/image": ["./shims/next-image.tsx"],
-      "next/link": ["./shims/next-link.tsx"]
-    }
+    "paths": { "@/*": ["../../src/*"] }
   },
-  "include": ["../../src/index.tsx", "../../src/css.d.ts", "./shims/*.tsx"]
+  "include": ["../../src/index.tsx", "../../src/css.d.ts"]
 }

@@ -10,8 +10,6 @@ const plugin = {
     b.onResolve({ filter: /^react$/ }, () => ({ path: shim('react.js') }))
     b.onResolve({ filter: /^react-dom(\/client)?$/ }, () => ({ path: shim('react-dom.js') }))
     b.onResolve({ filter: /^react\/jsx(-dev)?-runtime$/ }, () => ({ path: shim('jsx-runtime.js') }))
-    b.onResolve({ filter: /^next\/image$/ }, () => ({ path: shim('next-image.tsx') }))
-    b.onResolve({ filter: /^next\/link$/ }, () => ({ path: shim('next-link.tsx') }))
     b.onResolve({ filter: /^@\// }, (a) =>
       b.resolve(`./${a.path.slice(2)}`, { resolveDir: SRC, kind: a.kind }),
     )

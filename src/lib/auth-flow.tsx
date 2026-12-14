@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
 
 /**
  * What the sign-in blocks share: the contract between a block and the auth backend an app wires to
@@ -99,8 +101,10 @@ export function authErrorMessage(error: unknown, fallback: string) {
 export function useAuthTask(fallback: string) {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const running = useRef(false)
   async function run(key: string, task: () => Promise<unknown>) {
-    if (busy) return false
+    if (running.current) return false
+    running.current = true
     setBusy(key)
     setError('')
     try {
@@ -110,6 +114,7 @@ export function useAuthTask(fallback: string) {
       setError(authErrorMessage(err, fallback))
       return false
     } finally {
+      running.current = false
       setBusy(null)
     }
   }

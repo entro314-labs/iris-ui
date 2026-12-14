@@ -51,7 +51,7 @@ export default function ComponentsIndex() {
     2,
   )
   return (
-    <main className={ui.main}>
+    <main id="main-content" tabIndex={-1} className={ui.main}>
       <p className={ui.eyebrow}>Catalogue</p>
       <h1 className={ui.title}>Components and blocks</h1>
       <p className={ui.lede}>
@@ -140,12 +140,12 @@ export default function ComponentsIndex() {
           </li>
           <li>
             <p>
-              Import it once from your global stylesheet, after Tailwind v4. It brings the tokens,
-              the fonts and the Tailwind theme every component is styled with.
+              Import it once from <code>src/app/globals.css</code>, after Tailwind v4. It brings the
+              tokens, the fonts and the Tailwind theme every component is styled with.
             </p>
             <pre
               className={ui.code}
-            >{`@import "tailwindcss";\n@import "./components/iris/styles/foundation.css";`}</pre>
+            >{`@import "tailwindcss";\n@import "../components/iris/styles/foundation.css";`}</pre>
           </li>
           <li>
             <p>

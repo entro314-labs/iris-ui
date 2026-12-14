@@ -346,7 +346,6 @@ function Face({
       role={total > 1 ? 'group' : undefined}
       aria-roledescription={total > 1 ? 'slide' : undefined}
       aria-label={total > 1 ? `${position} of ${total}` : undefined}
-      inert={!present || undefined}
     >
       <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 px-0 py-1.5 text-center text-(length:--text-sm) leading-body text-balance @max-[560px]:justify-start @max-[560px]:gap-x-2.5 @max-[560px]:text-left">
         <span className="min-w-0">{announcement.message}</span>

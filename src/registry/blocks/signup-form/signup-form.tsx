@@ -6,7 +6,7 @@ import type { Transition, Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { ProviderMark, authErrorMessage } from '@/lib/auth-flow'
+import { isEmail, ProviderMark, authErrorMessage } from '@/lib/auth-flow'
 import type { AuthProvider, SignUpResult } from '@/lib/auth-flow'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
@@ -86,6 +86,7 @@ export interface SignupFormLabels {
   created: (how: string) => string
   /** How the email form reads inside `created`. */
   yourEmail: string
+  confirmUnavailable: string
   confirmNeeded: string
   checkingCode: string
   sentAgain: string
@@ -162,6 +163,8 @@ export const defaultSignupFormLabels: SignupFormLabels = {
   opening: (provider) => `Opening ${provider}`,
   created: (how) => `Account created with ${how}`,
   yourEmail: 'your email',
+  confirmUnavailable:
+    'Email verification is unavailable here. Contact support to finish signing up.',
   confirmNeeded: 'Confirm your email',
   checkingCode: 'Checking code',
   sentAgain: 'Sent again',
@@ -274,7 +277,7 @@ const providerColumns: Partial<Record<number, string>> = {
 function getErrors(name: string, email: string, password: string | null, labels: SignupFormLabels) {
   return {
     name: name.trim().length < 2 ? labels.nameMissing : '',
-    email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? labels.emailInvalid : '',
+    email: !isEmail(email) ? labels.emailInvalid : '',
     password: password !== null && password.length < 8 ? labels.passwordShort : '',
   }
 }
@@ -447,7 +450,14 @@ export function SignupForm({
   const [status, setStatus] = useState('')
   const { track, height } = useStepHeight(step, reduce)
   /** One handler makes the block real: from then on single sign-on is not simulated. */
-  const live = !!(onSubmit ?? onProvider)
+  const live = !!(
+    onSubmit ??
+    onProvider ??
+    onConfirmCode ??
+    onResendConfirmation ??
+    onCreatePasskey
+  )
+  const offersEmail = !live || !!onSubmit
   const offered = !live || onProvider ? providers : []
   const withPassword = credential === 'password'
   /** A live block offers the passkey step only when it was given the handler that makes one. */
@@ -520,6 +530,11 @@ export function SignupForm({
       return
     }
     setBusy(null)
+    if (how !== 'Email' || (result.confirmEmail === 'code' && !onConfirmCode)) {
+      setSubmitError(labels.confirmUnavailable)
+      setStatus(labels.confirmUnavailable)
+      return
+    }
     setMethod(how)
     setConfirm(result.confirmEmail)
     setCode('')
@@ -531,7 +546,7 @@ export function SignupForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy) return
+    if (busy || !offersEmail) return
     setSubmitted(true)
     setSubmitError('')
     const nextErrors = getErrors(name, email, withPassword ? password : null, labels)
@@ -561,7 +576,7 @@ export function SignupForm({
   }
 
   function continueWith(provider: AuthProvider) {
-    if (busy) return
+    if (busy || (live && !onProvider)) return
     setBusy(provider)
     setSubmitError('')
     setStatus(labels.opening(provider))
@@ -739,147 +754,156 @@ export function SignupForm({
                         </Button>
                       ))}
                     </fieldset>
-                    <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
-                      {labels.or}
-                    </div>
+                    {offersEmail && (
+                      <div className="mx-0 my-5 flex items-center gap-3 text-xs/none text-ink-3 before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
+                        {labels.or}
+                      </div>
+                    )}
                   </>
                 )}
-                <form
-                  onSubmit={(event) => {
-                    void submit(event)
-                  }}
-                  noValidate
-                  className="grid gap-4"
-                >
-                  <Input
-                    ref={nameRef}
-                    label={labels.name}
-                    name="name"
-                    autoComplete="name"
-                    placeholder={labels.namePlaceholder}
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    onBlur={() => {
-                      if (name) markTouched('name')
+                {!offersEmail && shownError && (
+                  <p role="alert" className="text-sm text-red">
+                    {shownError}
+                  </p>
+                )}
+                {offersEmail && (
+                  <form
+                    onSubmit={(event) => {
+                      void submit(event)
                     }}
-                    error={visibleError('name')}
-                    readOnly={!!busy}
-                  />
-                  <Input
-                    ref={emailRef}
-                    label={labels.email}
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    placeholder={labels.emailPlaceholder}
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    onBlur={() => {
-                      if (email) markTouched('email')
-                    }}
-                    error={visibleError('email')}
-                    readOnly={!!busy}
-                  />
-                  {withPassword && (
-                    <div className="grid min-w-0">
-                      <PasswordField
-                        ref={passwordRef}
-                        label={labels.password}
-                        messages={labels}
-                        name="password"
-                        autoComplete="new-password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        onBlur={() => {
-                          if (password) markTouched('password')
-                        }}
-                        aria-invalid={passwordError ? true : undefined}
-                        aria-describedby={feedbackId}
-                        readOnly={!!busy}
-                      />
-                      <div className="mt-2 flex min-h-[18px] items-center justify-between gap-3 text-xs leading-body">
-                        <span
-                          id={feedbackId}
-                          className={cn(
-                            'relative min-w-0 flex-1 *:block',
-                            passwordError ? 'text-red' : 'text-ink-3',
-                          )}
-                          data-error={passwordError ? true : undefined}
-                          role={passwordError ? 'alert' : undefined}
-                        >
-                          <AnimatePresence mode="popLayout" initial={false}>
-                            <motion.span key={feedback.key} {...swap(reduce)}>
-                              {feedback.text}
-                            </motion.span>
-                          </AnimatePresence>
-                        </span>
-                        <span
-                          className="flex flex-none gap-[3px]"
-                          data-level={score}
-                          aria-hidden="true"
-                        >
-                          {[1, 2, 3, 4].map((bar) => (
-                            <span
-                              key={bar}
-                              className={cn(
-                                'h-[3px] w-5 rounded-full transition-[background-color] duration-fast ease-standard motion-reduce:transition-none @max-[380px]/signup:w-3.5',
-                                bar <= score ? (meterTone[score] ?? 'bg-accent') : 'bg-line',
-                              )}
-                              data-on={bar <= score || undefined}
-                            />
-                          ))}
-                        </span>
+                    noValidate
+                    className="grid gap-4"
+                  >
+                    <Input
+                      ref={nameRef}
+                      label={labels.name}
+                      name="name"
+                      autoComplete="name"
+                      placeholder={labels.namePlaceholder}
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      onBlur={() => {
+                        if (name) markTouched('name')
+                      }}
+                      error={visibleError('name')}
+                      readOnly={!!busy}
+                    />
+                    <Input
+                      ref={emailRef}
+                      label={labels.email}
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      placeholder={labels.emailPlaceholder}
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      onBlur={() => {
+                        if (email) markTouched('email')
+                      }}
+                      error={visibleError('email')}
+                      readOnly={!!busy}
+                    />
+                    {withPassword && (
+                      <div className="grid min-w-0">
+                        <PasswordField
+                          ref={passwordRef}
+                          label={labels.password}
+                          messages={labels}
+                          name="password"
+                          autoComplete="new-password"
+                          value={password}
+                          onChange={(event) => setPassword(event.target.value)}
+                          onBlur={() => {
+                            if (password) markTouched('password')
+                          }}
+                          aria-invalid={passwordError ? true : undefined}
+                          aria-describedby={feedbackId}
+                          readOnly={!!busy}
+                        />
+                        <div className="mt-2 flex min-h-[18px] items-center justify-between gap-3 text-xs leading-body">
+                          <span
+                            id={feedbackId}
+                            className={cn(
+                              'relative min-w-0 flex-1 *:block',
+                              passwordError ? 'text-red' : 'text-ink-3',
+                            )}
+                            data-error={passwordError ? true : undefined}
+                            role={passwordError ? 'alert' : undefined}
+                          >
+                            <AnimatePresence mode="popLayout" initial={false}>
+                              <motion.span key={feedback.key} {...swap(reduce)}>
+                                {feedback.text}
+                              </motion.span>
+                            </AnimatePresence>
+                          </span>
+                          <span
+                            className="flex flex-none gap-[3px]"
+                            data-level={score}
+                            aria-hidden="true"
+                          >
+                            {[1, 2, 3, 4].map((bar) => (
+                              <span
+                                key={bar}
+                                className={cn(
+                                  'h-[3px] w-5 rounded-full transition-[background-color] duration-fast ease-standard motion-reduce:transition-none @max-[380px]/signup:w-3.5',
+                                  bar <= score ? (meterTone[score] ?? 'bg-accent') : 'bg-line',
+                                )}
+                                data-on={bar <= score || undefined}
+                              />
+                            ))}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {productUpdatesChoice && (
-                    <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)-18px)/-2)]">
-                      <Checkbox
-                        label={labels.productUpdates}
-                        checked={productUpdates}
-                        onCheckedChange={setProductUpdates}
-                        disabled={!!busy}
-                      />
-                    </div>
-                  )}
-                  <AnimatePresence initial={false}>
-                    {shownError && (
-                      <motion.div
-                        key="error"
-                        className="overflow-hidden"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={
-                          reduce
-                            ? { duration: 0 }
-                            : {
-                                height: motionTokens.spring.smooth,
-                                opacity: { duration: motionTokens.duration.fast },
-                              }
-                        }
-                      >
-                        <p className="m-0 text-xs leading-body text-red" role="alert">
-                          {shownError}
-                        </p>
-                      </motion.div>
                     )}
-                  </AnimatePresence>
-                  {/* Pressing the button must not blur the field being typed in: a blur shows
+                    {productUpdatesChoice && (
+                      <div className="-my-2 mr-0 ml-[calc((var(--control-height-md)-18px)/-2)]">
+                        <Checkbox
+                          label={labels.productUpdates}
+                          checked={productUpdates}
+                          onCheckedChange={setProductUpdates}
+                          disabled={!!busy}
+                        />
+                      </div>
+                    )}
+                    <AnimatePresence initial={false}>
+                      {shownError && (
+                        <motion.div
+                          key="error"
+                          className="overflow-hidden"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={
+                            reduce
+                              ? { duration: 0 }
+                              : {
+                                  height: motionTokens.spring.smooth,
+                                  opacity: { duration: motionTokens.duration.fast },
+                                }
+                          }
+                        >
+                          <p className="m-0 text-xs leading-body text-red" role="alert">
+                            {shownError}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                    {/* Pressing the button must not blur the field being typed in: a blur shows
                       that field's error, the button moves down by the height of the message,
                       and a press near its top edge is released above it, so nothing is submitted. */}
-                  <Button
-                    className="w-full"
-                    type="submit"
-                    loading={busy === 'form'}
-                    onMouseDown={(event) => event.preventDefault()}
-                  >
-                    {labels.submit}
-                  </Button>
-                </form>
+                    <Button
+                      className="w-full"
+                      type="submit"
+                      loading={busy === 'form'}
+                      onMouseDown={(event) => event.preventDefault()}
+                    >
+                      {labels.submit}
+                    </Button>
+                  </form>
+                )}
                 {terms && (
                   <p className="mx-0 mt-4 mb-0 text-xs leading-body text-pretty text-ink-3">
                     {labels.agreeBefore}{' '}
@@ -1067,11 +1091,13 @@ export function SignupForm({
                   <h2 ref={doneRef} tabIndex={-1}>
                     {labels.welcome(firstName)}
                   </h2>
-                  <p>
-                    {labels.readyBefore}{' '}
-                    <span className="wrap-anywhere text-ink">{email.trim()}</span>
-                    {labels.readyAfter}
-                  </p>
+                  {(!live || labelOverrides?.readyBefore) && (
+                    <p>
+                      {labels.readyBefore}{' '}
+                      <span className="wrap-anywhere text-ink">{email.trim()}</span>
+                      {labels.readyAfter}
+                    </p>
+                  )}
                 </div>
                 <dl className="mx-0 mt-0 mb-6 grid border-t border-line p-0 [&_dd]:m-0 [&_dd]:text-right [&_div]:flex [&_div]:justify-between [&_div]:gap-4 [&_div]:border-b [&_div]:border-line [&_div]:py-3 [&_div]:text-sm [&_div]:leading-body [&_dt]:text-ink-2">
                   <div>

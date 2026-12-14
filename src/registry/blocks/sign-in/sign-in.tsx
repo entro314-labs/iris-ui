@@ -13,7 +13,7 @@ import type { Transition, Variants } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { ProviderMark, authErrorMessage, isSecondFactor } from '@/lib/auth-flow'
+import { isEmail, ProviderMark, authErrorMessage, isSecondFactor } from '@/lib/auth-flow'
 import type { AuthAccount, AuthProvider, AuthResult, SecondFactorMethod } from '@/lib/auth-flow'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
@@ -335,7 +335,6 @@ const domainFixes: Record<string, string> = {
   'yaho.com': 'yahoo.com',
 }
 
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
 function suggestionFor(value: string) {
   const [local, domain, extra] = value.trim().toLowerCase().split('@')
   return local && domain && extra === undefined && domainFixes[domain]
@@ -525,7 +524,8 @@ export function SignIn({
   const id = useId()
   const reduce = !!useReducedMotion()
   /** A second step owed before the block opened: it starts there. Read on the first render only. */
-  const owed = onSecondFactor && resume?.secondFactor.length ? resume : undefined
+  const [initialResume] = useState(resume)
+  const owed = onSecondFactor && initialResume?.secondFactor.length ? initialResume : undefined
   const [step, setStep] = useState<Step>(owed ? 'factor' : 'email')
   const [direction, setDirection] = useState(1)
   const [email, setEmail] = useState('')
@@ -589,11 +589,22 @@ export function SignIn({
   /** The emailed ways in need an address, which a username is not. */
   const hasInbox = isEmail(email)
   /** One sign-in handler makes the block real: from then on nothing is simulated. */
-  const live = !!(onSendCode ?? onVerifyCode ?? onPassword ?? onSendLink ?? onPasskey ?? onProvider)
+  const live = !!(
+    initialResume ??
+    onSecondFactor ??
+    onSendSecondFactor ??
+    onSendCode ??
+    onVerifyCode ??
+    onPassword ??
+    onSendLink ??
+    onPasskey ??
+    onProvider
+  )
   const offersCode = !live || !!(onSendCode && onVerifyCode)
   const offersPasskey = passkey && (!live || !!onPasskey)
   const offered = !live || onProvider ? providers : []
   const asksEmail = offersCode || !!onPassword || !!onSendLink
+  const canRestart = asksEmail || offersPasskey || offered.length > 0
   const suggestion = touched || attempted ? suggestionFor(email) : ''
   const methodName = (how: SignInMethod) =>
     how === 'Email code'
@@ -869,6 +880,11 @@ export function SignIn({
       setStatus(announce)
       focusCode()
     }
+    if (!onVerifyCode && live) {
+      setBusy(null)
+      setCodeError(labels.failed)
+      return
+    }
     if (!onVerifyCode) {
       later(() => {
         if (value === demoCode) complete(account, 'Email code')
@@ -963,6 +979,7 @@ export function SignIn({
     if (busy) return
     const used: SignInMethod = how === 'passkey' ? 'Passkey' : how
     const handler = how === 'passkey' ? onPasskey : onProvider && (async () => onProvider(how))
+    if (live && !handler) return
     setBusy(how)
     setShortcutError('')
     setStatus(how === 'passkey' ? labels.waitingPasskey : labels.opening(how))
@@ -985,6 +1002,7 @@ export function SignIn({
     )
   }
 
+  const [signOutError, setSignOutError] = useState('')
   function signOut() {
     if (busy) return
     const signedOut = () => {
@@ -997,14 +1015,19 @@ export function SignIn({
       setStatus(labels.signedOut)
     }
     if (!onSignOut) {
-      signedOut()
+      if (!live) signedOut()
       return
     }
+    setSignOutError('')
     setBusy('signout')
-    onSignOut().then(signedOut, (err: unknown) => {
-      setBusy(null)
-      setStatus(authErrorMessage(err, labels.failed))
-    })
+    Promise.resolve()
+      .then(onSignOut)
+      .then(signedOut, (err: unknown) => {
+        setBusy(null)
+        const message = authErrorMessage(err, labels.failed)
+        setSignOutError(message)
+        setStatus(message)
+      })
   }
 
   /** Who is signing in, with the way back to the first field. Shared by the steps after it. */
@@ -1056,6 +1079,11 @@ export function SignIn({
                 >
                   <div className={headingClass}>
                     <h2>{labels.title}</h2>
+                    {!canRestart && (
+                      <p role="status">
+                        {status === labels.signedOut ? labels.signedOut : labels.failed}
+                      </p>
+                    )}
                     {asksEmail && (
                       <p>
                         {onPassword
@@ -1487,9 +1515,11 @@ export function SignIn({
                           {labels.useFactor[item]}
                         </button>
                       ))}
-                    <button type="button" className={textButtonClass} onClick={changeEmail}>
-                      {labels.startOver}
-                    </button>
+                    {canRestart && (
+                      <button type="button" className={textButtonClass} onClick={changeEmail}>
+                        {labels.startOver}
+                      </button>
+                    )}
                   </div>
                 </motion.div>
               )}
@@ -1569,7 +1599,7 @@ export function SignIn({
                       <dt>{labels.signedInWith}</dt>
                       <dd>{methodName(method)}</dd>
                     </div>
-                    {labels.remembered && (
+                    {(!live || labelOverrides?.remembered) && labels.remembered && (
                       <div>
                         <dt>{labels.thisBrowser}</dt>
                         <dd>{labels.remembered}</dd>
@@ -1577,15 +1607,22 @@ export function SignIn({
                     )}
                   </motion.dl>
                   <motion.div {...rise(2)}>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      className="w-full"
-                      loading={busy === 'signout'}
-                      onClick={signOut}
-                    >
-                      {labels.signOut}
-                    </Button>
+                    {signOutError && (
+                      <p role="alert" className="text-sm text-red">
+                        {signOutError}
+                      </p>
+                    )}
+                    {(!live || onSignOut) && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="w-full"
+                        loading={busy === 'signout'}
+                        onClick={signOut}
+                      >
+                        {labels.signOut}
+                      </Button>
+                    )}
                   </motion.div>
                 </motion.div>
               )}

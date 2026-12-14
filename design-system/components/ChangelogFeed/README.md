@@ -11,6 +11,8 @@ A release notes feed with type filters, expandable entries (with an optional pic
 
 ## Usage
 
+Photos use the image component supplied through `IrisProvider`. A URL or an object with `src`, `width` and `height` works in a plain React app.
+
 ```js
 const { ChangelogFeed } = window.Iris
 

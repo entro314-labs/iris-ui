@@ -103,8 +103,8 @@ export function CollectionViews({
   const reduced = useReducedMotion() ?? false
   const [view, setView] = useState<CollectionView>(defaultView)
   const [filter, setFilter] = useState<string[]>([])
-  const [state, setState] = useState({ source: records, list: records, added: 0 })
-  if (state.source !== records) setState({ source: records, list: records, added: 0 })
+  const [state, setState] = useState({ source: records, list: records })
+  if (state.source !== records) setState({ source: records, list: records })
   const list = state.source === records ? state.list : records
 
   const typeOf = useMemo(() => new Map(types.map((type) => [type.value, type])), [types])
@@ -119,8 +119,8 @@ export function CollectionViews({
     [list, filter],
   )
 
-  const commit = (next: CollectionRecord[], added = 0) => {
-    setState((current) => ({ ...current, list: next, added: current.added + added }))
+  const commit = (next: CollectionRecord[]) => {
+    setState((current) => ({ ...current, list: next }))
     onRecordsChange?.(next)
   }
   const choose = (next: string) => {
@@ -171,17 +171,15 @@ export function CollectionViews({
     return
   }
   // A new card is of the first kind that has a status in its stage.
-  const onCreate = (column: string, name: string) => {
+  const onCreate = (column: string, name: string): void | Promise<never> => {
     const type = types.find((entry) => statusIn(entry.value, column))
     const status = type && statusIn(type.value, column)
-    if (!type || !status) return
-    commit(
-      [
-        ...list,
-        { id: `${uid}-new-${state.added}`, title: name, type: type.value, status: status.id },
-      ],
-      1,
-    )
+    if (!type || !status) return Promise.reject(new Error('No compatible type for this stage'))
+    let id: string
+    do {
+      id = `new-${crypto.getRandomValues(new Uint32Array(4)).join('-')}`
+    } while (list.some((record) => record.id === id))
+    commit([...list, { id, title: name, type: type.value, status: status.id }])
   }
 
   const pill = (record: CollectionRecord) => {

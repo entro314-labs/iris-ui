@@ -493,6 +493,12 @@ export function useEnergyToast(api: EnergyToastTarget): UseEnergyToastResult {
   const forgiveness = useStrategy(interactionForgivenessStrategy)
   const [deferred, setDeferred] = useState<DeferredEnergyNotification[]>([])
   const seqRef = useRef(0)
+  // Drain synchronously, including notifications queued earlier in the same event.
+  const queue = useRef(deferred)
+  const replaceQueue = useCallback((next: DeferredEnergyNotification[]) => {
+    queue.current = next
+    setDeferred(next)
+  }, [])
 
   const notify = useCallback(
     (options: EnergyToastOptions) => {
@@ -512,7 +518,7 @@ export function useEnergyToast(api: EnergyToastTarget): UseEnergyToastResult {
 
       seqRef.current += 1
       const id = toastOptions.id ?? `deferred-${seqRef.current}`
-      setDeferred((current) => [
+      replaceQueue([
         {
           id,
           title: toastOptions.title,
@@ -522,38 +528,34 @@ export function useEnergyToast(api: EnergyToastTarget): UseEnergyToastResult {
           createdAt: Date.now(),
           reason: outcome,
         },
-        ...current,
+        ...queue.current.filter((item) => item.id !== id),
       ])
       return { delivered: false, outcome, id } as const
     },
-    [api, forgiveness.undoWindowMs, notificationConfig],
+    [api, forgiveness.undoWindowMs, notificationConfig, replaceQueue],
   )
 
   const flushDeferred = useCallback(() => {
-    setDeferred((current) => {
-      if (current.length === 0) return current
-      const count = current.length
-      const first = current[0]
-      api.toast({
-        type: 'info',
-        title: count === 1 ? first!.title : `${count} held updates`,
-        description:
-          count === 1
-            ? first!.description
-            : `Latest: ${first!.title}. All ${count} items are in your inbox.`,
-        duration: forgiveness.undoWindowMs,
-      })
-      return []
+    const current = queue.current
+    const first = current[0]
+    if (!first) return
+    replaceQueue([])
+    api.toast({
+      type: 'info',
+      title: current.length === 1 ? first.title : `${current.length} held updates`,
+      description: current.length === 1 ? first.description : `Latest: ${first.title}`,
+      duration: forgiveness.undoWindowMs,
     })
-  }, [api, forgiveness.undoWindowMs])
+  }, [api, forgiveness.undoWindowMs, replaceQueue])
 
-  const dismissDeferred = useCallback((id: string) => {
-    setDeferred((current) => current.filter((item) => item.id !== id))
-  }, [])
+  const dismissDeferred = useCallback(
+    (id: string) => {
+      replaceQueue(queue.current.filter((item) => item.id !== id))
+    },
+    [replaceQueue],
+  )
 
-  const clearDeferred = useCallback(() => {
-    setDeferred([])
-  }, [])
+  const clearDeferred = useCallback(() => replaceQueue([]), [replaceQueue])
 
   return {
     notify,

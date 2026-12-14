@@ -176,7 +176,6 @@ function Face({
       )}
       data-face=""
       data-leaving={present ? undefined : ''}
-      inert={!present}
       custom={direction}
       variants={reduced ? fadeVariants : faceVariants}
       initial="hidden"

@@ -12,7 +12,7 @@ import { SearchField } from '@/registry/components/search-field/search-field'
 
 import type { NavSection } from './nav'
 
-/** The links of every section, filtered by a query against the label and the section title. */
+/** The links of every section, filtered by a query against labels, groups, slugs, tags and status. */
 function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {
   const pathname = usePathname()
   const [query, setQuery] = useState('')
@@ -22,7 +22,9 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
       ...section,
       links: q
         ? section.links.filter((link) =>
-            `${link.label} ${section.title} ${link.status ?? ''}`.toLowerCase().includes(q),
+            `${link.label} ${section.title} ${link.status ?? ''} ${link.href.split('/').at(-1)} ${link.tags?.join(' ') ?? ''}`
+              .toLowerCase()
+              .includes(q),
           )
         : section.links,
     }))
@@ -55,7 +57,7 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
       {shown.length ? (
         shown.map((section) => (
           <section key={section.title} aria-label={section.title}>
-            <h2 className="mb-1 px-2.5 text-caption leading-body font-medium tracking-wide text-ink-3">
+            <h2 className="mb-1 px-2.5 text-caption leading-body font-medium tracking-wide text-ink-2">
               {section.title}
             </h2>
             <ul className="m-0 grid list-none gap-px p-0">
@@ -79,7 +81,7 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
                         <span
                           className={cn(
                             'ml-auto flex-none text-micro leading-none font-medium',
-                            link.status === 'new' ? 'text-accent-ink' : 'text-ink-3',
+                            link.status === 'new' ? 'text-accent-ink' : 'text-ink-2',
                           )}
                         >
                           {link.status === 'new' ? 'New' : 'Updated'}
@@ -93,7 +95,7 @@ function NavList({ sections, onNavigate }: { sections: NavSection[]; onNavigate?
           </section>
         ))
       ) : (
-        <p className="px-2.5 text-label text-ink-3">Nothing matches “{query}”.</p>
+        <p className="px-2.5 text-label text-ink-2">Nothing matches “{query}”.</p>
       )}
     </nav>
   )

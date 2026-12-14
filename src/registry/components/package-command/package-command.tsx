@@ -93,7 +93,9 @@ const subscribe = (notify: () => void) => {
     window.removeEventListener('storage', notify)
   }
 }
+let pageChoice: PackageManager | null = null
 const read = (): PackageManager | null => {
+  if (pageChoice) return pageChoice
   try {
     const stored = localStorage.getItem(KEY)
     return isManager(stored) ? stored : null
@@ -104,8 +106,9 @@ const read = (): PackageManager | null => {
 const choose = (manager: PackageManager) => {
   try {
     localStorage.setItem(KEY, manager)
+    pageChoice = localStorage.getItem(KEY) === manager ? null : manager
   } catch {
-    // Not remembered when storage is blocked; the choice still applies on this page.
+    pageChoice = manager
   }
   window.dispatchEvent(new Event(EVENT))
 }

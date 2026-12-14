@@ -93,9 +93,29 @@ export function EnergyDial({
       else setInner(next)
     }
     onValueChange?.(next)
-    setOpen(false)
   }
 
+  const radio = (level: EnergyLevel) => (
+    <input
+      className="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0"
+      type="radio"
+      name={groupId}
+      value={level}
+      checked={level === current}
+      onChange={() => select(level)}
+      onClick={(event) => {
+        // Arrow navigation also dispatches a click with detail zero.
+        if (event.detail > 0) setOpen(false)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          if (level !== current) select(level)
+          setOpen(false)
+        }
+      }}
+    />
+  )
   if (variant === 'inline') {
     return (
       <div
@@ -110,13 +130,10 @@ export function EnergyDial({
         {levels.map((item) => {
           const active = item.value === current
           return (
-            <button
+            <label
               key={item.value}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => select(item.value)}
               className={cn(
+                'relative has-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline)] has-focus-visible:outline-offset-2',
                 'inline-flex cursor-pointer items-center gap-1.5 rounded-button font-medium tabular-nums transition-[background-color,color,box-shadow] duration-fast ease-standard motion-reduce:transition-none',
                 inlineSizes[size],
                 active
@@ -124,13 +141,14 @@ export function EnergyDial({
                   : 'text-ink-2 hover:bg-hover hover:text-ink',
               )}
             >
+              {radio(item.value)}
               <span>{item.label}</span>
               {showValue ? (
-                <span className={cn('text-caption', active ? 'text-accent-ink' : 'text-ink-3')}>
+                <span className={cn('text-caption', active ? 'text-accent-ink' : 'text-ink-2')}>
                   {item.value}
                 </span>
               ) : null}
-            </button>
+            </label>
           )
         })}
       </div>
@@ -199,17 +217,15 @@ export function EnergyDial({
           {levels.map((item) => {
             const active = item.value === current
             return (
-              <button
+              <label
                 key={item.value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => select(item.value)}
                 className={cn(
+                  'relative has-focus-visible:[outline:var(--focus-outline-width,2px)_solid_var(--focus-outline)] has-focus-visible:outline-offset-2',
                   'flex w-full cursor-pointer items-start gap-2.5 rounded-control px-2.5 py-2 text-left transition-[background-color,color] duration-fast ease-standard motion-reduce:transition-none',
                   active ? 'bg-accent-tint text-ink' : 'text-ink hover:bg-hover',
                 )}
               >
+                {radio(item.value)}
                 <span className="pt-0.5">
                   <LevelBars
                     value={barsFor(item.value)}
@@ -234,7 +250,7 @@ export function EnergyDial({
                 <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-accent-ink">
                   {active ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : null}
                 </span>
-              </button>
+              </label>
             )
           })}
         </div>

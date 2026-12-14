@@ -98,26 +98,6 @@ function WorkspaceInner({ title, className }: { title: string; className?: strin
   const [inbox, setInbox] = useState<NotificationItem[]>(INITIAL_INBOX)
   const [alertIndex, setAlertIndex] = useState(0)
 
-  const deferredAsNotifications = useMemo<NotificationItem[]>(
-    () =>
-      energyToast.deferred.map((item) => ({
-        id: item.id,
-        title: item.title,
-        description: item.description
-          ? `${item.description} · held at ${def.label}`
-          : `Held at ${def.label}`,
-        time: formatTime(item.createdAt),
-        read: false,
-        tone: item.priority === 'critical' ? 'warning' : 'info',
-      })),
-    [def.label, energyToast.deferred],
-  )
-
-  const allNotifications = useMemo(
-    () => [...deferredAsNotifications, ...inbox],
-    [deferredAsNotifications, inbox],
-  )
-
   const firstQuestion = BASE_QUESTIONS[0]!
   const sliced = policy.sliceOptions(firstQuestion.options, 1)
   const effectiveQuestions = useMemo<ApprovalQuestion[]>(() => {
@@ -131,10 +111,29 @@ function WorkspaceInner({ title, className }: { title: string; className?: strin
     { title: 'Group chat forwarded a thread', description: 'Waiting on a reaction · 5 min' },
   ] as const
 
+  function sendUpdate(options: {
+    type: 'info' | 'warning'
+    priority: 'normal' | 'critical'
+    title: string
+    description: string
+  }) {
+    const result = energyToast.notify(options)
+    if (result.delivered) return
+    const item: NotificationItem = {
+      id: result.id,
+      title: options.title,
+      description: `${options.description} · held at ${def.label}`,
+      time: formatTime(Date.now()),
+      read: false,
+      tone: options.type,
+    }
+    setInbox((current) => [item, ...current])
+  }
+
   function sendRoutineUpdate() {
     const sample = sampleUpdates[alertIndex % sampleUpdates.length]!
     setAlertIndex((n) => n + 1)
-    energyToast.notify({
+    sendUpdate({
       type: 'info',
       priority: 'normal',
       title: sample.title,
@@ -143,7 +142,7 @@ function WorkspaceInner({ title, className }: { title: string; className?: strin
   }
 
   function sendUrgentUpdate() {
-    energyToast.notify({
+    sendUpdate({
       type: 'warning',
       priority: 'critical',
       title: 'Invoice overdue',
@@ -203,7 +202,7 @@ function WorkspaceInner({ title, className }: { title: string; className?: strin
 
         <div className="flex flex-wrap items-center gap-2">
           <NotificationCenter
-            notifications={allNotifications}
+            notifications={inbox}
             label="Workspace inbox"
             onReadChange={(item, read) => {
               setInbox((current) =>

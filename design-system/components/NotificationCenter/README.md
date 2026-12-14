@@ -32,18 +32,18 @@ h(NotificationCenter, {
 
 ## Props
 
-| Prop                    | Type                            | Default           | Description                                                                                                                           |
-| ----------------------- | ------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `notifications`         | `NotificationItem[]`            | —                 | Required. Initial list: `{ id, title, description?, time, read?, tone?: "info" \| "success" \| "warning", actor?: { name, photo } }`. |
-| `label`                 | `string`                        | `"Notifications"` | Panel heading and trigger name.                                                                                                       |
-| `onReadChange`          | `(item, read: boolean) => void` | —                 | Called per item on mark read/unread and for each item in "Mark all read".                                                             |
-| `onDismiss`             | `(item) => void`                | —                 | Called per item on dismiss and for each item in "Clear read".                                                                         |
-| `open` / `onOpenChange` | `boolean` / `(open) => void`    | —                 | Control the panel.                                                                                                                    |
-| `avoidCollisions`       | `boolean`                       | `true`            | Let the panel flip and shift to stay in view.                                                                                         |
+| Prop                    | Type                            | Default           | Description                                                                                                                   |
+| ----------------------- | ------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `notifications`         | `NotificationItem[]`            | —                 | Required. List: `{ id, title, description?, time, read?, tone?: "info" \| "success" \| "warning", actor?: { name, photo } }`. |
+| `label`                 | `string`                        | `"Notifications"` | Panel heading and trigger name.                                                                                               |
+| `onReadChange`          | `(item, read: boolean) => void` | —                 | Called per item on mark read/unread and for each item in "Mark all read".                                                     |
+| `onDismiss`             | `(item) => void`                | —                 | Called per item on dismiss and for each item in "Clear read".                                                                 |
+| `open` / `onOpenChange` | `boolean` / `(open) => void`    | —                 | Control the panel.                                                                                                            |
+| `avoidCollisions`       | `boolean`                       | `true`            | Let the panel flip and shift to stay in view.                                                                                 |
 
 ## Notes
 
-- The list is seeded from `notifications` on mount and then managed internally; report changes to your backend through the callbacks.
+- New arrays refresh the list by ID. Local reads and dismissals survive a repeated list. A changed incoming read flag wins. Removing an ID and subsequently adding it starts a new entry.
 - Items with `actor` show that person's avatar from `photo` (a local asset); others show a tone icon.
 - Built on Base UI Popover: focus moves into the panel, Escape closes it. The trigger's name includes the unread count; the summary line is a polite live region; All / Unread are `aria-pressed` toggles and rows are `aria-expanded` buttons.
 - Rows collapse their own height on removal and bulk actions cascade; reduced motion uses fades.

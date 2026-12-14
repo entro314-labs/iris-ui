@@ -10,8 +10,10 @@ A compact, escape-path-preserving selector for the five discrete Kumbatio cognit
 
 ## Usage
 
+Both layouts use one native radio group. Arrow keys move and select within the group. Space or Enter accepts a selection and closes the popover. Escape dismisses it.
+
 ```js
-const { EnergyDial } = window.Iris;
+const { EnergyDial } = window.Iris
 
 h(EnergyDial, {
   defaultValue: 75,
@@ -23,19 +25,19 @@ Inside `<IrisEnergyProvider>` (from `@/components/iris/lib/energy`), omit `value
 
 ## Props
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `0 \| 25 \| 50 \| 75 \| 100` | — | Controlled energy level. When omitted inside `IrisEnergyProvider`, reads and writes the provider's state. |
-| `defaultValue` | `0 \| 25 \| 50 \| 75 \| 100` | `75` | Initial level when used standalone without a provider. |
-| `onValueChange` | `(level: EnergyLevel) => void` | — | Called whenever a level is selected. |
-| `variant` | `'popover' \| 'inline'` | `'popover'` | Compact pill trigger with 5-step popover panel, or horizontal inline radio strip. |
-| `size` | `'sm' \| 'md'` | `'md'` | Control height and label size. |
-| `showValue` | `boolean` | `true` | Shows the numeric level (`100`–`0`) beside the label in tabular numerals. |
-| `label` | `string` | `'Cognitive energy'` | Accessible name for the trigger and radio group. |
-| `defaultOpen` | `boolean` | `false` | Opens the popover on mount (uncontrolled). |
-| `align` | `'start' \| 'center' \| 'end'` | `'end'` | Horizontal alignment of the popover relative to the trigger. |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Side of the trigger where the popover opens. |
-| `className` | `string` | — | Extra classes on the trigger or inline strip. |
+| Prop            | Type                                     | Default              | Description                                                                                               |
+| --------------- | ---------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `value`         | `0 \| 25 \| 50 \| 75 \| 100`             | —                    | Controlled energy level. When omitted inside `IrisEnergyProvider`, reads and writes the provider's state. |
+| `defaultValue`  | `0 \| 25 \| 50 \| 75 \| 100`             | `75`                 | Initial level when used standalone without a provider.                                                    |
+| `onValueChange` | `(level: EnergyLevel) => void`           | —                    | Called whenever a level is selected.                                                                      |
+| `variant`       | `'popover' \| 'inline'`                  | `'popover'`          | Compact pill trigger with 5-step popover panel, or horizontal inline radio strip.                         |
+| `size`          | `'sm' \| 'md'`                           | `'md'`               | Control height and label size.                                                                            |
+| `showValue`     | `boolean`                                | `true`               | Shows the numeric level (`100`–`0`) beside the label in tabular numerals.                                 |
+| `label`         | `string`                                 | `'Cognitive energy'` | Accessible name for the trigger and radio group.                                                          |
+| `defaultOpen`   | `boolean`                                | `false`              | Opens the popover on mount (uncontrolled).                                                                |
+| `align`         | `'start' \| 'center' \| 'end'`           | `'end'`              | Horizontal alignment of the popover relative to the trigger.                                              |
+| `side`          | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'`           | Side of the trigger where the popover opens.                                                              |
+| `className`     | `string`                                 | —                    | Extra classes on the trigger or inline strip.                                                             |
 
 ## Notes
 

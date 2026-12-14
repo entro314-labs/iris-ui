@@ -46,6 +46,7 @@ export interface NotificationItem {
 }
 
 export interface NotificationCenterProps {
+  /** Replace the list when the host supplies a new array. */
   notifications: NotificationItem[]
   label?: string
   onReadChange?: (notification: NotificationItem, read: boolean) => void
@@ -273,9 +274,29 @@ export function NotificationCenter({
   const reduce = useReducedMotion()
   const layoutId = useId()
   const [internalOpen, setInternalOpen] = useState(false)
+  const [source, setSource] = useState(initial)
   const [items, setItems] = useState(initial)
   const [view, setView] = useState<View>('all')
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  if (source !== initial) {
+    setSource(initial)
+    // Keep local edits while the parent repeats the same data. An explicit
+    // change in the incoming read flag wins, and an absent ID leaves the list.
+    const previous = new Map(source.map((item) => [item.id, item]))
+    const local = new Map(items.map((item) => [item.id, item]))
+    setItems(
+      initial.flatMap((item) => {
+        const before = previous.get(item.id)
+        if (!before) return [item]
+        const current = local.get(item.id)
+        if (!current) return []
+        return [
+          Boolean(before.read) === Boolean(item.read) ? { ...item, read: current.read } : item,
+        ]
+      }),
+    )
+    if (expandedId && !initial.some((item) => item.id === expandedId)) setExpandedId(null)
+  }
   const [bulk, setBulk] = useState(false)
   const itemRefs = useRef(new Map<string, HTMLButtonElement>())
   const allTabRef = useRef<HTMLButtonElement>(null)

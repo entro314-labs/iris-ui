@@ -15,13 +15,9 @@ import path from 'node:path'
 import * as esbuild from 'esbuild'
 
 import { installPath } from '../../src/site/install-path.ts'
+import { baseUrl as BASE } from '../../src/site/urls.ts'
 
-const BASE = (
-  process.env.REGISTRY_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL &&
-    `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
-  'http://localhost:3000'
-).replace(/\/$/, '')
+const { dependencies: versions } = JSON.parse(fs.readFileSync('package.json', 'utf8'))
 const OUT = 'public/r'
 const PEERS = new Set(['react', 'react-dom', 'next'])
 const reg = JSON.parse(fs.readFileSync('registry.json', 'utf8'))
@@ -104,10 +100,28 @@ function relativeImport(from, target, specifier) {
   return relative
 }
 
-const owner = new Map(reg.items.flatMap((item) => item.files.map((f) => [f.path, item.name])))
+const owner = new Map()
+const targets = new Set()
+const graph = new Map()
+const output = new Map()
 const problems = []
-fs.rmSync(OUT, { recursive: true, force: true })
-fs.mkdirSync(OUT, { recursive: true })
+if (byName.size !== reg.items.length) throw new Error('Duplicate registry item')
+for (const item of reg.items) {
+  if (!/^[a-z0-9-]+$/.test(item.name) || item.name === 'registry')
+    throw new Error(`Invalid registry name: ${item.name}`)
+  for (const file of item.files) {
+    const target = installPath(file.path)
+    if (
+      !file.path.startsWith('src/') ||
+      path.posix.normalize(file.path) !== file.path ||
+      targets.has(target)
+    ) {
+      throw new Error(`Duplicate or invalid target: ${target} (${item.name})`)
+    }
+    targets.add(target)
+    owner.set(file.path, item.name)
+  }
+}
 
 for (const item of reg.items) {
   for (const dep of item.registryDependencies)
@@ -155,6 +169,7 @@ for (const item of reg.items) {
       target: `@components/${installPath(file.path)}`,
     })
   }
+  graph.set(item.name, registryDependencies)
   const docs = `${BASE}/components/${item.name}`
   const out = {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
@@ -164,23 +179,36 @@ for (const item of reg.items) {
     description: item.description,
     ...(item.categories?.length ? { categories: item.categories } : {}),
     ...(dependencies.size
-      ? { dependencies: [...dependencies].toSorted((a, b) => a.localeCompare(b)) }
+      ? {
+          dependencies: [...dependencies]
+            .map((name) => (name === 'motion' ? `motion@${versions.motion}` : name))
+            .toSorted((a, b) => a.localeCompare(b)),
+        }
       : {}),
     registryDependencies: [...registryDependencies].map((d) => `${BASE}/r/${d}.json`),
     files,
     docs: `Docs and live preview: ${docs}`,
     meta: { ...item.meta, docs },
   }
-  fs.writeFileSync(path.join(OUT, `${item.name}.json`), `${JSON.stringify(out, null, 2)}\n`)
+  output.set(`${item.name}.json`, `${JSON.stringify(out, null, 2)}\n`)
 }
-fs.rmSync('dist/registry-scan', { recursive: true, force: true })
 
-if (problems.length) {
-  console.error(problems.join('\n'))
-  process.exit(1)
+if (problems.length) throw new Error(problems.join('\n'))
+const visited = new Set()
+const visiting = new Set()
+function visit(name) {
+  if (visited.has(name)) return
+  if (visiting.has(name))
+    throw new Error(`Circular dependency: ${[...visiting, name].join(' -> ')}`)
+  visiting.add(name)
+  for (const dependency of graph.get(name)) visit(dependency)
+  visiting.delete(name)
+  visited.add(name)
 }
-fs.writeFileSync(
-  path.join(OUT, 'registry.json'),
+for (const name of graph.keys()) visit(name)
+
+output.set(
+  'registry.json',
   `${JSON.stringify(
     {
       $schema: 'https://ui.shadcn.com/schema/registry.json',
@@ -198,4 +226,28 @@ fs.writeFileSync(
     2,
   )}\n`,
 )
+// Stage a complete tree on the same filesystem. Only the swap requires exclusive access.
+fs.mkdirSync('public', { recursive: true })
+const stage = fs.mkdtempSync('public/.registry-')
+const previous = `${stage}-previous`
+const lock = 'public/.registry.lock'
+try {
+  for (const [file, contents] of output) fs.writeFileSync(path.join(stage, file), contents)
+  const fd = fs.openSync(lock, 'wx')
+  try {
+    if (fs.existsSync(OUT)) fs.renameSync(OUT, previous)
+    try {
+      fs.renameSync(stage, OUT)
+    } catch (err) {
+      if (fs.existsSync(previous)) fs.renameSync(previous, OUT)
+      throw err
+    }
+  } finally {
+    fs.closeSync(fd)
+    fs.unlinkSync(lock)
+  }
+  fs.rmSync(previous, { recursive: true, force: true })
+} finally {
+  fs.rmSync(stage, { recursive: true, force: true })
+}
 console.log(`registry: ${reg.items.length} items → ${OUT}/ (${BASE})`)

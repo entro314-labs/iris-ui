@@ -741,12 +741,10 @@ export function DonutChart({
     setAnnouncement(describe(item))
   }
   const onLegendBlur = (event: FocusEvent<HTMLButtonElement>) => {
-    if (
-      !(
-        event.relatedTarget instanceof Node &&
-        event.currentTarget.closest('ul')?.contains(event.relatedTarget)
-      )
-    )
+    if (!(
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.closest('ul')?.contains(event.relatedTarget)
+    ))
       setPreview(null)
   }
 

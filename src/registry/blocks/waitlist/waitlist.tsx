@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { authErrorMessage } from '@/lib/auth-flow'
+import { isEmail, authErrorMessage } from '@/lib/auth-flow'
 import { motionTokens } from '@/lib/motion-tokens'
 import { Button } from '@/registry/components/button/button'
 import { Input } from '@/registry/components/input/input'
@@ -59,8 +59,6 @@ export interface WaitlistProps {
   /** Replace any of the block's words. */
   labels?: Partial<WaitlistLabels>
 }
-
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
 
 const headingClass =
   'mb-6 grid gap-2 [&_h2]:m-0 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:leading-display [&_h2]:font-normal [&_h2]:tracking-display [&_h2]:text-balance [&_h2]:[outline:none] @max-[380px]/waitlist:[&_h2]:text-2xl [&_p]:m-0 [&_p]:text-sm [&_p]:leading-body [&_p]:text-pretty [&_p]:text-ink-2'

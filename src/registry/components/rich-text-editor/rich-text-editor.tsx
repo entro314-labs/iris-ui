@@ -1138,7 +1138,6 @@ function Face({
       initial="hidden"
       animate="shown"
       exit="gone"
-      inert={!present || undefined}
     >
       {children}
     </motion.div>

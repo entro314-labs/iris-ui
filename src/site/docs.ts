@@ -18,27 +18,56 @@ const barrel = new Map(
   ].flatMap(([, names, module]) =>
     names!.split(',').map((spec) => {
       const [local, alias] = spec.trim().split(' as ')
-      return [alias ?? local, { file: `src/${module}`, isDefault: local === 'default' }] as const
+      return [alias ?? local, { file: `src/${module}`, local: local! }] as const
     }),
   ),
 )
 
-/**
- * The import a consumer writes after installing the item, or null for items without a component
- * (foundation, styles).
- */
-export function importLine(item: RegistryItem): string | null {
-  const name = item.meta.export
-  const entry = name ? barrel.get(name) : undefined
-  if (!name || !entry) return null
-  const from = `@/components/${installPath(entry.file)}`
-  return entry.isDefault ? `import ${name} from "${from}";` : `import { ${name} } from "${from}";`
+/** Group the card's public bindings by installed file. */
+function installedImports(bindings: string[]) {
+  const modules = new Map<string, { primary?: string; named: Set<string> }>()
+  for (const binding of bindings) {
+    const [name, alias] = binding.split(/\s*:\s*/)
+    const entry = name && barrel.get(name)
+    if (!name || !entry) throw new Error(`Unknown Iris export: ${binding}`)
+    const from = `@/components/${installPath(entry.file)}`
+    const group = modules.get(from) ?? { named: new Set<string>() }
+    const localName = alias ?? name
+    if (entry.local === 'default') group.primary = localName
+    else group.named.add(entry.local === localName ? localName : `${entry.local} as ${localName}`)
+    modules.set(from, group)
+  }
+  return [...modules].map(([from, { primary, named }]) => {
+    const names = named.size ? `{ ${[...named].join(', ')} }` : null
+    return `import ${[primary, names].filter(Boolean).join(', ')} from "${from}";`
+  })
 }
 
-/** A card README as HTML. Its window.Iris usage line becomes the registry import. */
-export function readmeHtml(markdown: string, importStatement: string | null): string {
-  const md = importStatement
-    ? markdown.replace(/^const \{[^}]*\} = window\.Iris;$/m, importStatement)
-    : markdown
-  return marked.parse(md, { async: false })
+const classicBinding = /^const \{([^}]*)\}\s*=\s*window\.Iris;?$/m
+
+/** Only supply a separate import when the example does not already supply one. */
+export function importLine(item: RegistryItem, readme: string | null): string | null {
+  return item.meta.export && !classicBinding.test(readme ?? '')
+    ? installedImports([item.meta.export]).join('\n')
+    : null
+}
+
+export function installedUsage(markdown: string): string {
+  return markdown.replace(/^```\w*\n[\s\S]*?^```$/gm, (example) =>
+    example.replace(classicBinding, (_, names: string) => {
+      const imports = installedImports(
+        names
+          .split(',')
+          .map((name) => name.trim())
+          .filter(Boolean),
+      )
+      if (/\bh\(/.test(example)) imports.unshift('import { createElement as h } from "react";')
+      if (/\bReact\./.test(example)) imports.unshift('import * as React from "react";')
+      return imports.join('\n')
+    }),
+  )
+}
+
+export function readmeHtml(markdown: string): string {
+  return marked.parse(installedUsage(markdown), { async: false })
 }

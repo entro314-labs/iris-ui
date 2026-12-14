@@ -141,6 +141,14 @@ tokens = {
  "meta": {"synced": datetime.date.today().isoformat(), "fonts": "@fontsource-variable/inter, geist, jetbrains-mono (latin subsets)", "css": "src/styles/tokens.css is generated from this file (pnpm tokens)"}
 }
 import os
+# Keep rebuilds reproducible when the token values have not changed.
+try:
+    with open("design-system/tokens.json") as source:
+        previous = json.load(source)
+    if previous.get("meta", {}).get("synced") and {**tokens, "meta": {**tokens["meta"], "synced": previous["meta"]["synced"]}} == previous:
+        tokens["meta"]["synced"] = previous["meta"]["synced"]
+except FileNotFoundError:
+    pass
 json.dump(tokens, open("design-system/tokens.json", "w"), indent=1, ensure_ascii=False)
 names = [t["name"] for fam in ("color","spacing","radius","shadow","fontSize","lineHeight","letterSpacing","controlHeight") for t in tokens[fam]["tokens"]]
 dup = {n for n in names if names.count(n) > 1}

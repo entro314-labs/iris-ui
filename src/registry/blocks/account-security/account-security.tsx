@@ -1,7 +1,7 @@
 'use client'
 
 import { Building2, KeyRound, Monitor } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { ProviderMark, isIdentityRequired, useAuthTask as useTask } from '@/lib/auth-flow'
@@ -345,6 +345,7 @@ const appOnly: TwoFactorMethod[] = ['totp']
 
 /** A change that waits on "is it you?": how to make it again, and how to give it up. */
 interface WaitingChange {
+  id: number
   repeat: () => void
   giveUp: () => void
 }
@@ -358,6 +359,27 @@ interface WaitingChange {
 function useIdentityStep(canAsk: boolean) {
   const [waiting, setWaiting] = useState<WaitingChange | null>(null)
 
+  const sequence = useRef(0)
+  const active = useRef<WaitingChange | null>(null)
+  const enabled = useRef(canAsk)
+  useLayoutEffect(() => {
+    enabled.current = canAsk
+    if (!canAsk) setWaiting(null)
+    return () => {
+      enabled.current = false
+      active.current?.giveUp()
+      active.current = null
+    }
+  }, [canAsk])
+
+  // Only the dialog that owns this request may consume it, once.
+  function finish(action: 'repeat' | 'giveUp') {
+    if (!waiting || active.current !== waiting) return
+    active.current = null
+    setWaiting(null)
+    waiting[action]()
+  }
+
   function gate<Args extends unknown[], Result>(
     handler: ((...args: Args) => Promise<Result>) | undefined,
   ) {
@@ -366,16 +388,20 @@ function useIdentityStep(canAsk: boolean) {
       try {
         return await handler(...args)
       } catch (err) {
-        if (!isIdentityRequired(err)) throw err
+        if (!isIdentityRequired(err) || !enabled.current || active.current) throw err
         return new Promise<Result>((resolve, reject) => {
-          setWaiting({
+          active.current = {
+            id: ++sequence.current,
             repeat: () => {
-              handler(...args).then(resolve, reject)
+              Promise.resolve()
+                .then(async () => handler(...args))
+                .then(resolve, reject)
             },
             giveUp: () => {
               reject(err)
             },
-          })
+          }
+          setWaiting(active.current)
         })
       }
     }
@@ -386,13 +412,11 @@ function useIdentityStep(canAsk: boolean) {
     gate,
     /** The proof was given: the change is made again. */
     proved: () => {
-      waiting?.repeat()
-      setWaiting(null)
+      finish('repeat')
     },
     /** Given up: the change fails with the server's refusal. */
     giveUp: () => {
-      waiting?.giveUp()
-      setWaiting(null)
+      finish('giveUp')
     },
   }
 }
@@ -441,7 +465,15 @@ function IdentityForm({
       task.setError(labels.backupCodeMissing)
       return
     }
-    if (await task.run('prove', async () => onConfirmIdentity(way, entered.trim()))) onProved()
+    if (
+      await task.run('prove', async () =>
+        onConfirmIdentity(
+          way,
+          way === 'password' ? entered : way === 'passkey' ? '' : entered.trim(),
+        ),
+      )
+    )
+      onProved()
   }
 
   return (
@@ -993,7 +1025,6 @@ export function AccountSecurity({
     : accountWays.filter((way) => way !== 'email-code')
   // Every change goes through "is it you?": the ones the server lets through are untouched.
   const identity = useIdentityStep(!!onConfirmIdentity && identityWays.length > 0)
-  const [asked, setAsked] = useState(0)
   const identityFields = useRef<HTMLDivElement | null>(null)
   const onChangePassword = identity.gate(changePassword)
   const onEnableTwoFactor = identity.gate(enableTwoFactor)
@@ -1225,19 +1256,13 @@ export function AccountSecurity({
           >
             <div ref={identityFields}>
               <IdentityForm
-                key={asked}
+                key={identity.waiting?.id}
                 labels={labels}
                 ways={identityWays}
                 onConfirmIdentity={onConfirmIdentity}
                 onSendIdentityCode={onSendIdentityCode}
-                onProved={() => {
-                  setAsked((count) => count + 1)
-                  identity.proved()
-                }}
-                onCancel={() => {
-                  setAsked((count) => count + 1)
-                  identity.giveUp()
-                }}
+                onProved={identity.proved}
+                onCancel={identity.giveUp}
               />
             </div>
           </DialogContent>

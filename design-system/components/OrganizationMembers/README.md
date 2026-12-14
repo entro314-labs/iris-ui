@@ -10,6 +10,8 @@ The people of an organization: invite by email with a role, change a role, remov
 
 ## Usage
 
+A withdrawn invite role falls back to the last available role. With no roles, invitations are disabled.
+
 ```js
 const { OrganizationMembers } = window.Iris
 

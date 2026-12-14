@@ -11,6 +11,8 @@ An account creation card with single sign-on buttons, inline field validation, a
 
 ## Usage
 
+In live mode the email form requires `onSubmit`. A provider must return an account or redirect. Only email signup can request confirmation here. Code confirmation requires `onConfirmCode`. Missing verification shows `labels.confirmUnavailable` and leaves signup incomplete. Set `labels.readyBefore` to include an address on the live success screen.
+
 ```js
 const { SignupForm } = window.Iris
 

@@ -245,13 +245,22 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
     order: items,
     known: new Set(items.map((item) => item.id)),
   }))
-  if (state.source !== items)
+  const [pending, setPending] = useState<ReadonlySet<string>>(() => new Set())
+  if (state.source !== items) {
+    setPending(new Set())
     setState({ source: items, order: items, known: new Set(state.order.map((item) => item.id)) })
+  }
   const order = state.source === items ? state.order : items
   const setOrder = (update: (current: T[]) => T[]) =>
-    setState((current) => ({ ...current, order: update(current.order) }))
+    setState((current) =>
+      current.source === items ? { ...current, order: update(current.order) } : current,
+    )
 
-  const [pending, setPending] = useState<ReadonlySet<string>>(() => new Set())
+  const requests = useRef(new Map<string, symbol>())
+  useLayoutEffect(() => {
+    const active = requests.current
+    return () => active.clear()
+  }, [items])
   // The open columns are kept in the order they would fold, first to fold first.
   // Before anyone has toggled one that is right to left, so the first column stays longest. The
   // collapsed set the rest of the board reads is derived from them and from `maxOpen`.
@@ -323,7 +332,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   function move(id: string, to: string, index: number, keepFocus: boolean, intoCollapsed = false) {
     const item = order.find((entry) => entry.id === id)
     const target = columnOf(to)
-    if (!item || !target) return
+    if (!item || !target || requests.current.has(id)) return
     const from = item.column
     const fromIndex = inColumn(order, from).indexOf(item)
     const source = columnOf(from)?.label ?? from
@@ -352,15 +361,21 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
     )
     const result = onMove?.({ item: { ...item, column: to }, from, to, index: placed, items: next })
     if (!(result instanceof Promise)) return
+    const token = Symbol()
+    requests.current.set(id, token)
     setPending((current) => new Set(current).add(id))
-    const settle = () =>
+    const settle = () => {
+      if (requests.current.get(id) !== token) return false
+      requests.current.delete(id)
       setPending((current) => {
         const rest = new Set(current)
         rest.delete(id)
         return rest
       })
+      return true
+    }
     result.then(settle, () => {
-      settle()
+      if (!settle()) return
       const back = cards.current.get(id)
       if (back && !reduced) landing.current.set(id, back.getBoundingClientRect())
       setOrder((current) => moveItem(current, id, from, fromIndex))
@@ -525,7 +540,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   }, [ghostX, ghostY, latest])
 
   function onCardPointerDown(event: ReactPointerEvent<HTMLElement>, item: T) {
-    if (event.button !== 0 || press.current) return
+    if (event.button !== 0 || press.current || requests.current.has(item.id)) return
     const origin = event.target instanceof Element ? event.target : null
     const control = origin?.closest(INTERACTIVE)
     if (control && event.currentTarget.contains(control)) return

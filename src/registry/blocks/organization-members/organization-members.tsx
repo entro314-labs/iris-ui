@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { useAuthTask } from '@/lib/auth-flow'
+import { isEmail, useAuthTask } from '@/lib/auth-flow'
 import { AccountSection } from '@/registry/components/account-section/account-section'
 import { Avatar } from '@/registry/components/avatar/avatar'
 import { Badge } from '@/registry/components/badge/badge'
@@ -127,8 +127,6 @@ const defaultRoles: OrganizationRole[] = [
 ]
 const noInvitations: OrganizationInvitation[] = []
 
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
-
 export function OrganizationMembers({
   members,
   invitations = noInvitations,
@@ -146,13 +144,15 @@ export function OrganizationMembers({
   const invitationTask = useAuthTask(labels.failed)
   const lowestRole = roles.at(-1)?.value ?? ''
   const [email, setEmail] = useState('')
-  const [role, setRole] = useState(lowestRole)
+  const [selected, setRole] = useState(lowestRole)
+  const role = roles.some((item) => item.value === selected) ? selected : lowestRole
+  if (role !== selected) setRole(role)
   const [sent, setSent] = useState('')
   const roleLabel = (value: string) => roles.find((item) => item.value === value)?.label ?? value
 
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!onInvite) return
+    if (!onInvite || !role) return
     const address = email.trim()
     setSent('')
     if (!isEmail(address)) {
@@ -198,8 +198,14 @@ export function OrganizationMembers({
                 if (inviteTask.error) inviteTask.setError('')
               }}
             />
-            <Select label={labels.role} options={roles} value={role} onValueChange={setRole} />
-            <Button type="submit" loading={inviteTask.busy === 'invite'}>
+            <Select
+              disabled={!roles.length}
+              label={labels.role}
+              options={roles}
+              value={role}
+              onValueChange={setRole}
+            />
+            <Button type="submit" disabled={!role} loading={inviteTask.busy === 'invite'}>
               {labels.invite}
             </Button>
           </form>

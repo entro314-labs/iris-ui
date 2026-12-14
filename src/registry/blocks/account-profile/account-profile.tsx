@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 
-import { useAuthTask } from '@/lib/auth-flow'
+import { isEmail, useAuthTask } from '@/lib/auth-flow'
 import { AccountSection } from '@/registry/components/account-section/account-section'
 import { Avatar } from '@/registry/components/avatar/avatar'
 import { Badge } from '@/registry/components/badge/badge'
@@ -92,8 +92,6 @@ export interface AccountProfileProps {
   labels?: Partial<AccountProfileLabels>
   className?: string
 }
-
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
 
 export function AccountProfile({
   name,
