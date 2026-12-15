@@ -112,9 +112,9 @@ export interface SignupFormLabels {
 }
 
 export const defaultSignupFormLabels: SignupFormLabels = {
-  region: 'Create a MyRoomie account',
+  region: 'Create an account',
   title: 'Create your account',
-  intro: 'Find a room or a flatmate. You can set up your profile after.',
+  intro: 'Enter your details to get started.',
   signUpWith: 'Sign up with',
   signUpWithProvider: (provider) => `Sign up with ${provider}`,
   or: 'or',
@@ -184,6 +184,15 @@ export const defaultSignupFormLabels: SignupFormLabels = {
   passkeyRow: 'Passkey',
   passkeyAdded: 'Added',
   passkeySkipped: 'Not added',
+}
+
+/**
+ * Sample copy for the simulation, laid over the defaults until a handler is passed. The defaults
+ * stay neutral, so a block that runs real auth names no sample product.
+ */
+const sampleSignupFormLabels: Partial<SignupFormLabels> = {
+  region: 'Create a MyRoomie account',
+  intro: 'Find a room or a flatmate. You can set up your profile after.',
 }
 
 /**
@@ -415,7 +424,19 @@ export function SignupForm({
   terms = true,
   labels: labelOverrides,
 }: SignupFormProps) {
-  const labels = { ...defaultSignupFormLabels, ...labelOverrides }
+  /** One handler makes the block real: from then on single sign-on is not simulated. */
+  const live = !!(
+    onSubmit ??
+    onProvider ??
+    onConfirmCode ??
+    onResendConfirmation ??
+    onCreatePasskey
+  )
+  const labels = {
+    ...defaultSignupFormLabels,
+    ...(live ? {} : sampleSignupFormLabels),
+    ...labelOverrides,
+  }
   const reduce = !!useReducedMotion()
   const feedbackId = useId()
   const nameRef = useRef<HTMLInputElement>(null)
@@ -449,14 +470,6 @@ export function SignupForm({
   const [passkeyAdded, setPasskeyAdded] = useState(false)
   const [status, setStatus] = useState('')
   const { track, height } = useStepHeight(step, reduce)
-  /** One handler makes the block real: from then on single sign-on is not simulated. */
-  const live = !!(
-    onSubmit ??
-    onProvider ??
-    onConfirmCode ??
-    onResendConfirmation ??
-    onCreatePasskey
-  )
   const offersEmail = !live || !!onSubmit
   const offered = !live || onProvider ? providers : []
   const withPassword = credential === 'password'

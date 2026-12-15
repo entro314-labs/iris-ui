@@ -102,7 +102,10 @@ export interface SignInLabels {
   methodPassword: string
   methodPasskey: string
   thisBrowser: string
-  /** How long the browser is remembered. An empty string leaves the row out. */
+  /**
+   * How long the browser is remembered. An empty string leaves the row out, which is the default
+   * once the block runs your auth: the length is your server's to say.
+   */
   remembered: string
   signOut: string
   noAccount: string
@@ -137,7 +140,7 @@ export interface SignInLabels {
 
 export const defaultSignInLabels: SignInLabels = {
   region: 'Sign in',
-  title: 'Sign in to CapyDB',
+  title: 'Sign in',
   intro: 'Enter your email and we will send you a 6 digit code.',
   introPassword: 'Enter your email to continue.',
   introLink: 'Enter your email and we will send you a sign in link.',
@@ -157,7 +160,7 @@ export const defaultSignInLabels: SignInLabels = {
   singleSignOn: 'Single sign-on',
   continueWith: (provider) => `Continue with ${provider}`,
   codeTitle: 'Check your email',
-  codeIntro: 'Enter the 6 digit code we sent. It expires in 10 minutes.',
+  codeIntro: 'Enter the 6 digit code we sent.',
   changeEmail: 'Change email',
   change: 'Change',
   code: 'Verification code',
@@ -210,11 +213,11 @@ export const defaultSignInLabels: SignInLabels = {
   methodPassword: 'Password',
   methodPasskey: 'Passkey',
   thisBrowser: 'This browser',
-  remembered: 'Remembered for 30 days',
+  remembered: '',
   signOut: 'Sign out',
   noAccount: 'No account?',
   signUp: 'Sign up',
-  member: 'CapyDB member',
+  member: 'Member',
   failed: 'Something went wrong. Try again.',
   sendingCode: 'Sending a code',
   codeSent: 'Code sent',
@@ -236,6 +239,18 @@ export const defaultSignInLabels: SignInLabels = {
   signUpHint: 'Sign up opens in your app',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+}
+
+/**
+ * Sample copy for the simulation, laid over the defaults until a sign-in handler is passed. The
+ * defaults stay neutral, so a block that runs real auth names no sample product and no session
+ * length its server may not keep.
+ */
+const sampleSignInLabels: Partial<SignInLabels> = {
+  title: 'Sign in to CapyDB',
+  codeIntro: 'Enter the 6 digit code we sent. It expires in 10 minutes.',
+  remembered: 'Remembered for 30 days',
+  member: 'CapyDB member',
 }
 
 /**
@@ -520,11 +535,23 @@ export function SignIn({
   onSignUp,
   labels: labelOverrides,
 }: SignInProps) {
-  const labels = { ...defaultSignInLabels, ...labelOverrides }
-  const id = useId()
-  const reduce = !!useReducedMotion()
   /** A second step owed before the block opened: it starts there. Read on the first render only. */
   const [initialResume] = useState(resume)
+  /** One sign-in handler makes the block real: from then on nothing is simulated. */
+  const live = !!(
+    initialResume ??
+    onSecondFactor ??
+    onSendSecondFactor ??
+    onSendCode ??
+    onVerifyCode ??
+    onPassword ??
+    onSendLink ??
+    onPasskey ??
+    onProvider
+  )
+  const labels = { ...defaultSignInLabels, ...(live ? {} : sampleSignInLabels), ...labelOverrides }
+  const id = useId()
+  const reduce = !!useReducedMotion()
   const owed = onSecondFactor && initialResume?.secondFactor.length ? initialResume : undefined
   const [step, setStep] = useState<Step>(owed ? 'factor' : 'email')
   const [direction, setDirection] = useState(1)
@@ -588,18 +615,6 @@ export function SignIn({
       : sendError
   /** The emailed ways in need an address, which a username is not. */
   const hasInbox = isEmail(email)
-  /** One sign-in handler makes the block real: from then on nothing is simulated. */
-  const live = !!(
-    initialResume ??
-    onSecondFactor ??
-    onSendSecondFactor ??
-    onSendCode ??
-    onVerifyCode ??
-    onPassword ??
-    onSendLink ??
-    onPasskey ??
-    onProvider
-  )
   const offersCode = !live || !!(onSendCode && onVerifyCode)
   const offersPasskey = passkey && (!live || !!onPasskey)
   const offered = !live || onProvider ? providers : []
@@ -1599,7 +1614,7 @@ export function SignIn({
                       <dt>{labels.signedInWith}</dt>
                       <dd>{methodName(method)}</dd>
                     </div>
-                    {(!live || labelOverrides?.remembered) && labels.remembered && (
+                    {labels.remembered && (
                       <div>
                         <dt>{labels.thisBrowser}</dt>
                         <dd>{labels.remembered}</dd>

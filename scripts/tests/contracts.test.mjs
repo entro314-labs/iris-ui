@@ -353,12 +353,15 @@ for (const name of ['SignIn', 'LoginCentered']) {
         },
         { name, enabled },
       )
+      // A live block draws neutral defaults: no sample product and no session length.
+      const sample = /CapyDB|Polaris|Launch desk|Remembered for/
       const start = page.getByRole('button', { name: /Sign in with (a )?passkey/i })
+      assert.equal(await page.getByText(sample).count(), 0)
       await start.click()
       await page.waitForFunction(() => events.includes('in'))
       await settle(page)
       const logout = button('Sign out')
-      assert.equal(await page.getByText('Remembered for 30 days').count(), 0)
+      assert.equal(await page.getByText(sample).count(), 0)
       if (!enabled) {
         assert.equal(await logout.count(), 0)
         return

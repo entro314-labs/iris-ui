@@ -73,7 +73,7 @@ The handlers follow `@/lib/auth-flow`, shared by the sign-in blocks:
 ## Notes
 
 - Steps: email (validated on submit, with a domain typo suggestion), then a password or a code (`OtpInput`, 30 second resend countdown), an optional second step, done (avatar and account). Focus moves to the field or heading of each step and status is announced politely.
-- The sample product is CapyDB: the heading reads "Sign in to CapyDB" and a nameless account is a "CapyDB member". Set `labels.title` and `labels.member` for yours.
+- The simulation shows sample copy for CapyDB: the heading reads "Sign in to CapyDB", the code expires "in 10 minutes", a nameless account is a "CapyDB member" and the browser is "Remembered for 30 days". Once a sign-in handler (or `resume`) is passed, the defaults are neutral: "Sign in", "Enter the 6 digit code we sent.", "Member", and no remembered row. `onSignIn`, `onSignOut`, `onSignUp` and `labels` alone keep the simulation. Set `labels.title` and `labels.member` for your product, and `labels.remembered` to the session length your server keeps.
 - While simulated, addresses that start with a sample teammate's first name (stelios@, katerina@…) resolve to that full name. With a handler the name comes from the address until a handler returns an account. Avatars show initials unless the account has a `photo`.
 - The Google mark keeps its four colours; the other provider marks take the text colour.
 - Motion: steps slide and blur across, the avatar morphs between steps. Reduced motion keeps only fades.

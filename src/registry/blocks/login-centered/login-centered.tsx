@@ -33,7 +33,7 @@ export interface LoginCenteredLabels {
   /** The accessible name of the page, in each mode. */
   regionSignIn: string
   regionSignUp: string
-  /** The product name in the top bar. */
+  /** The product name in the top bar. Empty by default once the block runs your auth. */
   brand: string
   haveAccount: string
   noAccount: string
@@ -95,7 +95,10 @@ export interface LoginCenteredLabels {
   methodPasskey: string
   methodEmailCode: string
   thisDevice: string
-  /** How long the device is remembered. An empty string leaves the row out. */
+  /**
+   * How long the device is remembered. An empty string leaves the row out, which is the default
+   * once the block runs your auth: the length is your server's to say.
+   */
   remembered: string
   signOut: string
   legal: string
@@ -128,14 +131,14 @@ export interface LoginCenteredLabels {
 export const defaultLoginCenteredLabels: LoginCenteredLabels = {
   regionSignIn: 'Sign in',
   regionSignUp: 'Create an account',
-  brand: 'Polaris',
+  brand: '',
   haveAccount: 'Have an account?',
   noAccount: 'No account?',
   signIn: 'Sign in',
   signUp: 'Sign up',
-  title: 'Sign in to Polaris',
-  intro: 'Use the passkey saved on this device to open Launch desk. No password needed.',
-  introNoPasskey: 'Choose how you want to sign in to Launch desk.',
+  title: 'Sign in',
+  intro: 'Use the passkey saved on this device. No password needed.',
+  introNoPasskey: 'Choose how you want to sign in.',
   passkey: 'Sign in with passkey',
   passkeyWaiting: 'Waiting for your device',
   passkeyVerified: 'Passkey verified',
@@ -171,17 +174,17 @@ export const defaultLoginCenteredLabels: LoginCenteredLabels = {
   resend: 'Resend code',
   resendIn: 'Resend code in',
   resendWait: (seconds) => `Resend code, available in ${seconds} seconds`,
-  welcome: 'Welcome to Polaris',
+  welcome: 'Welcome',
   welcomeBack: 'Welcome back',
   readyBefore: 'Your account is ready.',
-  signedInBefore: 'You are signed in to Launch desk as',
+  signedInBefore: 'You are signed in as',
   signedInAfter: '.',
-  signedInAlone: 'You are signed in to Launch desk.',
+  signedInAlone: 'You are signed in.',
   method: 'Method',
   methodPasskey: 'Passkey',
   methodEmailCode: 'Email code',
   thisDevice: 'This device',
-  remembered: 'Remembered for 30 days',
+  remembered: '',
   signOut: 'Sign out',
   legal: 'Legal',
   terms: 'Terms',
@@ -206,6 +209,22 @@ export const defaultLoginCenteredLabels: LoginCenteredLabels = {
   signUpHint: 'Create an account with your email',
   signedOut: 'Signed out',
   opensHere: (link) => `${link} opens here in your app (demo)`,
+}
+
+/**
+ * Sample copy for the simulation, laid over the defaults until a sign-in handler is passed. The
+ * defaults stay neutral, so a block that runs real auth names no sample product and no session
+ * length its server may not keep.
+ */
+const sampleLoginCenteredLabels: Partial<LoginCenteredLabels> = {
+  brand: 'Polaris',
+  title: 'Sign in to Polaris',
+  intro: 'Use the passkey saved on this device to open Launch desk. No password needed.',
+  introNoPasskey: 'Choose how you want to sign in to Launch desk.',
+  welcome: 'Welcome to Polaris',
+  signedInBefore: 'You are signed in to Launch desk as',
+  signedInAlone: 'You are signed in to Launch desk.',
+  remembered: 'Remembered for 30 days',
 }
 
 /**
@@ -523,7 +542,13 @@ export function LoginCentered({
   labels: labelOverrides,
   className,
 }: LoginCenteredProps) {
-  const labels = { ...defaultLoginCenteredLabels, ...labelOverrides }
+  /** One sign-in handler makes the block real: from then on nothing is simulated. */
+  const live = !!(onSendCode ?? onVerifyCode ?? onPasskey ?? onProvider)
+  const labels = {
+    ...defaultLoginCenteredLabels,
+    ...(live ? {} : sampleLoginCenteredLabels),
+    ...labelOverrides,
+  }
   const reduce = !!useReducedMotion()
   const [step, setStep] = useState<Step>('passkey')
   const [mode, setMode] = useState<Mode>('sign-in')
@@ -556,8 +581,6 @@ export function LoginCentered({
   const { track, height } = useViewHeight(view, reduce)
   const drift = useDrift(reduce)
 
-  /** One sign-in handler makes the block real: from then on nothing is simulated. */
-  const live = !!(onSendCode ?? onVerifyCode ?? onPasskey ?? onProvider)
   const offersPasskey = passkeyOffered && (!live || !!onPasskey)
   const offersCode = !live || !!(onSendCode && onVerifyCode)
   const offered = !live || onProvider ? providers : []
@@ -1314,7 +1337,7 @@ export function LoginCentered({
                         <dt>{labels.method}</dt>
                         <dd>{methodName(method)}</dd>
                       </div>
-                      {(!live || labelOverrides?.remembered) && labels.remembered && (
+                      {labels.remembered && (
                         <div>
                           <dt>{labels.thisDevice}</dt>
                           <dd>{labels.remembered}</dd>

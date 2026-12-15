@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `SignIn`, `SignupForm` and `LoginCentered` draw neutral default words once they run your auth. The sample product copy ("Sign in to CapyDB", "CapyDB member", "Create a MyRoomie account", Polaris and Launch desk) and the fixed lengths ("Remembered for 30 days", a code that "expires in 10 minutes") now show only in the simulation; with a sign-in handler the defaults read "Sign in", "Member", "Create an account", "Welcome" and "You are signed in as", the top bar of `LoginCentered` shows no brand, and the remembered row stays out unless `labels.remembered` is set. An app that overrode only some labels no longer ships the rest of the sample copy. The exported `default…Labels` hold the neutral words.
 - Account changes consume identity proof once. Live authentication and signup expose only configured actions, preserve password input and report failed sign-out. Invitations use available roles.
 - Collection IDs survive parent updates. Older move failures cannot reorder a replacement board. Held updates remain in the inbox after release. Typed dates expose disabled-day errors.
 - Changelog and newsletter images use the shared provider. Registry builds validate before replacing output, and declaration builds fail on compiler errors or missing cards.

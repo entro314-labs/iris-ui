@@ -66,6 +66,6 @@ The handlers are `SignIn`'s, from `@/lib/auth-flow`:
 ## Notes
 
 - Steps: passkey, email, code (with resend countdown), done. The top bar switch flips between sign in and sign up wording without leaving the page. Focus moves to each step's field or heading.
-- The sample product is Polaris with the workspace Launch desk: `labels.brand`, `title`, `intro`, `welcome` and the `signedIn…` lines carry those names, so set them for yours. The Google mark keeps its four colours; the other provider marks take the text colour.
+- The simulation shows sample copy for Polaris with the workspace Launch desk: `labels.brand`, `title`, `intro`, `introNoPasskey`, `welcome` and the `signedIn…` lines carry those names, and the device is "Remembered for 30 days". Once a sign-in handler is passed, the defaults are neutral: no brand in the top bar, "Sign in", "Welcome", "You are signed in as", and no remembered row. `onSignIn`, `onSignOut` and `labels` alone keep the simulation. Set `labels.brand` and `title` for your product, and `labels.remembered` to the session length your server keeps. The Google mark keeps its four colours; the other provider marks take the text colour.
 - Focus moves to the code field when the code step opens. Status changes are announced through a polite live region.
 - Under reduced motion the ring backdrop stays still and steps cross-fade only.
