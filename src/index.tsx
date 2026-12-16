@@ -194,6 +194,7 @@ export { GoalTracker } from "./registry/components/goal-tracker/goal-tracker";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { HeatGrid } from "./registry/components/heat-grid/heat-grid";
 export { Histogram } from "./registry/components/histogram/histogram";
+export { BoxPlot } from "./registry/components/box-plot/box-plot";
 export { ScatterPlot } from "./registry/components/scatter-plot/scatter-plot";
 export { CompositionBars } from "./registry/components/composition-bars/composition-bars";
 export { WaterfallChart } from "./registry/components/waterfall-chart/waterfall-chart";

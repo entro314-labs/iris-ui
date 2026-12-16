@@ -2830,6 +2830,22 @@
       "dir": "src/registry/components/histogram"
     },
     {
+      "name": "box-plot",
+      "type": "registry:ui",
+      "title": "Box plot",
+      "description": "The spread of one measure compared across groups: median, middle half, whiskers and outliers, with a violin view that morphs into each group’s whole shape.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "BoxPlot",
+        "tags": ["chart", "distribution", "violin", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/box-plot"
+    },
+    {
       "name": "scatter-plot",
       "type": "registry:ui",
       "title": "Scatter plot",
