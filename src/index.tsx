@@ -191,6 +191,7 @@ export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { BreakdownCard } from "./registry/components/breakdown-card/breakdown-card";
 export { GoalTracker } from "./registry/components/goal-tracker/goal-tracker";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
+export { HeatGrid } from "./registry/components/heat-grid/heat-grid";
 export { Timeline } from "./registry/components/timeline/timeline";
 export { Timescale, TimescaleViewport, TimescaleHeader, TimescaleTrack, TimescaleRail, TimescaleItem, TimescaleTick, TimescaleMarker, TimescaleDate, TimescaleContent, TimescaleIntroScroll } from "./registry/components/timescale/timescale";
 export { PullQuote } from "./registry/components/pull-quote/pull-quote";

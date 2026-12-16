@@ -1,0 +1,136 @@
+<!-- @dsCard group="Charts" height=640 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>HeatGrid — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-wide {
+        width: 600px;
+      }
+      .ax-mid {
+        width: 560px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: pageviews of entrolytics.dev by weekday and hour, in the viewer's time zone.
+      var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+      var rows = DAYS.map(function (d, i) {
+        return { key: String(i), label: d, axisLabel: d.slice(0, 3) }
+      })
+      var columns = []
+      for (var hour = 0; hour < 24; hour++)
+        columns.push({
+          key: String(hour),
+          label: String(hour).padStart(2, '0') + ':00',
+          axisLabel: hour % 6 === 0 ? String(hour).padStart(2, '0') : undefined,
+        })
+      var traffic = rows.map(function (_, day) {
+        var weekend = day >= 5
+        return columns.map(function (_, hr) {
+          var work = hr >= 8 && hr <= 18 ? 1 : hr >= 19 && hr <= 22 ? 0.55 : hr < 6 ? 0.08 : 0.3
+          var lunch = hr === 12 || hr === 13 ? 1.15 : 1
+          var base = weekend ? 46 * (hr >= 10 && hr <= 21 ? 0.8 : 0.2) : 118 * work * lunch
+          return Math.round(base + ((day * 7 + hr * 3) % 11))
+        })
+      })
+      // Entrolytics retention: the share of each weekly cohort that returned in each following week.
+      var cohorts = [
+        { key: '2026-08-31', label: 'Week of 31 Aug', axisLabel: '31 Aug', detail: '1,204' },
+        { key: '2026-09-07', label: 'Week of 7 Sep', axisLabel: '7 Sep', detail: '1,318' },
+        { key: '2026-09-14', label: 'Week of 14 Sep', axisLabel: '14 Sep', detail: '1,151' },
+        { key: '2026-09-21', label: 'Week of 21 Sep', axisLabel: '21 Sep', detail: '1,409' },
+        { key: '2026-09-28', label: 'Week of 28 Sep', axisLabel: '28 Sep', detail: '1,276' },
+        { key: '2026-10-05', label: 'Week of 5 Oct', axisLabel: '5 Oct', detail: '1,342' },
+      ]
+      var weeks = [0, 1, 2, 3, 4, 5].map(function (w) {
+        return { key: 'w' + w, label: 'Week ' + w, axisLabel: 'Week ' + w }
+      })
+      var curve = [100, 38.2, 27.5, 22.1, 19.4, 17.8]
+      var retention = cohorts.map(function (_, c) {
+        return weeks.map(function (_, w) {
+          if (w > cohorts.length - 1 - c) return null
+          return w === 0 ? 100 : Math.round((curve[w] + ((c * 3 + w) % 5) - 2) * 10) / 10
+        })
+      })
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Weekday by hour'),
+            h(
+              'div',
+              { className: 'ax-panel ax-wide' },
+              h(A.HeatGrid, {
+                rows: rows,
+                columns: columns,
+                values: traffic,
+                label: 'Pageviews by weekday and hour',
+                unit: 'pageviews',
+                rowLabel: 'Day',
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Cohort retention · values in cells'),
+            h(
+              'div',
+              { className: 'ax-panel ax-mid' },
+              h(A.HeatGrid, {
+                rows: cohorts,
+                columns: weeks,
+                values: retention,
+                label: 'Weekly retention by cohort',
+                rowLabel: 'Cohort',
+                detailLabel: 'Visitors',
+                showValues: true,
+                domain: [0, 100],
+                formatValue: function (v) {
+                  return v.toFixed(1) + '%'
+                },
+                labels: { outside: 'Not reached yet' },
+              }),
+            ),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

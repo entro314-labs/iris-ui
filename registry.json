@@ -2782,6 +2782,22 @@
       "dir": "src/registry/components/activity-heatmap"
     },
     {
+      "name": "heat-grid",
+      "type": "registry:ui",
+      "title": "Heat grid",
+      "description": "One measure across two categories, such as traffic by weekday and hour or weekly retention by cohort, with a readout that glides between cells.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "HeatGrid",
+        "tags": ["chart", "heatmap", "retention", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/heat-grid"
+    },
+    {
       "name": "timeline",
       "type": "registry:ui",
       "title": "Timeline",
