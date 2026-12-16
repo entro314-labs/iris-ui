@@ -556,7 +556,7 @@ function TickLabel({
   const y = useRowY(value, scale, height)
   // A tick label makes way where the average label sits beside it.
   const opacity = useTransform(() =>
-    avoid ? clamp((Math.abs(y.get() - avoid.get()) - 10) / 6, 0, 1) : 1,
+    avoid ? clamp((Math.abs(y.get() - avoid.get()) - 14) / 4, 0, 1) : 1,
   )
   return (
     <motion.span
