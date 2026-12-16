@@ -386,7 +386,7 @@ function Shape({
       aria-hidden="true"
       layoutId={`${shared.scope}-shape-${item.id}`}
       transition={shared.move(index)}
-      className={cn('absolute rounded-control', className)}
+      className={cn('absolute rounded-control', layers, className)}
     />
   )
 }
@@ -435,18 +435,31 @@ function Value({
 
 /**
  * Aurora: each shape is light that fades in from where its bar starts and glows at its data end, in
- * one direction per view. `--lo` and `--hi` are how strongly the hue shows at the start and at the
- * tip; a pointed row brightens, and the glow is a little stronger on a dark surface.
+ * one direction per view (`--to`). `--lo` and `--hi` are how strongly the hue shows at the start
+ * and at the tip, and `--on` the tip of a pointed row; the glow is a little stronger on a dark
+ * surface.
  */
 const light = {
-  list: 'bg-[linear-gradient(90deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_-1px_0_0_color-mix(in_oklab,var(--hue)_50%,transparent),inset_-14px_0_14px_-10px_color-mix(in_oklab,var(--hue)_40%,transparent)]',
-  bars: 'bg-[linear-gradient(0deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_0_2px_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_0_16px_16px_-14px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
-  grew: 'bg-[linear-gradient(90deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_-12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
+  list: '[--to:90deg] shadow-[inset_-1px_0_0_color-mix(in_oklab,var(--hue)_50%,transparent),inset_-14px_0_14px_-10px_color-mix(in_oklab,var(--hue)_40%,transparent)]',
+  bars: '[--to:0deg] shadow-[inset_0_2px_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_0_16px_16px_-14px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
+  grew: '[--to:90deg] shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_-12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
   shrank:
-    'bg-[linear-gradient(270deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
+    '[--to:270deg] shadow-[inset_2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
   accent:
-    '[--hue:var(--accent)] [--lo:2%] [--hi:13%] group-data-on:[--hi:24%] dark:[--lo:3%] dark:[--hi:20%] dark:group-data-on:[--hi:32%]',
+    '[--hue:var(--accent)] [--lo:2%] [--hi:13%] [--on:24%] dark:[--lo:3%] dark:[--hi:20%] dark:[--on:32%]',
 }
+
+/**
+ * A gradient cannot ease into another, so the light at rest and a pointed row's brighter light are
+ * two layers, and pointing crossfades them. Both share the hue of the shape's edge glow, so
+ * painting them above it rather than beneath looks the same.
+ */
+const layers = cn(
+  'before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(var(--to),color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))]',
+  'after:absolute after:inset-0 after:rounded-[inherit] after:bg-[linear-gradient(var(--to),color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--on),transparent))] after:opacity-0',
+  'before:transition-opacity before:duration-fast before:ease-standard group-data-on:before:opacity-0 motion-reduce:before:transition-none',
+  'after:transition-opacity after:duration-fast after:ease-standard group-data-on:after:opacity-100 motion-reduce:after:transition-none',
+)
 
 function List(shared: Shared) {
   const { items, max, format, move, reduced, signed } = shared
@@ -603,7 +616,7 @@ function Change(shared: Shared) {
                   index={index}
                   shared={shared}
                   className={cn(
-                    'inset-0 rounded-chip [--hi:30%] [--lo:6%] group-data-on:[--hi:48%] dark:[--hi:38%] dark:[--lo:8%] dark:group-data-on:[--hi:56%]',
+                    'inset-0 rounded-chip [--hi:30%] [--lo:6%] [--on:48%] dark:[--hi:38%] dark:[--lo:8%] dark:[--on:56%]',
                     grew
                       ? cn(light.grew, '[--hue:var(--green)]')
                       : cn(light.shrank, '[--hue:var(--red)]'),

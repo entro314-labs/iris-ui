@@ -3237,7 +3237,7 @@
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line chart",
-      "description": "A multi-series line chart with a gliding crosshair, legend toggles, and paths that morph between ranges.",
+      "description": "A multi-series line chart with a gliding crosshair, legend toggles, and paths that morph between ranges, with target lines, verdict bands, and a crosshair several charts can share.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": {
@@ -3246,7 +3246,7 @@
         "export": "LineChart",
         "tags": ["data", "new"],
         "status": "updated",
-        "changes": "Takes labels for every word it draws and announces, and locale for its default number formats."
+        "changes": "Draws target lines and verdict bands that the read-out measures against, and takes a controlled activeIndex so stacked charts scrub together."
       },
       "dir": "src/registry/components/line-chart"
     },

@@ -25,7 +25,14 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { AmbientLight, BeamGradient, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
+import {
+  AmbientLight,
+  BeamGradient,
+  FadeMask,
+  GLOW_OPACITY,
+  GlowFilter,
+  VERDICT_HUES,
+} from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -39,7 +46,10 @@ export interface LineChartSeries {
   label: string
   /** Any CSS color. Defaults to the accent for the first series, then quieter neutral steps. */
   color?: string
-  /** Draws a dashed stroke, useful for a previous period or a target. */
+  /**
+   * Draws a dashed stroke, useful for a previous period. A goal that holds one value is a `targets`
+   * entry, not a series.
+   */
   dashed?: boolean
   /**
    * Fills the area under the line with its color, fading into the surface. Defaults to true for the
@@ -72,6 +82,42 @@ export interface LineChartForecastPoint {
   high: number
 }
 
+/** A verdict colour: good, needs improvement, poor, or neutral (the accent). */
+export type LineChartTone = keyof typeof VERDICT_HUES
+
+/**
+ * A constant to read the first series against, such as a goal of 2,000 a week. It draws as a level
+ * line with its name at the plot's edge, has no legend toggle, and the value axis always reaches
+ * it.
+ */
+export interface LineChartTarget {
+  value: number
+  /** Name at the line's end, in the tooltip and for screen readers, such as "Weekly goal". */
+  label: string
+  /** Colour of the line. Leave it out for a quiet ink line. */
+  tone?: LineChartTone
+}
+
+/**
+ * A range of values with a verdict, such as "needs improvement" from 2.5 to 4 seconds. Either end
+ * may be left open. A value on an edge belongs to the band that ends there (`from < value <= to`),
+ * as Core Web Vitals ratings count it; where bands overlap, the later one wins.
+ */
+export interface LineChartBand {
+  from?: number
+  to?: number
+  tone: LineChartTone
+  /** Name in the band, the tooltip and the data table. Defaults to the tone's word in `labels`. */
+  label?: string
+}
+
+/** The band a value falls in: the last one listed that holds it. */
+const bandAt = (bands: readonly LineChartBand[], value: number) =>
+  bands.findLast(
+    (band) =>
+      (band.from === undefined || value > band.from) && (band.to === undefined || value <= band.to),
+  )
+
 /**
  * Use a line chart for one or more measures over time, when the shape of the trend matters more
  * than any single value.
@@ -102,6 +148,16 @@ export interface LineChartLabels {
   versus: (point: string) => string
   /** The slider's change against the baseline. */
   against: (change: string, point: string) => string
+  /** A target in the summary, given its name and value. */
+  target: (name: string, value: string) => string
+  /** How the first series stands against a target, given the gap and the target's name. */
+  aboveTarget: (change: string, name: string) => string
+  belowTarget: (change: string, name: string) => string
+  onTarget: (name: string) => string
+  /** The word for a band that has no `label` of its own. */
+  tones: Record<LineChartTone, string>
+  /** Header of the data table's column that names each value's band, given the first series. */
+  rating: (series: string) => string
 }
 
 const defaultLabels: LineChartLabels = {
@@ -117,6 +173,12 @@ const defaultLabels: LineChartLabels = {
   measuredFrom: (point) => `Measured from ${point}`,
   versus: (point) => `vs ${point}`,
   against: (change, point) => `${change} against ${point}`,
+  target: (name, value) => `${name}: ${value}`,
+  aboveTarget: (change, name) => `${change} above ${name}`,
+  belowTarget: (change, name) => `${change} below ${name}`,
+  onTarget: (name) => `On ${name}`,
+  tones: { good: 'Good', warning: 'Needs improvement', danger: 'Poor', neutral: 'Typical' },
+  rating: (series) => `${series} rating`,
 }
 
 export interface LineChartProps {
@@ -146,6 +208,20 @@ export interface LineChartProps {
    * readout.
    */
   onActiveChange?: (index: number | null, datum: LineChartDatum | null) => void
+  /**
+   * Controlled crosshair index, or null for none. Pass the index `onActiveChange` reports to
+   * several charts and they scrub together, pointer and keyboard alike. Leave it out to let the
+   * chart keep its own.
+   */
+  activeIndex?: number | null
+  /** Level lines for constants such as a goal. The first series is read against each. */
+  targets?: LineChartTarget[]
+  /**
+   * Shaded value ranges with a verdict. The read-out names the band the first series is in; with a
+   * single series, the line takes each band's hue where it runs through it. Bands do not stretch
+   * the value axis.
+   */
+  bands?: LineChartBand[]
   /** Keeps the current lines on screen, dimmed, while the next range loads. */
   loading?: boolean
   /** Shown when there are no points. */
@@ -399,6 +475,256 @@ function TickLabel({
   )
 }
 
+/** A value's height on the plot as the scale animates, unrounded and unclipped. */
+const yOn = (value: number, scale: Scale, height: number) => {
+  const span = scale.max.get() - scale.min.get() || 1
+  return TOP + (1 - (value - scale.min.get()) / span) * (height - TOP)
+}
+
+/**
+ * A band's top and bottom on the plot, riding the scale. An open end runs to the plot's edge, and
+ * an edge past the scale is clipped to it, so a band beyond the data draws nothing.
+ */
+function useBandEdges(band: LineChartBand, scale: Scale, height: number) {
+  const top = useTransform(() =>
+    band.to === undefined ? 0 : clamp(yOn(band.to, scale, height), 0, height),
+  )
+  const bottom = useTransform(() =>
+    band.from === undefined ? height : clamp(yOn(band.from, scale, height), 0, height),
+  )
+  return { top, bottom }
+}
+
+/**
+ * A band's wash: a soft tint of its verdict hue, brightest at the threshold it starts from and
+ * fading into the band, with a fine line on each threshold it owns.
+ */
+function BandWash({
+  band,
+  edges,
+  scale,
+  height,
+  id,
+}: {
+  band: LineChartBand
+  edges: { from: boolean; to: boolean }
+  scale: Scale
+  height: number
+  id: string
+}) {
+  const hue = VERDICT_HUES[band.tone]
+  const { top, bottom } = useBandEdges(band, scale, height)
+  const tall = useTransform(() => Math.max(0, bottom.get() - top.get()))
+  const fromY = useTransform(() => Math.round(bottom.get()) + 0.5)
+  const toY = useTransform(() => Math.round(top.get()) + 0.5)
+  const fromShown = useTransform(() => {
+    const at = band.from
+    return at !== undefined && at > scale.min.get() && at < scale.max.get() ? 1 : 0
+  })
+  const toShown = useTransform(() => {
+    const at = band.to
+    return at !== undefined && at > scale.min.get() && at < scale.max.get() ? 1 : 0
+  })
+  // The wash brightens toward the band's threshold: its lower edge, or its upper edge when it is open below.
+  const rising = band.from !== undefined || band.to === undefined
+  return (
+    <motion.g
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: duration.standard, ease: [...ease.standard] }}
+    >
+      <defs>
+        <linearGradient id={id} x1="0" y1={rising ? 1 : 0} x2="0" y2={rising ? 0 : 1}>
+          <stop offset={0} stopColor={hue} stopOpacity={0.16} />
+          <stop offset={1} stopColor={hue} stopOpacity={0.05} />
+        </linearGradient>
+      </defs>
+      <motion.rect x={0} width="100%" y={top} height={tall} fill={`url(#${id})`} />
+      {edges.from && (
+        <motion.line
+          className="stroke-1 [shape-rendering:crispEdges]"
+          stroke={hue}
+          strokeOpacity={0.5}
+          x1={0}
+          x2="100%"
+          y1={fromY}
+          y2={fromY}
+          opacity={fromShown}
+        />
+      )}
+      {edges.to && (
+        <motion.line
+          className="stroke-1 [shape-rendering:crispEdges]"
+          stroke={hue}
+          strokeOpacity={0.5}
+          x1={0}
+          x2="100%"
+          y1={toY}
+          y2={toY}
+          opacity={toShown}
+        />
+      )}
+    </motion.g>
+  )
+}
+
+/**
+ * A band's name on its left, at the side away from its threshold, where the data crowds less: the
+ * bottom of a band open below, the top of any other. Shown while the band has room for it.
+ */
+function BandLabel({
+  band,
+  name,
+  scale,
+  height,
+}: {
+  band: LineChartBand
+  name: string
+  scale: Scale
+  height: number
+}) {
+  const { top, bottom } = useBandEdges(band, scale, height)
+  const low = band.from === undefined && band.to !== undefined
+  const y = useTransform(() => (low ? bottom.get() - 20 : top.get() + 4))
+  const opacity = useTransform(() => (bottom.get() - top.get() >= 22 ? 1 : 0))
+  return (
+    <motion.span
+      className="pointer-events-none absolute top-0 left-1 flex items-center gap-1.5 rounded-mark bg-[color-mix(in_oklab,var(--surface)_82%,transparent)] px-1 py-0.5 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-2"
+      style={{ y, opacity }}
+      aria-hidden="true"
+    >
+      <span
+        className="size-1.5 flex-none rounded-full"
+        style={{ backgroundColor: VERDICT_HUES[band.tone] }}
+      />
+      {name}
+    </motion.span>
+  )
+}
+
+/**
+ * The colour a single line takes as it runs through the bands: a vertical gradient in plot pixels
+ * with hard stops at each threshold. Its ends ride the scale, so the stops stay fixed fractions of
+ * the span between the lowest and highest thresholds.
+ */
+function BandTint({
+  id,
+  bands,
+  base,
+  scale,
+  height,
+}: {
+  id: string
+  bands: readonly LineChartBand[]
+  base: string
+  scale: Scale
+  height: number
+}) {
+  const edges = [
+    ...new Set(bands.flatMap((band) => [band.from, band.to]).filter((v) => v !== undefined)),
+  ].toSorted((a, b) => a - b)
+  const lowest = edges[0] ?? 0
+  const reach = (edges.at(-1) ?? lowest) - lowest || 1
+  const y1 = useTransform(() => yOn(lowest, scale, height))
+  const y2 = useTransform(() => yOn(lowest + reach, scale, height))
+  const hueAt = (value: number) => {
+    const band = bandAt(bands, value)
+    return band ? VERDICT_HUES[band.tone] : base
+  }
+  // Each threshold ends the colour below it and starts the one above; the gradient pads past the outermost.
+  const hues = [
+    hueAt(lowest - reach),
+    ...edges.slice(1).map((edge, at) => hueAt((edges[at]! + edge) / 2)),
+    hueAt(lowest + reach * 2),
+  ]
+  return (
+    <motion.linearGradient id={id} gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={y1} y2={y2}>
+      {/* Bands open at both ends have no threshold: the whole line takes one hue. */}
+      {edges.length === 0 && <stop offset={0} stopColor={hueAt(0)} />}
+      {edges.flatMap((edge, at) => {
+        const offset = (edge - lowest) / reach
+        return [
+          <stop key={`${at}b`} offset={offset} stopColor={hues[at]} />,
+          <stop key={`${at}a`} offset={offset} stopColor={hues[at + 1]} />,
+        ]
+      })}
+    </motion.linearGradient>
+  )
+}
+
+/** A target: a fine level line over a soft glow of its hue. */
+function TargetLine({
+  target,
+  scale,
+  height,
+  width,
+  glow,
+}: {
+  target: LineChartTarget
+  scale: Scale
+  height: number
+  width: number
+  glow: string
+}) {
+  const y = useRowY(target.value, scale, height)
+  const hue = target.tone ? VERDICT_HUES[target.tone] : 'var(--ink-2)'
+  return (
+    <g>
+      {/* The plot-sized rect gives a level line's blur its height. */}
+      <g filter={`url(#${glow})`} opacity={GLOW_OPACITY * 0.5}>
+        <rect width={width} height={height} fill="none" />
+        <motion.line stroke={hue} strokeWidth={5} x1={0} x2="100%" y1={y} y2={y} />
+      </g>
+      <motion.line
+        className="stroke-[1.25] [shape-rendering:crispEdges] [stroke-dasharray:5_4]"
+        stroke={hue}
+        x1={0}
+        x2="100%"
+        y1={y}
+        y2={y}
+      />
+    </g>
+  )
+}
+
+/**
+ * A target's name and value at one end of its line, above it, or below it near the top. The chart
+ * picks the end where the data runs farther from the target, so the label does not cover the line.
+ */
+function TargetLabel({
+  target,
+  value,
+  side,
+  scale,
+  height,
+}: {
+  target: LineChartTarget
+  value: string
+  side: 'left' | 'right'
+  scale: Scale
+  height: number
+}) {
+  const line = useRowY(target.value, scale, height)
+  const y = useTransform(() => (line.get() < 22 ? line.get() + 4 : line.get() - 18))
+  return (
+    <motion.span
+      className={cn(
+        'pointer-events-none absolute top-0 flex items-center gap-1.5 rounded-mark bg-[color-mix(in_oklab,var(--surface)_82%,transparent)] px-1 py-0.5 text-(length:--text-xs) leading-none whitespace-nowrap',
+        side === 'left' ? 'left-1.5' : 'right-1.5',
+      )}
+      style={{ y }}
+      aria-hidden="true"
+    >
+      <span
+        className="h-[2px] w-2.5 flex-none rounded-mark"
+        style={{ backgroundColor: target.tone ? VERDICT_HUES[target.tone] : 'var(--ink-2)' }}
+      />
+      <span className="text-ink-2">{target.label}</span>
+      <span className="font-medium text-ink tabular-nums">{value}</span>
+    </motion.span>
+  )
+}
+
 /**
  * Axis labels that fit: at most one per 76 pixels, counted back from the latest so the newest date
  * always shows.
@@ -413,6 +739,8 @@ function axisPicks(data: Array<{ axisLabel?: string }>, width: number) {
     .filter((_, rank) => rank % stride === 0)
     .toReversed()
 }
+
+const NONE: never[] = []
 
 const DEFAULT_ODDS: NonNullable<LineChartProps['forecastOdds']> = (share) =>
   share < 0.34 ? 'Likely' : share < 0.7 ? 'Possible' : 'A long shot'
@@ -430,6 +758,9 @@ export function LineChart({
   defaultHiddenSeries,
   onHiddenSeriesChange,
   onActiveChange,
+  activeIndex,
+  targets = NONE,
+  bands = NONE,
   loading = false,
   emptyLabel = 'No data for this range',
   legend,
@@ -506,7 +837,7 @@ export function LineChart({
 
   // Each series becomes a dense curve in data units; the scale fits only the series on show.
   const signature = `${curve}|${series.map((item) => item.key).join(',')}|${data.map((item) => `${item.key}:${series.map((line) => item.values[line.key] ?? 0).join(',')}`).join(';')}`
-  const targets = useMemo(
+  const shapes = useMemo(
     () =>
       new Map(
         series.map((line) => [
@@ -533,19 +864,33 @@ export function LineChart({
       low = Math.min(low, point.low)
       high = Math.max(high, point.high)
     }
+  // Targets always sit on the plot, as long as something is drawn against them.
+  if (Number.isFinite(low))
+    for (const target of targets) {
+      low = Math.min(low, target.value)
+      high = Math.max(high, target.value)
+    }
   const range = Number.isFinite(low) ? niceScale(low, high) : null
   const [steady, setSteady] = useState(() => range ?? niceScale(0, 100))
   if (range && (range.min !== steady.min || range.max !== steady.max)) setSteady(range)
   const scale = { min: useMotionValue(steady.min), max: useMotionValue(steady.max) }
 
-  // Scrubbing: a new range lets go of the crosshair.
-  const [active, setActive] = useState<number | null>(null)
+  // Scrubbing, controlled or not: a new range lets go of the chart's own crosshair.
+  const controlled = activeIndex !== undefined
+  const [ownActive, setOwnActive] = useState<number | null>(null)
   const [seenSignature, setSeenSignature] = useState(signature)
   if (seenSignature !== signature) {
     setSeenSignature(signature)
-    setActive(null)
+    setOwnActive(null)
   }
-  const index = active === null || empty ? null : Math.min(active, span)
+  const active = controlled ? activeIndex : ownActive
+  const index = active === null || empty ? null : clamp(Math.round(active), 0, span)
+  // Controlled, the input only asks: the parent's answer comes back as `activeIndex`, for this chart and any it keeps in step.
+  const setActive = (next: number | null) => {
+    if (!controlled) setOwnActive(next)
+    else if (next !== index) onActiveChange?.(next, next === null ? null : (data[next] ?? null))
+  }
+
   const scrubbing = index !== null
   const inForecast = index !== null && index > last
 
@@ -712,7 +1057,7 @@ export function LineChart({
       to: number[]
       target: Point[]
     }> = []
-    for (const [key, target] of targets) {
+    for (const [key, target] of shapes) {
       const track = tracks.current.get(key)
       if (!track) {
         tracks.current.set(key, {
@@ -759,7 +1104,7 @@ export function LineChart({
       },
     })
     return () => morph.current?.stop()
-  }, [paint, reduced, targets])
+  }, [paint, reduced, shapes])
 
   // A hidden series flattens into the baseline as it fades; the ones that stay rescale around it.
   const hiddenKey = hidden.join('|')
@@ -850,7 +1195,7 @@ export function LineChart({
     onActive.current = onActiveChange
   })
   useEffect(() => {
-    onActive.current?.(index, index === null ? null : (data[index] ?? null))
+    if (!controlled) onActive.current?.(index, index === null ? null : (data[index] ?? null))
   }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pointAt = (clientX: number) => {
@@ -937,17 +1282,62 @@ export function LineChart({
     const sign = diff < 0 ? '−' : '+'
     against = `${sign}${format(Math.abs(diff), first)} (${sign}${numbers.percent.format(Math.abs(from ? (diff / from) * 100 : 0))}%)`
   }
+  // Targets and bands read the first series, like the baseline, and say nothing while it is hidden.
+  const judged = first && !hidden.includes(first.key) ? first : null
+  const plain = (value: number) =>
+    first && formatValue ? formatValue(value, first) : numbers.grouped.format(value)
+  const bandName = (zone: LineChartBand) => zone.label ?? labels.tones[zone.tone]
+  const bandWord = (datum: LineChartDatum) => {
+    const zone = judged ? bandAt(bands, datum.values[judged.key] ?? 0) : undefined
+    return zone ? bandName(zone) : '—'
+  }
+  /**
+   * Where a datum stands against each target: the signed gap for the tooltip, words for the slider
+   * and table.
+   */
+  const standing = (datum: LineChartDatum) =>
+    judged
+      ? targets.map((target) => {
+          const gap = clean((datum.values[judged.key] ?? 0) - target.value)
+          const change = format(Math.abs(gap), judged)
+          return {
+            target,
+            signed: gap === 0 ? change : `${gap < 0 ? '−' : '+'}${change}`,
+            words:
+              gap > 0
+                ? labels.aboveTarget(change, target.label)
+                : gap < 0
+                  ? labels.belowTarget(change, target.label)
+                  : labels.onTarget(target.label),
+          }
+        })
+      : []
+  const readValue = reading && judged ? (reading.values[judged.key] ?? 0) : null
+  const readBand = readValue === null ? undefined : bandAt(bands, readValue)
+  const readStanding = reading ? standing(reading) : []
   const valueText = aheadAt
     ? labels.forecastAt(aheadAt.label, rangeText(aheadAt), odds)
     : reading
-      ? `${reading.label}: ${visible.map((line) => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(', ')}${against && anchorDatum ? `. ${labels.against(against, anchorDatum.label)}` : ''}`
+      ? `${reading.label}: ${visible.map((line) => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(', ')}${readBand ? `, ${bandName(readBand)}` : ''}${readStanding.map((item) => `. ${item.words}`).join('')}${against && anchorDatum ? `. ${labels.against(against, anchorDatum.label)}` : ''}`
       : empty
         ? emptyLabel
         : labels.seriesShown(visible.length, series.length)
   const lastAhead = ahead.at(-1)
+  const lastBand = judged && !empty ? bandAt(bands, data[last]!.values[judged.key] ?? 0) : undefined
   const summary = empty
     ? `${label}. ${emptyLabel}.`
-    : `${label}, ${labels.range(data[0]!.label, data[last]!.label)}. ${visible.map((line) => labels.latest(line.label, format(data[last]!.values[line.key] ?? 0, line))).join('. ')}.${lastAhead && first ? ` ${labels.forecastBy(first.label, lastAhead.label, rangeText(lastAhead))}` : ''}${anchorDatum ? ` ${labels.measuredFrom(anchorDatum.label)}.` : ''}`
+    : `${label}, ${labels.range(data[0]!.label, data[last]!.label)}. ${visible.map((line) => `${labels.latest(line.label, format(data[last]!.values[line.key] ?? 0, line))}${line === judged && lastBand ? `, ${bandName(lastBand)}` : ''}`).join('. ')}.${targets.map((target) => ` ${labels.target(target.label, plain(target.value))}.`).join('')}${lastAhead && first ? ` ${labels.forecastBy(first.label, lastAhead.label, rangeText(lastAhead))}` : ''}${anchorDatum ? ` ${labels.measuredFrom(anchorDatum.label)}.` : ''}`
+  // One line can wear the bands' hues; with several, each series' own colour is what tells them apart.
+  // Bands and targets are read against the data, so they leave with it.
+  const plotted = !empty && visible.length > 0
+  const tinted = bands.length > 0 && series.length === 1
+  const tint = `url(#${uid}-tint)`
+  const readHue = tinted && readBand ? VERDICT_HUES[readBand.tone] : null
+  const labelSide = (value: number): 'left' | 'right' => {
+    if (!first || empty) return 'right'
+    const gap = (datum: LineChartDatum) => Math.abs((datum.values[first.key] ?? 0) - value)
+    return gap(data[0]!) > gap(data[last]!) ? 'left' : 'right'
+  }
   const picks = axisPicks(axis, plotWidth)
   const allHidden = !empty && visible.length === 0
   const tipX = reduced ? tipTargetX : tipSpringX,
@@ -1042,8 +1432,9 @@ export function LineChart({
           onKeyDown={onKeyDown}
           onBlur={() => setActive(null)}
           onFocus={(event) => {
-            if (event.currentTarget.matches(':focus-visible') && !empty)
-              setActive((current) => current ?? last)
+            if (!event.currentTarget.matches(':focus-visible') || empty) return
+            if (!controlled) setOwnActive((current) => current ?? last)
+            else if (index === null) setActive(last)
           }}
         >
           {/* Ambient light in the hues of the coloured series; the neutral steps would only grey the plot. */}
@@ -1064,6 +1455,15 @@ export function LineChart({
               <GlowFilter id={`${uid}-glow`} />
               <FadeMask id={`${uid}-wash`} width={plotWidth} height={height} from={0.3} />
               <BeamGradient id={`${uid}-beam`} />
+              {tinted && first && (
+                <BandTint
+                  id={`${uid}-tint`}
+                  bands={bands}
+                  base={colorOf(first, 0)!}
+                  scale={scale}
+                  height={height}
+                />
+              )}
               <clipPath id={`${uid}-draw`} clipPathUnits="userSpaceOnUse">
                 <rect ref={clip} x={-8} y={-16} width={0} height={height + 32} />
               </clipPath>
@@ -1131,6 +1531,20 @@ export function LineChart({
                 </>
               )}
             </defs>
+            {plotted &&
+              bands.map((zone, at) => (
+                <BandWash
+                  key={at}
+                  id={`${uid}-band${at}`}
+                  band={zone}
+                  edges={{
+                    from: zone.from !== undefined,
+                    to: zone.to !== undefined && !bands.some((other) => other.from === zone.to),
+                  }}
+                  scale={scale}
+                  height={height}
+                />
+              ))}
             <AnimatePresence initial={false}>
               {steady.ticks.slice(1).map((value) => (
                 <Gridline key={value} value={value} scale={scale} height={height} />
@@ -1167,6 +1581,20 @@ export function LineChart({
                 y2={height}
               />
             </g>
+            {plotted && targets.length > 0 && (
+              <g clipPath={`url(#${uid}-draw)`}>
+                {targets.map((target, at) => (
+                  <TargetLine
+                    key={at}
+                    target={target}
+                    scale={scale}
+                    height={height}
+                    width={plotWidth}
+                    glow={`${uid}-glow`}
+                  />
+                ))}
+              </g>
+            )}
             <g
               className={cn(
                 'transition-opacity duration-standard ease-standard motion-reduce:transition-none',
@@ -1216,6 +1644,7 @@ export function LineChart({
                         else areas.current.delete(line.key)
                       }}
                       className="fill-(--series) stroke-none"
+                      style={tinted ? { fill: tint } : undefined}
                       mask={`url(#${uid}-wash)`}
                     />
                   )}
@@ -1229,6 +1658,7 @@ export function LineChart({
                           else glows.current.delete(line.key)
                         }}
                         className="fill-none stroke-(--series) stroke-[6] transition-[stroke] duration-standard ease-standard [stroke-linejoin:round] motion-reduce:transition-none"
+                        style={tinted ? { stroke: tint } : undefined}
                       />
                     </g>
                   )}
@@ -1241,6 +1671,7 @@ export function LineChart({
                       'fill-none stroke-(--series) transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
                       line.dashed ? 'stroke-[1.75] [stroke-dasharray:4_5]' : 'stroke-2',
                     )}
+                    style={tinted ? { stroke: tint } : undefined}
                     data-dashed={line.dashed || undefined}
                   />
                 </g>
@@ -1302,7 +1733,7 @@ export function LineChart({
                     ? 'opacity-100'
                     : 'opacity-0',
                 )}
-                style={{ '--series': colorOf(line, at) } as CSSProperties}
+                style={{ '--series': (at === 0 && readHue) || colorOf(line, at) } as CSSProperties}
               >
                 <circle
                   ref={(node) => {
@@ -1324,6 +1755,21 @@ export function LineChart({
               </g>
             ))}
           </svg>
+          {plotted &&
+            bands.map((zone, at) => (
+              <BandLabel key={at} band={zone} name={bandName(zone)} scale={scale} height={height} />
+            ))}
+          {plotted &&
+            targets.map((target, at) => (
+              <TargetLabel
+                key={at}
+                target={target}
+                value={plain(target.value)}
+                side={labelSide(target.value)}
+                scale={scale}
+                height={height}
+              />
+            ))}
           {ahead.length > 0 && (
             <span
               className="pointer-events-none absolute top-0 -translate-x-full pr-1.5 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-3"
@@ -1369,7 +1815,12 @@ export function LineChart({
                 <p
                   key={line.key}
                   className="m-0 flex min-w-0 items-center gap-2 text-sm leading-body"
-                  style={{ '--series': colorOf(line, series.indexOf(line)) } as CSSProperties}
+                  style={
+                    {
+                      '--series':
+                        (line === first && readHue) || colorOf(line, series.indexOf(line)),
+                    } as CSSProperties
+                  }
                 >
                   <span
                     className={cn(
@@ -1383,6 +1834,40 @@ export function LineChart({
                   <span className="min-w-0 flex-1 truncate text-ink-2">{line.label}</span>
                   <span className="ml-2 flex-none font-medium whitespace-nowrap text-ink tabular-nums">
                     {format((reading ?? data[last])?.values[line.key] ?? 0, line)}
+                  </span>
+                </p>
+              ))}
+            {!aheadAt && readBand && (
+              <p className="m-0 flex min-w-0 items-center gap-2 text-xs leading-body text-ink-2">
+                <span
+                  className="size-2 flex-none rounded-full"
+                  style={{ backgroundColor: VERDICT_HUES[readBand.tone] }}
+                />
+                <span className="min-w-0 flex-1 truncate">{bandName(readBand)}</span>
+              </p>
+            )}
+            {!aheadAt &&
+              readStanding.map((item, at) => (
+                <p
+                  key={at}
+                  className={cn(
+                    'm-0 flex min-w-0 items-center gap-2 text-sm leading-body',
+                    at === 0 && 'mt-0.5 border-t border-line pt-1.5',
+                  )}
+                >
+                  <span
+                    className="h-[2px] w-[10px] flex-none rounded-mark"
+                    style={{
+                      backgroundColor: item.target.tone
+                        ? VERDICT_HUES[item.target.tone]
+                        : 'var(--ink-2)',
+                    }}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-ink-2">
+                    {labels.versus(item.target.label)}
+                  </span>
+                  <span className="ml-2 flex-none font-medium whitespace-nowrap text-ink tabular-nums">
+                    {item.signed}
                   </span>
                 </p>
               ))}
@@ -1469,6 +1954,13 @@ export function LineChart({
                     {line.label}
                   </th>
                 ))}
+                {judged && bands.length > 0 && <th scope="col">{labels.rating(judged.label)}</th>}
+                {judged &&
+                  targets.map((target, at) => (
+                    <th key={`target${at}`} scope="col">
+                      {labels.versus(target.label)}
+                    </th>
+                  ))}
               </tr>
             </thead>
             <tbody>
@@ -1478,6 +1970,10 @@ export function LineChart({
                   {series.map((line) => (
                     <td key={line.key}>{format(item.values[line.key] ?? 0, line)}</td>
                   ))}
+                  {judged && bands.length > 0 && <td>{bandWord(item)}</td>}
+                  {standing(item).map((entry, at) => (
+                    <td key={`target${at}`}>{entry.words}</td>
+                  ))}
                 </tr>
               ))}
               {ahead.map((point) => (
@@ -1486,6 +1982,8 @@ export function LineChart({
                   {series.map((line, at) => (
                     <td key={line.key}>{at === 0 ? rangeText(point) : '—'}</td>
                   ))}
+                  {judged && bands.length > 0 && <td>—</td>}
+                  {judged && targets.map((_, at) => <td key={`target${at}`}>—</td>)}
                 </tr>
               ))}
             </tbody>

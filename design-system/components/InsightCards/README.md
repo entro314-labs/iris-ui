@@ -40,7 +40,9 @@ h(InsightCards, {
 ## Notes
 
 - The built-in chart cards (visitors for two websites, a pageview spike with Pageviews/Events tabs, visitors by device) are not exported. Custom `pages` must supply their own `Card` component.
-- The charts use the `liveline` canvas renderer. They pick light or dark styling by watching `html.dark` or `data-theme="dark"` on `<html>`.
+- The charts draw in SVG in the Aurora style: each line glows over a fading area of its colour, dashed levels mark the latest values and the alert threshold, and the read point stands in a column of light. They follow the theme through CSS variables.
+- Each chart is a `role="slider"`: hover or drag to scrub, or focus it and use the arrow keys, Page Up/Down, Home and End; Escape clears the reading. `aria-valuetext` reads the point and every visible series. The comparison's series chips are `aria-pressed` toggles and rescale the plot to what stays visible.
+- Under reduced motion the lines appear without drawing in, and metric and series changes jump instead of morphing.
 - The prev and next buttons wrap around and have `aria-label`s. The follow-up pill is a plain button with no callback.
 - The component is at most 344px wide with a 408px minimum height, so pages don't change the layout.
-- Reads `--surface`, `--inset`, `--field`, `--hover`, `--ink`, `--ink-2`, `--ink-3`, `--red`, `--green`, `--orange` and `--accent`.
+- Reads `--surface`, `--inset`, `--field`, `--hover`, `--ink`, `--ink-2`, `--ink-3`, `--line`, `--line-strong`, `--red`, `--green`, `--orange` and `--accent`.
