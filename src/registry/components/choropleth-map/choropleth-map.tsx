@@ -364,9 +364,9 @@ export function ChoroplethMap({
           aria-label={label}
           aria-describedby={`${id}-keys`}
           aria-orientation="horizontal"
-          aria-valuemin={drawn.length ? 1 : 0}
+          aria-valuemin={Math.min(1, drawn.length)}
           aria-valuemax={drawn.length}
-          aria-valuenow={cursor === null ? 0 : cursor + 1}
+          aria-valuenow={cursor === null ? Math.min(1, drawn.length) : cursor + 1}
           aria-valuetext={valueText}
           onKeyDown={onKeyDown}
           onBlur={() => setCursor(null)}

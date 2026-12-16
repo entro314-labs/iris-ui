@@ -20,7 +20,7 @@ const topology = JSON.parse(fs.readFileSync('scripts/geo/countries-110m.json', '
 const alpha2 = JSON.parse(fs.readFileSync('scripts/geo/alpha2.json', 'utf8'))
 const OUT = 'src/registry/components/choropleth-map/world.ts'
 
-// Equal Earth (Šavrič, Patterson, Jenny 2018).
+// Equal Earth: an equal-area pseudocylindrical projection, as polynomial coefficients.
 const A1 = 1.340264,
   A2 = -0.081106,
   A3 = 0.000893,
