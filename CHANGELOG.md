@@ -242,7 +242,7 @@
 - `BoxPlot`: the spread of one measure across groups, with Tukey whiskers and outliers, a violin `view` (a kernel density outline) that morphs from the box, `showPoints` to draw every value, `sortByMedian` and a log `scale`. Pointing at a row reads its median, middle half, range and count.
 - `BarChart` takes negative values: they hang below a zero line that the gridlines run through evenly, both sides spring to new ranges, and a stacked chart with parts of both signs marks each bar's net, such as a weekly user lifecycle with churned users below zero.
 - `EstimatePlot`: point estimates with their intervals against a `reference` line, such as A/B test lifts over control. Only an interval wholly on one side earns a verdict (better or worse, by `better`); one that crosses it is unclear. Rows read their estimate, interval and verdict, and intervals grow outward from their estimate.
-- `@/lib/aurora`: the drawing pieces of the Aurora chart style that the new charts share: a glow filter, a fading area mask, hue sweeps, a monotone smooth curve that never overshoots and ambient light from below.
+- `@/lib/aurora`: the drawing pieces of the Aurora chart style that the new charts share: a glow filter, a fading area mask, hue sweeps, a monotone smooth curve that never overshoots, the column of light behind a scrubbed item and ambient light from below.
 
 ### Changed
 
@@ -285,6 +285,7 @@
 - `DiffViewer` and `ChangeApproval` take `review` to accept or reject each change from the keyboard, with Accept all, Reject all and an Apply or Discard button that follows the verdicts; `ChangeApproval` takes `writing` while the agent is still editing.
 - `LineChart` takes `forecast` (a widening range after the data) and `baseline` (every later point measured from a chosen day). `ActivityHeatmap` takes `view="terrain"`. `FileDropzone` takes `illustration="folder"` and `dropLabel`. `UserMenu` switches accounts and can hold to sign out; `ModelPicker` has effort levels; `TokenMeter` has a compact `ring` variant and Compact now; `SourceCitations` highlights the claims a source backs and can fold its list; `SlideToConfirm` takes `pendingLabel` and `resetAfter`.
 - `Button` hover and press styles are written with `not-disabled:` instead of `enabled:`, which never matches a link. A `className` that overrides them should use the same prefix (`not-disabled:hover:…`), or both rules apply and the stylesheet order decides.
+- Every chart draws in the Aurora style, data drawn as light. Lines in `LineChart`, `Sparkline`, `BrushChart`, `SlopeChart`, `Ridgeline` and `Streamgraph` glow under a crisp stroke over areas that fade into the surface; `BarChart`, `BarList`, `BreakdownCard`, `FunnelChart`, `GoalTracker`, `Gauge` and `DonutChart` fill with gradients that glow from beneath; `HeatGrid`, `ActivityHeatmap`, `WaffleChart`, `Treemap`, `ChoroplethMap` and `PathDiagram` light their cells and paths. The item under the pointer or keyboard stands in a column of light, and a faint wash of the chart's hues lights the plot from below. `WaffleChart` and `Treemap` now take their default colours in the Aurora order. The emphasis on `BreakdownCard`'s top row, its hover fade and the `DonutChart` fill fade change at once instead of easing.
 
 ### Fixed
 
