@@ -2846,6 +2846,22 @@
       "dir": "src/registry/components/scatter-plot"
     },
     {
+      "name": "composition-bars",
+      "type": "registry:ui",
+      "title": "Composition bars",
+      "description": "The mix of a whole compared across rows, such as good, needs-improvement and poor loads per Core Web Vital, with shares printed in segments and one segment lit across every row.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "CompositionBars",
+        "tags": ["chart", "stacked", "percent", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/composition-bars"
+    },
+    {
       "name": "funnel-chart",
       "type": "registry:ui",
       "title": "Funnel chart",
