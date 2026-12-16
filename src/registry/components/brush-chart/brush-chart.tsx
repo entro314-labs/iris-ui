@@ -20,6 +20,7 @@ import {
 } from 'react'
 import type { KeyboardEvent, PointerEvent, Ref } from 'react'
 
+import { AmbientLight, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -712,7 +713,7 @@ export function BrushChart({
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
         <div
           ref={plot}
-          className="relative min-w-0 cursor-crosshair touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent] [grid-area:1/1]"
+          className="relative isolate min-w-0 cursor-crosshair touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent] [grid-area:1/1]"
           style={{ height: plotH }}
           role="group"
           tabIndex={empty ? -1 : 0}
@@ -740,6 +741,7 @@ export function BrushChart({
               setActive((current) => current ?? to - 1)
           }}
         >
+          <AmbientLight hues={['var(--series-1)', 'var(--series-2)']} className="-z-1" />
           <svg
             className="block overflow-visible"
             width="100%"
@@ -748,6 +750,13 @@ export function BrushChart({
             focusable="false"
           >
             <defs>
+              <GlowFilter id={`${uid}-glow`} />
+              <FadeMask id={`${uid}-fade`} width={width} height={plotH} from={0.34} />
+              <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--ink)" stopOpacity={0} />
+                <stop offset="0.5" stopColor="var(--ink)" stopOpacity={0.07} />
+                <stop offset="1" stopColor="var(--ink)" stopOpacity={0} />
+              </linearGradient>
               <clipPath id={`${uid}-plot`}>
                 <rect
                   x={0}
@@ -798,11 +807,27 @@ export function BrushChart({
                 d={band}
                 style={{ opacity: 1 - detail }}
               />
+              {/* The area under the line dissolves from its colour into the surface. */}
               <path
-                className="fill-[color-mix(in_oklab,var(--series-1)_10%,transparent)] stroke-none"
+                className="fill-series-1 stroke-none"
                 d={area}
+                mask={`url(#${uid}-fade)`}
                 style={{ opacity: detail }}
               />
+              {/* A soft glow under the crisp line. The empty rect spans the plot, so the blur has room even where the line runs flat. */}
+              <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
+                <rect width={width} height={plotH} fill="none" />
+                <path
+                  className="fill-none stroke-series-1 stroke-[6] [stroke-linejoin:round]"
+                  d={trend}
+                  style={{ opacity: 1 - detail }}
+                />
+                <path
+                  className="fill-none stroke-series-1 stroke-[6] [stroke-linejoin:round]"
+                  d={line}
+                  style={{ opacity: detail }}
+                />
+              </g>
               <path
                 className="fill-none stroke-series-1 stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]"
                 d={trend}
@@ -814,25 +839,25 @@ export function BrushChart({
                 style={{ opacity: detail }}
               />
             </g>
-            <line
+            {/* The read point stands in a soft column of light, with a fine line for its exact place. */}
+            <g
               className={cn(
-                'pointer-events-none stroke-ink stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] [stroke-opacity:.45] motion-reduce:transition-none',
+                'pointer-events-none transition-opacity duration-instant ease-standard motion-reduce:transition-none',
                 tipOn ? 'opacity-100' : 'opacity-0',
               )}
-              x1={Math.round(cx) + 0.5}
-              x2={Math.round(cx) + 0.5}
-              y1={TOP - 10}
-              y2={plotH}
-            />
-            <circle
-              className={cn(
-                'pointer-events-none fill-series-1 stroke-surface stroke-2 transition-opacity duration-instant ease-standard motion-reduce:transition-none',
-                tipOn ? 'opacity-100' : 'opacity-0',
-              )}
-              cx={cx}
-              cy={cy}
-              r={4}
-            />
+            >
+              <rect x={cx - 12} y={0} width={24} height={plotH} fill={`url(#${uid}-beam)`} />
+              <line
+                className="stroke-ink stroke-1 [shape-rendering:crispEdges] [stroke-opacity:.3]"
+                x1={Math.round(cx) + 0.5}
+                x2={Math.round(cx) + 0.5}
+                y1={TOP - 10}
+                y2={plotH}
+              />
+              {/* The point is a ring in a soft halo. */}
+              <circle className="fill-series-1 opacity-16" cx={cx} cy={cy} r={11} />
+              <circle className="fill-surface stroke-series-1 stroke-2" cx={cx} cy={cy} r={4.5} />
+            </g>
           </svg>
           {inWindow.map((event) => {
             const px = x(event.t),

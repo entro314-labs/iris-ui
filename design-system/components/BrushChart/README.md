@@ -53,4 +53,5 @@ function ActiveUsers({ days }) {
 
 - Keyboard: on the plot, Left/Right move the crosshair. On the window, Left/Right pan a tenth (Shift or Page keys pan half), `+`/`-` zoom around the centre. On a handle, Left/Right move that edge one point (Shift: ten). Home/End go to the ends; Escape or `0` resets to the whole series.
 - Accessibility: the window and both handles are sliders with dates in `aria-valuetext`; the plot is a focusable group whose readings include any event that day; a hidden table lists the points in the window. Markers carry a text label, not colour alone.
-- Reads `--series-1` for the line and area, `--series-2` for event markers, `--line` and `--line-strong` for the grid.
+- Style: Aurora (see `@/lib/aurora`): the line and the seven-day average glow softly under their crisp strokes, the area fades from `--series-1` into the surface over a faint light in the chart's two hues, and the read point is a ring in a soft halo inside a column of light. The overview strip stays flat.
+- Reads `--series-1` for the line and area, `--series-2` for event markers, `--ink` and `--surface` for the read point, `--line` and `--line-strong` for the grid.

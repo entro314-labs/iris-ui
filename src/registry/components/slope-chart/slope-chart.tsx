@@ -8,9 +8,17 @@ import {
   useReducedMotion,
   useSpring,
 } from 'motion/react'
-import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { KeyboardEvent, PointerEvent, Ref } from 'react'
 
+import { AmbientLight, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -184,6 +192,8 @@ export function SlopeChart({
   const tip = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => figure.current!)
   const inView = useInView(figure, { once: true, amount: 0.3 })
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `slope${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const empty = data.length === 0
   const plotHeight = height ?? Math.max(200, data.length * 44)
 
@@ -418,7 +428,14 @@ export function SlopeChart({
                 {endLabel}
               </span>
             </div>
-            <div className="relative" style={{ height: plotHeight }}>
+            <div className="relative isolate" style={{ height: plotHeight }}>
+              {/* Ambient light pools between the two axes. */}
+              <div
+                className="pointer-events-none absolute inset-y-0 -z-1"
+                style={{ left: x0, width: x1 - x0 }}
+              >
+                <AmbientLight hues={['var(--series-1)']} />
+              </div>
               <svg
                 className="block overflow-visible"
                 width={width}
@@ -426,6 +443,9 @@ export function SlopeChart({
                 aria-hidden="true"
                 focusable="false"
               >
+                <defs>
+                  <GlowFilter id={`${uid}-glow`} blur={5} />
+                </defs>
                 <line
                   className="stroke-line stroke-1 [shape-rendering:crispEdges]"
                   x1={x0}
@@ -440,6 +460,37 @@ export function SlopeChart({
                   y1={0}
                   y2={plotHeight}
                 />
+                {/* The story item glows under its line; the empty rect gives the blur room where a line runs level. Neutral lines stay unlit, since an ink glow reads as a shadow. */}
+                <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
+                  <rect width={width} height={plotHeight} fill="none" />
+                  {rows.map((row, i) => {
+                    if (highlightKey !== row.item.key) return null
+                    return (
+                      <motion.line
+                        key={row.item.key}
+                        className={cn(
+                          'fill-none stroke-series-1 stroke-[6] transition-opacity duration-standard ease-standard [stroke-linecap:round] motion-reduce:transition-none',
+                          active !== null && active !== row.item.key && 'opacity-14',
+                        )}
+                        x1={x0}
+                        x2={x1}
+                        initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }}
+                        animate={{ y1: row.y0, y2: row.y1, pathLength: drawn ? 1 : 0 }}
+                        transition={{
+                          y1: settle,
+                          y2: settle,
+                          pathLength: reduced
+                            ? { duration: 0 }
+                            : {
+                                duration: 0.7,
+                                ease: motionTokens.ease.inOut,
+                                delay: 0.1 + i * 0.05,
+                              },
+                        }}
+                      />
+                    )
+                  })}
+                </g>
                 {rows.map((row, i) => {
                   const key = row.item.key,
                     on = active === key,
@@ -488,8 +539,30 @@ export function SlopeChart({
                             : { duration: 0.7, ease: motionTokens.ease.inOut, delay: 0.1 + delay },
                         }}
                       />
+                      {/* Ends are rings; the item in focus gets a soft halo behind each. */}
+                      {(
+                        [
+                          [x0, row.y0],
+                          [x1, row.y1],
+                        ] as const
+                      ).map(([cx, cy]) => (
+                        <motion.circle
+                          key={cx}
+                          className="fill-(--line-ink)"
+                          cx={cx}
+                          r={11}
+                          initial={false}
+                          animate={{ cy, opacity: on ? 0.16 : 0 }}
+                          transition={{
+                            cy: settle,
+                            opacity: reduced
+                              ? { duration: 0 }
+                              : { duration: motionTokens.duration.fast },
+                          }}
+                        />
+                      ))}
                       <motion.circle
-                        className="origin-center fill-(--line-ink) stroke-surface stroke-2 transition-[fill] duration-fast ease-standard transform-fill motion-reduce:transition-none"
+                        className="origin-center fill-surface stroke-(--line-ink) stroke-2 transition-[stroke] duration-fast ease-standard transform-fill motion-reduce:transition-none"
                         cx={x0}
                         r={4}
                         initial={reduced ? false : { cy: row.y0, scale: 0 }}
@@ -500,7 +573,7 @@ export function SlopeChart({
                         }}
                       />
                       <motion.circle
-                        className="origin-center fill-(--line-ink) stroke-surface stroke-2 transition-[fill] duration-fast ease-standard transform-fill motion-reduce:transition-none"
+                        className="origin-center fill-surface stroke-(--line-ink) stroke-2 transition-[stroke] duration-fast ease-standard transform-fill motion-reduce:transition-none"
                         cx={x1}
                         r={4}
                         initial={reduced ? false : { cy: row.y1, scale: 0 }}

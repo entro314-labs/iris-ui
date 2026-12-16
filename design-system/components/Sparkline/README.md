@@ -35,13 +35,14 @@ h(Sparkline, {
 | `width` / `height` | `number`                                         | `160` / `52`   | Aspect ratio of the plot. The plot fills its container's width and keeps this ratio.       |
 | `labels`           | `string[]`                                       | —              | One label per point (such as a date); replaces the change while that point is scrubbed.    |
 | `formatValue`      | `(value, index) => string`                       | grouped number | Formats a scrubbed point. Match it to the format of `value`.                               |
-| `area`             | `boolean`                                        | `true`         | Faint fill under the line.                                                                 |
+| `area`             | `boolean`                                        | `true`         | Fill in the line tone under the line, fading into the surface.                             |
 | `interactive`      | `boolean`                                        | `true`         | Pointer and keyboard scrubbing. Turn off in dense lists to save tab stops.                 |
 
 ## Notes
 
 - Keyboard: when `interactive`, the plot is a focusable `role="slider"`. Arrow keys move one point, Page Up/Down about a sixth of the series, Home/End jump to the ends, Escape returns to the latest value. `aria-valuetext` reads the label (or position) and value.
 - The SVG is hidden from assistive technology; the figure carries an `aria-label` built from `label`, `value` and `change`.
-- Motion: the line draws in once when half visible, the end dot lands after, and new `data` morphs from the current shape. With reduced motion the finished line shows at once.
+- Style: Aurora (see `@/lib/aurora`): the line glows softly in its tone; with `area`, the area fades from the tone into the surface over a faint light of the same tone. The end point is a ring, and a scrubbed point gets a soft halo inside a column of light.
+- Motion: the line draws in once when half visible, the end ring lands after, and new `data` morphs from the current shape. With reduced motion the finished line shows at once.
 - Width follows the container; give the parent a width (the sparkline has no intrinsic width beyond `width`).
-- Reads `--accent`, `--accent-ink`, `--green`, `--orange`, `--red`, `--line`, `--line-strong`, `--ink` and `--ink-2`.
+- Reads `--accent`, `--accent-ink`, `--green`, `--orange`, `--red`, `--line`, `--line-strong`, `--ink`, `--ink-2` and `--surface`.
