@@ -242,6 +242,7 @@
 - `BoxPlot`: the spread of one measure across groups, with Tukey whiskers and outliers, a violin `view` (a kernel density outline) that morphs from the box, `showPoints` to draw every value, `sortByMedian` and a log `scale`. Pointing at a row reads its median, middle half, range and count.
 - `BarChart` takes negative values: they hang below a zero line that the gridlines run through evenly, both sides spring to new ranges, and a stacked chart with parts of both signs marks each bar's net, such as a weekly user lifecycle with churned users below zero.
 - `EstimatePlot`: point estimates with their intervals against a `reference` line, such as A/B test lifts over control. Only an interval wholly on one side earns a verdict (better or worse, by `better`); one that crosses it is unclear. Rows read their estimate, interval and verdict, and intervals grow outward from their estimate.
+- `@/lib/aurora`: the drawing pieces of the Aurora chart style that the new charts share: a glow filter, a fading area mask, hue sweeps, a monotone smooth curve that never overshoots and ambient light from below.
 
 ### Changed
 
