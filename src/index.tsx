@@ -196,6 +196,7 @@ export { HeatGrid } from "./registry/components/heat-grid/heat-grid";
 export { Histogram } from "./registry/components/histogram/histogram";
 export { ScatterPlot } from "./registry/components/scatter-plot/scatter-plot";
 export { CompositionBars } from "./registry/components/composition-bars/composition-bars";
+export { WaterfallChart } from "./registry/components/waterfall-chart/waterfall-chart";
 export { FunnelChart } from "./registry/components/funnel-chart/funnel-chart";
 export { Sankey } from "./registry/components/sankey/sankey";
 export { ChoroplethMap } from "./registry/components/choropleth-map/choropleth-map";

@@ -2862,6 +2862,22 @@
       "dir": "src/registry/components/composition-bars"
     },
     {
+      "name": "waterfall-chart",
+      "type": "registry:ui",
+      "title": "Waterfall chart",
+      "description": "How rises and falls build from one total to another, with bars that build in turn from the running total, connectors between levels and a scrubber that reads the running total.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "WaterfallChart",
+        "tags": ["chart", "waterfall", "bridge", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/waterfall-chart"
+    },
+    {
       "name": "funnel-chart",
       "type": "registry:ui",
       "title": "Funnel chart",
