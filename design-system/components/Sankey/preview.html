@@ -1,0 +1,85 @@
+<!-- @dsCard group="Charts" height=480 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Sankey — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        width: 880px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: how visitors of entrolytics.dev moved through their first three pages.
+      var nodes = [
+        { id: '0:/', label: '/', column: 0 },
+        { id: '0:/blog', label: '/blog', column: 0 },
+        { id: '0:/docs', label: '/docs', column: 0 },
+        { id: '1:/pricing', label: '/pricing', column: 1 },
+        { id: '1:/docs', label: '/docs', column: 1 },
+        { id: '1:/blog', label: '/blog', column: 1 },
+        { id: '2:/signup', label: '/signup', column: 2 },
+        { id: '2:/docs/install', label: '/docs/install', column: 2 },
+        { id: '2:/pricing', label: '/pricing', column: 2 },
+      ]
+      var links = [
+        ['0:/', '1:/pricing', 1840],
+        ['0:/', '1:/docs', 960],
+        ['0:/', '1:/blog', 520],
+        ['0:/blog', '1:/pricing', 410],
+        ['0:/blog', '1:/docs', 220],
+        ['0:/docs', '1:/docs', 640],
+        ['1:/pricing', '2:/signup', 1120],
+        ['1:/pricing', '2:/docs/install', 240],
+        ['1:/docs', '2:/docs/install', 980],
+        ['1:/docs', '2:/pricing', 310],
+        ['1:/blog', '2:/pricing', 160],
+      ].map(function (l) {
+        return { source: l[0], target: l[1], value: l[2] }
+      })
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'Paths through the first three pages'),
+          h(
+            'div',
+            { className: 'ax-panel' },
+            h(A.Sankey, {
+              nodes: nodes,
+              links: links,
+              label: 'Paths between pages',
+              unit: 'visitors',
+              height: 340,
+            }),
+          ),
+        ),
+      )
+    </script>
+  </body>
+</html>

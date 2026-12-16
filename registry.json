@@ -2830,6 +2830,22 @@
       "dir": "src/registry/components/funnel-chart"
     },
     {
+      "name": "sankey",
+      "type": "registry:ui",
+      "title": "Sankey",
+      "description": "Quantities flowing between stages as bands whose width is their value, with what leaves at each step, a traced path on hover and keyboard reading.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Sankey",
+        "tags": ["chart", "flow", "paths", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/sankey"
+    },
+    {
       "name": "choropleth-map",
       "type": "registry:ui",
       "title": "Choropleth map",
