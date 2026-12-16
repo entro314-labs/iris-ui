@@ -113,6 +113,8 @@ function GoalRow({
   )
   const stretch = useSpring(push, motionTokens.spring.snappy)
   const fill = useTransform(share, (value) => `${(Math.min(1, value) - 1) * 100}%`)
+  // The fill slides in from the left; its light is held still against it, so it always fades in from the row's start.
+  const hold = useTransform(share, (value) => `${(1 - Math.min(1, value)) * 100}%`)
 
   const total = goal.series[Math.min(day, goal.series.length - 1)] ?? 0
   const ratio = total / goal.goal
@@ -142,12 +144,18 @@ function GoalRow({
         style={{ scaleX: stretch }}
         aria-hidden="true"
       >
+        {/* Aurora: the fill is light that fades in from the start of the row and glows at its tip. */}
         <motion.span
-          className="absolute inset-0 rounded-card bg-accent-tint transition-opacity duration-standard ease-standard motion-reduce:transition-none"
+          className="absolute inset-0 overflow-hidden rounded-card shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--accent)_55%,transparent),inset_-16px_0_16px_-14px_color-mix(in_oklab,var(--accent)_45%,transparent)] transition-opacity duration-standard ease-standard motion-reduce:transition-none dark:shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--accent)_70%,transparent),inset_-18px_0_18px_-14px_color-mix(in_oklab,var(--accent)_60%,transparent)]"
           style={{ x: fill, opacity: over ? 0 : 1 }}
-        />
+        >
+          <motion.span
+            className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_3%,transparent),color-mix(in_oklab,var(--accent)_20%,transparent))] dark:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_4%,transparent),color-mix(in_oklab,var(--accent)_28%,transparent))]"
+            style={{ x: hold }}
+          />
+        </motion.span>
         <motion.span
-          className="absolute inset-0 rounded-card bg-orange-tint"
+          className="absolute inset-0 rounded-card bg-[linear-gradient(90deg,color-mix(in_oklab,var(--orange)_6%,transparent),color-mix(in_oklab,var(--orange)_24%,transparent))] shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--orange)_60%,transparent),inset_-16px_0_16px_-14px_color-mix(in_oklab,var(--orange)_50%,transparent)] dark:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--orange)_8%,transparent),color-mix(in_oklab,var(--orange)_30%,transparent))]"
           initial={false}
           animate={{ x: over ? '0%' : '100%' }}
           transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}

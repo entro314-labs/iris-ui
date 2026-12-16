@@ -386,10 +386,7 @@ function Shape({
       aria-hidden="true"
       layoutId={`${shared.scope}-shape-${item.id}`}
       transition={shared.move(index)}
-      className={cn(
-        'absolute rounded-control transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
-        className,
-      )}
+      className={cn('absolute rounded-control', className)}
     />
   )
 }
@@ -436,8 +433,20 @@ function Value({
   )
 }
 
-const fill = (index: number) =>
-  cn(index === 0 ? 'bg-hover-2' : 'bg-hover', 'group-data-on:bg-accent-tint')
+/**
+ * Aurora: each shape is light that fades in from where its bar starts and glows at its data end, in
+ * one direction per view. `--lo` and `--hi` are how strongly the hue shows at the start and at the
+ * tip; a pointed row brightens, and the glow is a little stronger on a dark surface.
+ */
+const light = {
+  list: 'bg-[linear-gradient(90deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_-1px_0_0_color-mix(in_oklab,var(--hue)_50%,transparent),inset_-14px_0_14px_-10px_color-mix(in_oklab,var(--hue)_40%,transparent)]',
+  bars: 'bg-[linear-gradient(0deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_0_2px_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_0_16px_16px_-14px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
+  grew: 'bg-[linear-gradient(90deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_-12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
+  shrank:
+    'bg-[linear-gradient(270deg,color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))] shadow-[inset_2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
+  accent:
+    '[--hue:var(--accent)] [--lo:2%] [--hi:13%] group-data-on:[--hi:24%] dark:[--lo:3%] dark:[--hi:20%] dark:group-data-on:[--hi:32%]',
+}
 
 function List(shared: Shared) {
   const { items, max, format, move, reduced, signed } = shared
@@ -459,7 +468,13 @@ function List(shared: Shared) {
               item={item}
               index={index}
               shared={shared}
-              className={cn('inset-0', fill(index))}
+              // A fill held at its least width ends beside the label, where a tip would cross the text.
+              className={cn(
+                'inset-0',
+                light.list,
+                light.accent,
+                (item.value / max) * 100 <= 12 && 'shadow-none',
+              )}
             />
           </span>
           <Icon item={item} index={index} shared={shared} />
@@ -535,7 +550,7 @@ function Bars(shared: Shared) {
               item={item}
               index={index}
               shared={shared}
-              className={cn('inset-0', fill(index))}
+              className={cn('inset-0', light.bars, light.accent)}
             />
           </span>
           <Icon item={item} index={index} shared={shared} />
@@ -588,8 +603,10 @@ function Change(shared: Shared) {
                   index={index}
                   shared={shared}
                   className={cn(
-                    'inset-0 rounded-chip group-data-on:brightness-95',
-                    grew ? 'bg-green-tint' : 'bg-red-tint',
+                    'inset-0 rounded-chip [--hi:30%] [--lo:6%] group-data-on:[--hi:48%] dark:[--hi:38%] dark:[--lo:8%] dark:group-data-on:[--hi:56%]',
+                    grew
+                      ? cn(light.grew, '[--hue:var(--green)]')
+                      : cn(light.shrank, '[--hue:var(--red)]'),
                   )}
                 />
               </span>

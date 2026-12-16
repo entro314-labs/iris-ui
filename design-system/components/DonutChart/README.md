@@ -56,5 +56,6 @@ h(DonutChart, {
 - Keyboard: the legend is the keyboard path. Arrow keys move between rows (looping), Home/End jump, Enter/Space toggles or pins, Escape clears the pin. Without a legend the ring takes focus and arrows walk the segments.
 - Accessibility: legend rows are buttons with `aria-pressed` and a label giving value, share and grouped members; show/hide changes are announced with the new total. The ring and centre readout are hidden; a hidden summary and table list every part.
 - Layout gotcha: the legend sits beside the ring only when an ancestor is an inline-size container at least 460px wide (the figure's own `@container` rule cannot query itself). Give the wrapper `container-type: inline-size`, as the preview does; otherwise the legend stacks below the ring.
+- Style: Aurora (see `@/lib/aurora`): each segment's colour runs along it, soft where it starts and full where it ends, over a soft glow of the ring; the active segment's glow brightens into a halo while the rest dim. Every segment keeps its own hue, so the legend swatches still match.
 - Keep keys stable across datasets so arcs morph in place.
 - The centre value is set in `text-2xl` while it fits the hole; a long one (sized from its final text, so a count in flight does not jump) shrinks to the hole's width instead of truncating. Short values look as they always did.

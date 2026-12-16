@@ -236,15 +236,21 @@ export function BarList({
               transition={{ layout: spring.smooth, opacity: { duration: duration.fast } }}
             >
               {/* The bar grows from the left the first time the list is seen, each a beat after the row above, and springs to new values. */}
+              {/* Aurora: the bar is light that fades in from the left and glows at its tip; pointing at the row brightens it. */}
               <motion.span
-                className="absolute inset-y-0 left-0 -z-1 rounded-control bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] transition-colors duration-fast ease-standard group-hover/row:bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] motion-reduce:transition-none"
+                className="absolute inset-y-0 left-0 -z-1 rounded-control bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_2%,transparent),color-mix(in_oklab,var(--accent)_15%,transparent))] dark:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_3%,transparent),color-mix(in_oklab,var(--accent)_22%,transparent))]"
                 initial={{ width: '0%' }}
                 animate={{ width: `${(shown ? share : 0) * 100}%` }}
                 transition={
                   reduced ? { duration: 0 } : { ...spring.morph, delay: revealed ? 0 : at * step }
                 }
                 aria-hidden="true"
-              />
+              >
+                <span className="absolute inset-0 rounded-control bg-[linear-gradient(90deg,transparent_40%,color-mix(in_oklab,var(--accent)_12%,transparent))] opacity-0 transition-opacity duration-fast ease-standard group-hover/row:opacity-100 motion-reduce:transition-none" />
+                {shown && share > 0 && (
+                  <span className="absolute inset-y-0 right-0 w-3 max-w-full rounded-r-control bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--accent)_34%,transparent))] shadow-[inset_-1px_0_0_color-mix(in_oklab,var(--accent)_50%,transparent),4px_0_10px_-6px_var(--accent)] dark:bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--accent)_48%,transparent))] dark:shadow-[inset_-1px_0_0_color-mix(in_oklab,var(--accent)_70%,transparent),5px_0_14px_-6px_var(--accent)]" />
+                )}
+              </motion.span>
               <span className="flex min-h-8 min-w-0 items-center gap-2 px-2.5 py-1.5 text-ink-2 group-hover/row:text-ink">
                 {item.href && (
                   <a

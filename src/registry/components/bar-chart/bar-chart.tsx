@@ -25,6 +25,7 @@ import {
 } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
+import { AmbientLight, SweepGradient } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -265,6 +266,7 @@ const centerOf = ({ width, unit }: Frame, place: number) =>
 
 function Bar({
   id,
+  uid,
   place,
   parts,
   lanes,
@@ -280,6 +282,8 @@ function Bar({
   net,
 }: {
   id: string
+  /** Prefix of the chart's gradient ids, which each segment's light is painted with. */
+  uid: string
   place: number
   parts: number[]
   lanes: Lane[]
@@ -355,6 +359,7 @@ function Bar({
       {lanes.map((lane, at) => (
         <Segment
           key={lane.key}
+          uid={uid}
           amounts={amounts}
           at={at}
           lane={lane}
@@ -400,6 +405,7 @@ function NetMark({
 const EMPTY = 0.001
 
 function Segment({
+  uid,
   amounts,
   at,
   lane,
@@ -411,6 +417,7 @@ function Segment({
   active,
   scrubbing,
 }: {
+  uid: string
   amounts: Array<MotionValue<number>>
   at: number
   lane: Lane
@@ -422,8 +429,10 @@ function Segment({
   active: boolean
   scrubbing: boolean
 }) {
-  const d = useTransform(() => {
-    // Every amount is read on every run, so the path follows each of them.
+  // Where the part sits: its left edge and width, the edge it grows from, its length, whether it
+  // hangs below zero, and whether it is the outermost part of its sign, which takes the rounded end.
+  const place = () => {
+    // Every amount is read on every run, so the shapes follow each of them.
     const values = amounts.map((amount) => amount.get())
     const w = plot.width.get() * plot.unit.get(),
       ratio = ppuOf(scale, height),
@@ -431,62 +440,77 @@ function Segment({
       center = centerOf(plot, slot.get()),
       count = values.length,
       value = values[at] ?? 0,
-      own = Math.abs(value) * ratio
+      own = Math.abs(value) * ratio,
+      down = value < 0
     if (layout === 'grouped' && count > 1) {
       const total = Math.min(w * GROUP_FILL, MAX_BAR + GROUP_EXTRA * (count - 1)),
         gap = Math.min(2, total * 0.08),
-        size = (total - gap * (count - 1)) / count,
-        x = center - total / 2 + at * (size + gap)
-      return value < 0 ? barPathDown(x, size, own, zero) : barPath(x, size, own, zero)
+        size = (total - gap * (count - 1)) / count
+      return {
+        x: center - total / 2 + at * (size + gap),
+        size,
+        base: zero,
+        h: own,
+        down,
+        outer: true,
+      }
     }
     // A stacked part rests on the parts of its sign before it, a hairline apart: positive parts rise
     // from zero and negative ones hang below it, and only the outermost of each is rounded.
     const size = Math.min(w * FILL, MAX_BAR),
       x = center - size / 2
-    if (value < 0) {
+    if (down) {
       const below = values.slice(0, at).reduce((sum, v) => sum + Math.max(0, -v), 0)
-      const outer = values.slice(at + 1).every((v) => v >= -EMPTY)
       const gap = below > EMPTY && own > 1 ? 1 : 0
-      return barPathDown(x, size, own - gap, zero + below * ratio + gap, outer)
+      const outer = values.slice(at + 1).every((v) => v >= -EMPTY)
+      return { x, size, base: zero + below * ratio + gap, h: own - gap, down, outer }
     }
     const below = values.slice(0, at).reduce((sum, v) => sum + Math.max(0, v), 0)
-    const outer = values.slice(at + 1).every((v) => v <= EMPTY)
     const gap = below > EMPTY && own > 1 ? 1 : 0
-    return barPath(x, size, own - gap, zero - below * ratio - gap, outer)
+    const outer = values.slice(at + 1).every((v) => v <= EMPTY)
+    return { x, size, base: zero - below * ratio - gap, h: own - gap, down, outer }
+  }
+  const d = useTransform(() => {
+    const { x, size, base, h, down, outer } = place()
+    return down ? barPathDown(x, size, h, base, outer) : barPath(x, size, h, base, outer)
   })
-  // The series is drawn in a soft step of its color; the scrubbed bar takes the full color while its neighbours step back.
-  // On a dark surface a lighter mix keeps the hue clear instead of turning muddy.
-  if (lane.color === null) {
-    const fill = active
-      ? 'fill-accent'
-      : scrubbing
-        ? 'fill-[color-mix(in_oklab,var(--accent)_24%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--accent)_34%,var(--surface))]'
-        : 'fill-[color-mix(in_oklab,var(--accent)_62%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--accent)_76%,var(--surface))]'
-    return (
+  // Aurora: each part is a pillar of light, full at its data end and fading toward zero, so its
+  // gradient turns over with the sign of its value.
+  const fill = useTransform(() =>
+    (amounts[at]?.get() ?? 0) < 0 ? `url(#${uid}-${at}-down)` : `url(#${uid}-${at}-up)`,
+  )
+  // A bright cap across the data end of the outermost part; none on an empty bar.
+  const cap = useTransform(() => {
+    const { x, size, base, h, down, outer } = place()
+    if (!outer || h < 1.5 || size <= 0) return 'M0 0'
+    const r = Math.min(RADIUS, size / 2, h),
+      y = down ? base + h - 1 : base - h + 1
+    return `M${(x + r).toFixed(2)} ${y.toFixed(2)}H${(x + size - r).toFixed(2)}`
+  })
+  const color = lane.color ?? 'var(--accent)'
+  // The scrubbed bar brightens while its neighbours step back; the glow is stronger on a dark surface.
+  return (
+    <g
+      className={cn(
+        'transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+        active ? 'opacity-100' : scrubbing ? 'opacity-35' : 'opacity-85 dark:opacity-90',
+      )}
+    >
+      <motion.path style={{ fill }} d={d} />
       <motion.path
         className={cn(
-          'transition-[fill] duration-fast ease-standard motion-reduce:transition-none',
-          fill,
+          'fill-none stroke-6 transition-opacity duration-fast ease-standard [stroke-linecap:round] motion-reduce:transition-none',
+          active ? 'opacity-45 dark:opacity-60' : 'opacity-20 dark:opacity-35',
         )}
-        d={d}
+        style={{ stroke: color }}
+        d={cap}
       />
-    )
-  }
-  // A series color arrives as the path's text color, so the fills mix it through currentColor.
-  const fill = active
-    ? 'fill-current'
-    : scrubbing
-      ? 'fill-[color-mix(in_oklab,currentColor_28%,var(--surface))] dark:fill-[color-mix(in_oklab,currentColor_38%,var(--surface))]'
-      : 'fill-[color-mix(in_oklab,currentColor_80%,var(--surface))] dark:fill-[color-mix(in_oklab,currentColor_86%,var(--surface))]'
-  return (
-    <motion.path
-      className={cn(
-        'transition-[fill] duration-fast ease-standard motion-reduce:transition-none',
-        fill,
-      )}
-      style={{ color: lane.color }}
-      d={d}
-    />
+      <motion.path
+        className="fill-none stroke-2 [stroke-linecap:round]"
+        style={{ stroke: color }}
+        d={cap}
+      />
+    </g>
   )
 }
 
@@ -808,6 +832,8 @@ export function BarChart(props: BarChartProps) {
   const plot = useRef<HTMLDivElement>(null)
   const inView = useInView(figure, { once: true, amount: 0.35 })
   const titleId = useId()
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `bc${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const count = Math.max(data.length, 1),
     last = data.length - 1
   const average = data.length ? data.reduce((sum, item) => sum + item.value, 0) / data.length : 0
@@ -984,6 +1010,9 @@ export function BarChart(props: BarChartProps) {
   }, [cursor, index, last, reduced])
 
   const cursorX = useTransform(() => Math.round(centerOf(frame, cursor.get())) + 0.5)
+  // The scrubbed bar stands in a soft column of light as wide as its slot.
+  const beamWidth = useTransform(() => frame.width.get() * frame.unit.get())
+  const beamX = useTransform(() => centerOf(frame, cursor.get()) - beamWidth.get() / 2)
   const meanY = useTransform(() => Math.round(yOf(scale, height, mean.get())) + 0.5)
   const zeroY = useTransform(() => Math.round(yOf(scale, height, 0)) + 0.5)
   const meanText = useTransform(() => `Avg ${formatValue(Math.round(mean.get()))}`)
@@ -1102,9 +1131,10 @@ export function BarChart(props: BarChartProps) {
         )}
       </div>
       <div
-        className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_52px] grid-rows-[auto_26px]"
+        className="relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)_52px] grid-rows-[auto_26px]"
         data-scrubbing={scrubbing || undefined}
       >
+        <AmbientLight hues={lanes.map((lane) => lane.color ?? 'var(--accent)')} className="-z-1" />
         <div ref={plot} className="relative min-w-0 [grid-area:1/1]" style={{ height }}>
           <svg
             className="block overflow-hidden"
@@ -1113,11 +1143,54 @@ export function BarChart(props: BarChartProps) {
             role="img"
             aria-label={summary}
           >
+            {/* Aurora: one pillar of light per series and direction, full at the data end and faint at zero. Stacked parts fade less, so each part stays legible. */}
+            <defs>
+              {lanes.flatMap((lane, at) => {
+                const color = lane.color ?? 'var(--accent)'
+                const faint = `color-mix(in oklab, ${color} ${layout === 'stacked' && lanes.length > 1 ? 50 : 22}%, transparent)`
+                return [
+                  <SweepGradient
+                    key={`u${lane.key}`}
+                    id={`${uid}-${at}-up`}
+                    vertical
+                    stops={[color, faint]}
+                  />,
+                  <SweepGradient
+                    key={`d${lane.key}`}
+                    id={`${uid}-${at}-down`}
+                    vertical
+                    stops={[faint, color]}
+                  />,
+                ]
+              })}
+              <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="0"
+                  stopColor={multi ? 'var(--ink)' : 'var(--accent)'}
+                  stopOpacity={0}
+                />
+                <stop
+                  offset="1"
+                  stopColor={multi ? 'var(--ink)' : 'var(--accent)'}
+                  stopOpacity={multi ? 0.08 : 0.14}
+                />
+              </linearGradient>
+            </defs>
             <AnimatePresence initial={false}>
               {ticks.map((value) => (
                 <Gridline key={value} value={value} scale={scale} height={height} />
               ))}
             </AnimatePresence>
+            <motion.rect
+              x={beamX}
+              y={0}
+              width={beamWidth}
+              height={height}
+              fill={`url(#${uid}-beam)`}
+              initial={false}
+              animate={{ opacity: scrubbing ? 1 : 0 }}
+              transition={reduced ? { duration: 0 } : fadeFast}
+            />
             <motion.line
               className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
               x1={cursorX}
@@ -1133,6 +1206,7 @@ export function BarChart(props: BarChartProps) {
                 <Bar
                   key={`${item.key}:${lanes.length}`}
                   id={item.key}
+                  uid={uid}
                   place={last - at}
                   parts={item.parts}
                   lanes={lanes}

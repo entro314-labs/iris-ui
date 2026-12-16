@@ -79,6 +79,7 @@ h(BarChart, {
 
 - Keyboard: the plot is a slider. Arrow keys move between bars, Page Up/Down jump up to seven, Home/End go to the ends, Escape returns to the average.
 - Accessibility: exposed as an image with a summary (average, highest, lowest), plus a visually hidden table of every value; range changes are announced politely.
+- Style: Aurora (see `@/lib/aurora`): each bar is a pillar of light, full in its colour at the data end and fading toward the zero line (downward for negative bars), with a bright cap across its end. The scrubbed bar brightens and stands in a soft column of light while the rest step back, and a faint wash of the chart's hues lights the plot from below.
 - Motion: bars grow in on view and morph between ranges; when the data moves along by whole bars (a live window), the bars that stay glide over and the oldest slides out while the newest grows in. Reduced motion shows every change at once.
 - With `series`, a legend under the headline shows each series' average, or its value in the scrubbed bar, and the hidden table has a column per series (plus the total when stacked).
 - A scrubbed bar keeps its readout while a live window moves under it. Only a change of `period` is announced to screen readers, so a refreshing window stays quiet.

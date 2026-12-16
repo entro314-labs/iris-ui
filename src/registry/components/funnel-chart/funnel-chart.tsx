@@ -146,8 +146,22 @@ export function FunnelChart({
               <>
                 <span />
                 <div className="relative h-10">
+                  {/* Aurora: the ribbon is light carried down from one bar to the next, over a soft glow of itself. A blur on a wrapper spreads the glow past the clip. */}
+                  <div
+                    className="absolute inset-0 opacity-20 blur-sm dark:opacity-35"
+                    aria-hidden="true"
+                  >
+                    <motion.div
+                      className="absolute inset-0 bg-accent"
+                      initial={false}
+                      animate={{
+                        clipPath: `polygon(0% 0%, ${to(prevShare)} 0%, ${to(share)} 100%, 0% 100%)`,
+                      }}
+                      transition={motionFor}
+                    />
+                  </div>
                   <motion.div
-                    className="absolute inset-0 bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]"
+                    className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_6%,transparent),color-mix(in_oklab,var(--accent)_22%,transparent))] dark:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_8%,transparent),color-mix(in_oklab,var(--accent)_30%,transparent))]"
                     initial={false}
                     animate={{
                       clipPath: `polygon(0% 0%, ${to(prevShare)} 0%, ${to(share)} 100%, 0% 100%)`,
@@ -197,12 +211,13 @@ export function FunnelChart({
               </span>
             </span>
             <div
-              className="relative min-h-9 overflow-hidden rounded-chip bg-[color-mix(in_oklab,var(--ink)_5%,var(--surface))]"
+              className="relative min-h-9 rounded-chip bg-[color-mix(in_oklab,var(--ink)_5%,var(--surface))]"
               aria-hidden="true"
             >
+              {/* Aurora: the bar is light that fades in from the left and glows past its tip. */}
               <motion.div
                 className={cn(
-                  'absolute inset-y-0 left-0 rounded-chip bg-accent transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+                  'absolute inset-y-0 left-0 rounded-chip bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_22%,transparent),var(--accent))] shadow-[5px_0_12px_-6px_var(--accent)] transition-opacity duration-fast ease-standard motion-reduce:transition-none dark:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_26%,transparent),var(--accent))] dark:shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--accent)_60%,var(--ink)),6px_0_16px_-4px_var(--accent)]',
                   dimmed && 'opacity-55',
                 )}
                 initial={{ width: '0%' }}

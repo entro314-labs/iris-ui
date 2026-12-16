@@ -41,5 +41,6 @@ h(Gauge, {
 
 - Accessibility: the ring is a `role="meter"` with min, max, current value and `aria-valuetext` including the band label. The SVG and the animated digits are hidden from assistive technology.
 - Motion: the ring fills once when half in view, then springs to new values; the band label changes exactly as the count crosses a threshold. With reduced motion it jumps straight to the value.
+- Style: Aurora (see `@/lib/aurora`): the ring glows beneath itself in its tone, fades toward where it began, and carries a soft halo at its tip. The tone still names the state; the gradient never replaces it.
 - Size: up to 176px wide and scales down in narrower columns. Centre it in its container.
-- Reads `--accent`, `--accent-ink`, `--green`, `--orange`, `--red` and `--ink-3`.
+- Reads `--accent`, `--accent-ink`, `--green`, `--orange`, `--red`, `--surface` and `--ink-3`.

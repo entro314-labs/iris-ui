@@ -11,8 +11,9 @@ import {
   useTransform,
 } from 'motion/react'
 import type { Variants } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
+import { GlowFilter, SweepGradient } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -130,6 +131,11 @@ function arcFor(sweep: number) {
   return `M ${at(start)} A ${radius} ${radius} 0 ${end - start > 180 ? 1 : 0} 1 ${at(end)}`
 }
 const track = arcFor(1)
+/** Where the ring ends for a sweep, for the glowing cap at its tip. */
+function tipFor(sweep: number) {
+  const angle = ((start + span * Math.min(1, Math.max(0, sweep))) * Math.PI) / 180
+  return { x: 50 + radius * Math.sin(angle), y: 50 - radius * Math.cos(angle) }
+}
 
 export function Gauge({
   value,
@@ -156,6 +162,10 @@ export function Gauge({
   const [filled, setFilled] = useState(false)
   const [live, setLive] = useState(band)
   const path = useTransform(sweep, arcFor)
+  const tipX = useTransform(sweep, (current) => tipFor(current).x)
+  const tipY = useTransform(sweep, (current) => tipFor(current).y)
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `ga${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   // The cap fades in over the first sliver instead of popping in as a dot.
   const arcOpacity = useTransform(sweep, (current) => Math.min(1, Math.max(0, current / 0.02)))
   const digits = useTransform(count, (current) =>
@@ -241,14 +251,53 @@ export function Gauge({
           aria-hidden="true"
           focusable="false"
         >
+          <defs>
+            <GlowFilter id={`${uid}-glow`} blur={3.5} />
+            {/* Fixed to the whole track, so the sweep holds still while the ring fills through it. */}
+            <SweepGradient
+              id={`${uid}-sweep`}
+              stops={['color-mix(in oklab, var(--surface) 50%, transparent)', 'transparent']}
+            />
+            <mask id={`${uid}-reveal`}>
+              <motion.path
+                className="fill-none stroke-9 [stroke-linecap:round]"
+                stroke="white"
+                d={path}
+                style={{ opacity: arcOpacity }}
+              />
+            </mask>
+          </defs>
           <path
             className={cn(ring, 'stroke-[color-mix(in_oklab,var(--gauge-color)_13%,transparent)]')}
             d={track}
           />
+          {/* Aurora: the ring glows beneath itself, lightens toward where it began, and its tip carries a soft halo. */}
+          <g filter={`url(#${uid}-glow)`} className="opacity-40 dark:opacity-70">
+            {/* The unpainted track keeps the glow's box steady, so a short ring's glow is never cut off. */}
+            <path d={track} fill="none" />
+            <motion.path
+              className={cn(ring, 'stroke-(--gauge-color)')}
+              d={path}
+              style={{ opacity: arcOpacity }}
+            />
+            <motion.circle
+              r={6}
+              className="fill-(--gauge-color) transition-[fill] duration-standard ease-standard motion-reduce:transition-none"
+              cx={tipX}
+              cy={tipY}
+              style={{ opacity: arcOpacity }}
+            />
+          </g>
           <motion.path
             className={cn(ring, 'stroke-(--gauge-color)')}
             d={path}
             style={{ opacity: arcOpacity }}
+          />
+          <path
+            className="fill-none stroke-9 [stroke-linecap:round]"
+            stroke={`url(#${uid}-sweep)`}
+            d={track}
+            mask={`url(#${uid}-reveal)`}
           />
         </svg>
         {/* The readout sits on the ring's true centre, which is the middle of a square as wide as the ring. */}
