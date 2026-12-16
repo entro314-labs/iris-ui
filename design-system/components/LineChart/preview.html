@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=1280 -->
+<!-- @dsCard group="Charts" height=2660 -->
 <!doctype html>
 <html>
   <head>
@@ -282,6 +282,170 @@
           }),
         )
       }
+      // The demos below draw from their own generator, so the ones above keep their numbers.
+      var more = rng(21)
+
+      // capydb.dev signups a week against a goal of 2,000, 16 weeks to Mon 19 Oct.
+      var weeks = []
+      for (var w = 0; w < 16; w++) {
+        var monday = new Date(Date.UTC(2026, 9, 19) - (15 - w) * 7 * 864e5)
+        weeks.push({
+          key: monday.toISOString().slice(0, 10),
+          label: 'Week of ' + monday.getUTCDate() + ' ' + MONTHS[monday.getUTCMonth()],
+          axisLabel:
+            w % 4 === 3 ? monday.getUTCDate() + ' ' + MONTHS[monday.getUTCMonth()] : undefined,
+          values: { signups: Math.round(1380 + w * 52 + (more() - 0.5) * 300) },
+        })
+      }
+
+      function Goal() {
+        var a = useState(null),
+          at = a[0],
+          setAt = a[1]
+        var week = weeks[at === null ? weeks.length - 1 : at]
+        var gap = week.values.signups - 2000
+        return h(
+          'div',
+          { className: 'ax-panel' },
+          h(
+            'div',
+            { className: 'ax-head' },
+            h('span', { className: 'ax-kicker' }, 'capydb.dev signups a week, goal 2,000'),
+            h(
+              'span',
+              { className: 'ax-said' },
+              fmt(week.values.signups) + ' in the w' + week.label.slice(1) + '. ',
+              h(
+                'span',
+                null,
+                gap >= 0 ? fmt(gap) + ' over the goal.' : fmt(-gap) + ' short of the goal.',
+              ),
+            ),
+          ),
+          h(A.LineChart, {
+            label: 'Weekly signups to capydb.dev',
+            categoryLabel: 'Week',
+            data: weeks,
+            series: [{ key: 'signups', label: 'Signups' }],
+            unit: 'signups',
+            height: 200,
+            targets: [{ value: 2000, label: 'Goal', tone: 'good' }],
+            onActiveChange: function (index) {
+              setAt(index)
+            },
+          }),
+        )
+      }
+
+      // notdocs.dev Largest Contentful Paint at p75, in seconds: a release on 6 Oct slows it until a fix on 15 Oct.
+      var lcp = []
+      for (var v = 0; v < 30; v++) {
+        var on2 = new Date(Date.UTC(2026, 8, 22) + v * 864e5)
+        var slow = v >= 14 && v < 23 ? 1.55 + Math.sin(((v - 14) / 9) * Math.PI) * 0.45 : 1
+        lcp.push({
+          key: on2.toISOString().slice(0, 10),
+          label: DAYS[on2.getUTCDay()] + ' ' + on2.getUTCDate() + ' ' + MONTHS[on2.getUTCMonth()],
+          axisLabel:
+            v % 7 === 1 || v === 29
+              ? on2.getUTCDate() + ' ' + MONTHS[on2.getUTCMonth()]
+              : undefined,
+          values: { lcp: Math.round(2.05 * slow * (0.94 + more() * 0.12) * 100) / 100 },
+        })
+      }
+
+      function Vitals() {
+        return h(
+          'div',
+          { className: 'ax-panel' },
+          h(
+            'div',
+            { className: 'ax-head' },
+            h('span', { className: 'ax-kicker' }, 'notdocs.dev Largest Contentful Paint, p75'),
+            h('span', { className: 'ax-when' }, 'Good up to 2.5 s, poor past 4 s'),
+          ),
+          h(A.LineChart, {
+            label: 'Largest Contentful Paint at the 75th percentile',
+            data: lcp,
+            series: [{ key: 'lcp', label: 'LCP p75' }],
+            unit: 's',
+            height: 220,
+            formatValue: function (value) {
+              return value.toFixed(2)
+            },
+            formatTick: function (value) {
+              return value + ' s'
+            },
+            bands: [
+              { to: 2.5, tone: 'good', label: 'Good' },
+              { from: 2.5, to: 4, tone: 'warning', label: 'Needs improvement' },
+              { from: 4, tone: 'danger', label: 'Poor' },
+            ],
+          }),
+        )
+      }
+
+      // capydb.dev, one day by the hour: visitors, p75 latency and errors, scrubbed together.
+      var hours = []
+      for (var t = 0; t < 24; t++) {
+        var busy = 0.35 + 0.65 * Math.max(0, Math.sin(((t - 5) / 19) * Math.PI)),
+          spike = t === 14 || t === 15 ? 1 : 0
+        hours.push({
+          key: 'h' + t,
+          label: 'Wed 21 Oct, ' + String(t).padStart(2, '0') + ':00',
+          axisLabel: t % 6 === 0 || t === 23 ? String(t).padStart(2, '0') + ':00' : undefined,
+          values: {
+            visitors: Math.round(420 * busy * (0.9 + more() * 0.2)),
+            latency: Math.round((180 + busy * 60 + spike * 260) * (0.92 + more() * 0.16)),
+            errors: Math.round((2 + busy * 4 + spike * 38) * (0.8 + more() * 0.4)),
+          },
+        })
+      }
+
+      function Together() {
+        var a = useState(null),
+          at = a[0],
+          setAt = a[1]
+        var moment = at === null ? null : hours[at]
+        function chart(key, title, unit, extra) {
+          return h(
+            A.LineChart,
+            Object.assign(
+              {
+                label: title,
+                categoryLabel: 'Hour',
+                data: hours,
+                series: [{ key: key, label: title }],
+                unit: unit,
+                height: 110,
+                activeIndex: at,
+                onActiveChange: function (index) {
+                  setAt(index)
+                },
+              },
+              extra,
+            ),
+          )
+        }
+        return h(
+          'div',
+          { className: 'ax-panel' },
+          h(
+            'div',
+            { className: 'ax-head' },
+            h('span', { className: 'ax-kicker' }, 'capydb.dev today, point at any chart'),
+            h('span', { className: 'ax-when' }, moment ? moment.label : 'Wed 21 Oct, by the hour'),
+          ),
+          chart('visitors', 'Visitors', 'visitors'),
+          chart('latency', 'Latency, p75', 'ms', {
+            series: [{ key: 'latency', label: 'Latency, p75', color: 'var(--series-4)' }],
+            targets: [{ value: 400, label: 'Budget', tone: 'warning' }],
+          }),
+          chart('errors', 'Errors', 'errors', {
+            series: [{ key: 'errors', label: 'Errors', color: 'var(--red)' }],
+          }),
+        )
+      }
+
       ReactDOM.createRoot(document.getElementById('root')).render(
         h(
           React.Fragment,
@@ -291,6 +455,12 @@
           h(Forecast),
           h('div', { className: 'ax-label' }, 'Baseline'),
           h(Baseline),
+          h('div', { className: 'ax-label' }, 'Target'),
+          h(Goal),
+          h('div', { className: 'ax-label' }, 'Threshold bands'),
+          h(Vitals),
+          h('div', { className: 'ax-label' }, 'Shared crosshair'),
+          h(Together),
         ),
       )
     </script>
