@@ -61,7 +61,13 @@ export function smoothPath(points: readonly Point[], move = true) {
   return d
 }
 
-/** A blur filter for the glow under a stroke. Place it in `<defs>`. */
+/**
+ * A blur filter for the glow under a stroke. Place it in `<defs>`.
+ *
+ * The filter region follows the bounding box of what it blurs, and a perfectly level line has a box
+ * with no height, so its glow would vanish. Put the glowing stroke in a group with an unfilled rect
+ * the size of the plot: the rect gives the region its height and draws nothing.
+ */
 export function GlowFilter({ id, blur = GLOW_BLUR }: { id: string; blur?: number }) {
   return (
     <filter id={id} x="-20%" y="-40%" width="140%" height="180%">
@@ -87,18 +93,28 @@ export function BeamGradient({ id, peak = 0.07 }: { id: string; peak?: number })
 /**
  * A horizontal gradient that sweeps hues across the plot. `stops` are colours, spread evenly, or
  * `[offset, colour]` pairs with offsets from 0 to 1.
+ *
+ * By default the sweep spans the box of whatever it paints. A stroke that can run perfectly level
+ * has a box with no height, and a gradient on it paints nothing: pass `width`, the plot width in
+ * user units, to sweep across the plot instead.
  */
 export function SweepGradient({
   id,
   stops,
   vertical = false,
+  width,
 }: {
   id: string
   stops: ReadonlyArray<string | readonly [number, string]>
   vertical?: boolean
+  width?: number
 }) {
+  const span =
+    width === undefined
+      ? { x1: 0, y1: 0, x2: vertical ? 0 : 1, y2: vertical ? 1 : 0 }
+      : { gradientUnits: 'userSpaceOnUse' as const, x1: 0, y1: 0, x2: width, y2: 0 }
   return (
-    <linearGradient id={id} x1="0" y1="0" x2={vertical ? 0 : 1} y2={vertical ? 1 : 0}>
+    <linearGradient id={id} {...span}>
       {stops.map((stop, at) => {
         const [offset, color] =
           typeof stop === 'string' ? [stops.length > 1 ? at / (stops.length - 1) : 0, stop] : stop

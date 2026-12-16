@@ -295,7 +295,7 @@ export function WaterfallChart({
         <div ref={plotRef} className="relative min-w-0 [grid-area:1/1]" style={{ height }}>
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
             <defs>
-              <SweepGradient id={`${uid}-hue`} stops={AURORA_HUES} />
+              <SweepGradient id={`${uid}-hue`} stops={AURORA_HUES} width={width} />
               <GlowFilter id={`${uid}-glow`} />
               <FadeMask id={`${uid}-fade`} width={width} height={height} from={0.55} />
               <BeamGradient id={`${uid}-beam`} />
@@ -382,23 +382,25 @@ export function WaterfallChart({
                     }
               }
             />
-            <motion.path
-              fill="none"
-              stroke={`url(#${uid}-hue)`}
-              strokeWidth={7}
-              filter={`url(#${uid}-glow)`}
-              opacity={GLOW_OPACITY}
-              initial={{ pathLength: reduced ? 1 : 0 }}
-              animate={{ d: ribbon, pathLength: shown ? 1 : 0 }}
-              transition={
-                reduced
-                  ? { duration: 0 }
-                  : {
-                      d: spring.smooth,
-                      pathLength: { duration: duration.considered * 2, ease: [...ease.inOut] },
-                    }
-              }
-            />
+            {/* The unfilled rect gives the glow room where the total runs level. */}
+            <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
+              <rect width={width} height={height} fill="none" />
+              <motion.path
+                fill="none"
+                stroke={`url(#${uid}-hue)`}
+                strokeWidth={7}
+                initial={{ pathLength: reduced ? 1 : 0 }}
+                animate={{ d: ribbon, pathLength: shown ? 1 : 0 }}
+                transition={
+                  reduced
+                    ? { duration: 0 }
+                    : {
+                        d: spring.smooth,
+                        pathLength: { duration: duration.considered * 2, ease: [...ease.inOut] },
+                      }
+                }
+              />
+            </g>
             <motion.path
               fill="none"
               stroke={`url(#${uid}-hue)`}
