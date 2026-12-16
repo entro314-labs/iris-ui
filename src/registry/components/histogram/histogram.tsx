@@ -311,7 +311,7 @@ export function Histogram({
   return (
     <figure
       ref={rootRef}
-      className={cn('m-0 grid min-w-0 gap-4 text-ink', className)}
+      className={cn('m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-ink', className)}
       aria-labelledby={`${id}-t`}
     >
       <figcaption id={`${id}-t`} className="sr-only">
