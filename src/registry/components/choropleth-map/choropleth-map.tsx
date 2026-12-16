@@ -67,6 +67,11 @@ export interface ChoroplethMapProps {
   domain?: [number, number]
   /** The ramp from the low end to the high end under the map. */
   legend?: boolean
+  /**
+   * The visually hidden table of every country and value, for screen readers. Turn it off only when
+   * the page shows the same numbers in a table of its own, so they are not read twice.
+   */
+  dataTable?: boolean
   labels?: Partial<ChoroplethMapLabels>
   className?: string
 }
@@ -119,6 +124,7 @@ export function ChoroplethMap({
   formatValue,
   domain,
   legend = true,
+  dataTable = true,
   labels: labelsProp,
   className,
 }: ChoroplethMapProps) {
@@ -521,28 +527,30 @@ export function ChoroplethMap({
         </motion.div>
       </motion.div>
 
-      <div className="sr-only">
-        <table>
-          <caption>{label}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{labels.country}</th>
-              <th scope="col">{label}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ranked.map((item) => (
-              <tr key={item.id}>
-                <th scope="row">{item.name}</th>
-                <td>
-                  {format(item.value)}
-                  {suffix}
-                </td>
+      {dataTable && (
+        <div className="sr-only">
+          <table>
+            <caption>{label}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{labels.country}</th>
+                <th scope="col">{label}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {ranked.map((item) => (
+                <tr key={item.id}>
+                  <th scope="row">{item.name}</th>
+                  <td>
+                    {format(item.value)}
+                    {suffix}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   )
 }

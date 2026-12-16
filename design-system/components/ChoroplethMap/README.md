@@ -26,17 +26,18 @@ h(ChoroplethMap, {
 
 ## Props
 
-| Prop          | Type                                                      | Default              | Description                                                                                 |
-| ------------- | --------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------- |
-| `data`        | `{ id: string; value: number }[]`                         | required             | One value per country, keyed by ISO 3166-1 alpha-2 code. Countries left out stay untinted.  |
-| `label`       | `string`                                                  | required             | Names the map for assistive technology and captions the hidden table.                       |
-| `unit`        | `string`                                                  | —                    | Unit after each value.                                                                      |
-| `locale`      | `string`                                                  | `"en-US"`            | Language of country names (from the browser's own list) and of the default number format.   |
-| `formatValue` | `(value: number) => string`                               | grouped number       | Formats values in the readout, legend and table.                                            |
-| `domain`      | `[number, number]`                                        | `[0, largest value]` | The values at the two ends of the color ramp.                                               |
-| `legend`      | `boolean`                                                 | `true`               | The ramp from the low end to the high end under the map.                                    |
-| `labels`      | `{ zoomIn?, zoomOut?, reset?, keys?, noData?, country? }` | English              | Words for the zoom buttons, the keyboard hint, a country without data and the table header. |
-| `className`   | `string`                                                  | —                    | Merged onto the root.                                                                       |
+| Prop          | Type                                                      | Default              | Description                                                                                                              |
+| ------------- | --------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `data`        | `{ id: string; value: number }[]`                         | required             | One value per country, keyed by ISO 3166-1 alpha-2 code. Countries left out stay untinted.                               |
+| `label`       | `string`                                                  | required             | Names the map for assistive technology and captions the hidden table.                                                    |
+| `unit`        | `string`                                                  | —                    | Unit after each value.                                                                                                   |
+| `locale`      | `string`                                                  | `"en-US"`            | Language of country names (from the browser's own list) and of the default number format.                                |
+| `formatValue` | `(value: number) => string`                               | grouped number       | Formats values in the readout, legend and table.                                                                         |
+| `domain`      | `[number, number]`                                        | `[0, largest value]` | The values at the two ends of the color ramp.                                                                            |
+| `legend`      | `boolean`                                                 | `true`               | The ramp from the low end to the high end under the map.                                                                 |
+| `dataTable`   | `boolean`                                                 | `true`               | The visually hidden table of every country. Turn it off only when the page shows the same numbers in a table of its own. |
+| `labels`      | `{ zoomIn?, zoomOut?, reset?, keys?, noData?, country? }` | English              | Words for the zoom buttons, the keyboard hint, a country without data and the table header.                              |
+| `className`   | `string`                                                  | —                    | Merged onto the root.                                                                                                    |
 
 ## Notes
 

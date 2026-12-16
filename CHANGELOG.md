@@ -233,6 +233,7 @@
 - `FunnelChart`: steps in order, each a bar of the first, with a ribbon between two bars that narrows by the share that continued and a fading wedge for the share that left; each gap reads the count that left and the share that continued. Values roll, bars and ribbons grow in turn on first view and morph when a run changes, and pointing at a step steps the others back.
 - `ChoroplethMap`: a world map that tints each country by one measure, keyed by ISO alpha-2 code. The outlines ship as path data inside the component (74 KiB, 26 KiB compressed), so there is no fetch and no projection code; `scripts/geo/world.mjs` regenerates them. Zoom buttons and drag to pan, a readout that follows the pointer, keyboard reading from the largest value with + and − to zoom, country names in the `locale` from the browser, and a hidden table of every country.
 - `BarList`: a ranked list with a bar behind each row in proportion to its value, for top pages, countries, referrers and journeys. Rows can link out (an arrow on hover and focus) or act as buttons, `total` and `showPercentage` read shares of a whole, `maxHeight` scrolls with soft edges, and loading, error (with retry) and empty states never confuse a failed load with no data. Bars grow row by row on first view, rows that change rank glide to their place and values roll.
+- `ChoroplethMap` takes `dataTable`: with `false` it leaves out its visually hidden table of every country, for a page that shows the same numbers in a table of its own, so screen readers do not read them twice.
 
 ### Changed
 
