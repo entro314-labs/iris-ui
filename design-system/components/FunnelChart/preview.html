@@ -1,0 +1,88 @@
+<!-- @dsCard group="Charts" height=460 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>FunnelChart — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-wide {
+        width: 520px;
+      }
+      .ax-narrow {
+        width: 360px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: the signup funnel of entrolytics.dev, and a three-step checkout funnel by event.
+      var signup = [
+        { key: 'visit', label: 'Visitors', detail: '/', value: 12847 },
+        { key: 'signup', label: 'Signups', detail: '/signup', value: 4521 },
+        { key: 'activate', label: 'Activated', detail: 'website_verified', value: 2103 },
+        { key: 'convert', label: 'Converted', detail: 'plan_upgraded', value: 847 },
+      ]
+      var checkout = [
+        { key: 'click', label: 'Signup click', detail: 'signup_click', value: 234 },
+        { key: 'cart', label: 'Add to cart', detail: 'add_to_cart', value: 189 },
+        { key: 'checkout', label: 'Checkout', detail: 'checkout', value: 67 },
+      ]
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Signup funnel'),
+            h(
+              'div',
+              { className: 'ax-panel ax-wide' },
+              h(A.FunnelChart, { steps: signup, label: 'Signup funnel', unit: 'visitors' }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Events · narrow'),
+            h(
+              'div',
+              { className: 'ax-panel ax-narrow' },
+              h(A.FunnelChart, { steps: checkout, label: 'Checkout funnel', unit: 'visitors' }),
+            ),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

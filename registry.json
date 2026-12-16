@@ -2798,6 +2798,22 @@
       "dir": "src/registry/components/heat-grid"
     },
     {
+      "name": "funnel-chart",
+      "type": "registry:ui",
+      "title": "Funnel chart",
+      "description": "Steps in order, each a bar of the first, with a ribbon between them that narrows to the next step and shows how many left.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation", "rolling-number"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "FunnelChart",
+        "tags": ["chart", "funnel", "conversion", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/funnel-chart"
+    },
+    {
       "name": "timeline",
       "type": "registry:ui",
       "title": "Timeline",
