@@ -7,6 +7,7 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import {
   AURORA_HUES,
   AmbientLight,
+  BeamGradient,
   FadeMask,
   GlowFilter,
   GLOW_OPACITY,
@@ -297,11 +298,7 @@ export function WaterfallChart({
               <SweepGradient id={`${uid}-hue`} stops={AURORA_HUES} />
               <GlowFilter id={`${uid}-glow`} />
               <FadeMask id={`${uid}-fade`} width={width} height={height} from={0.55} />
-              <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="var(--ink)" stopOpacity={0} />
-                <stop offset="0.5" stopColor="var(--ink)" stopOpacity={0.07} />
-                <stop offset="1" stopColor="var(--ink)" stopOpacity={0} />
-              </linearGradient>
+              <BeamGradient id={`${uid}-beam`} />
               {(['up', 'down', 'total'] as const).map((kind) => (
                 <linearGradient key={kind} id={`${uid}-${kind}`} x1="0" y1="0" x2="0" y2="1">
                   <stop

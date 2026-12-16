@@ -14,7 +14,7 @@ import type { Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import { AmbientLight, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
+import { AmbientLight, BeamGradient, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -597,11 +597,7 @@ export function Sparkline({
             </clipPath>
             <GlowFilter id={`${uid}-glow`} blur={3} />
             <FadeMask id={`${uid}-fade`} width={box.w} height={box.h} from={0.3} />
-            <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--ink)" stopOpacity={0} />
-              <stop offset="0.5" stopColor="var(--ink)" stopOpacity={0.08} />
-              <stop offset="1" stopColor="var(--ink)" stopOpacity={0} />
-            </linearGradient>
+            <BeamGradient id={`${uid}-beam`} peak={0.08} />
           </defs>
           {/* The area under the line takes the line tone and dissolves into the surface. */}
           {area && (

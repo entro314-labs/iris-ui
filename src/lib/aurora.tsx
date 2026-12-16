@@ -71,6 +71,20 @@ export function GlowFilter({ id, blur = GLOW_BLUR }: { id: string; blur?: number
 }
 
 /**
+ * The column of light behind the item under the pointer or keyboard: ink that brightens toward the
+ * middle and fades out at both ends. Place it in `<defs>` and fill a narrow rect with it.
+ */
+export function BeamGradient({ id, peak = 0.07 }: { id: string; peak?: number }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="var(--ink)" stopOpacity={0} />
+      <stop offset="0.5" stopColor="var(--ink)" stopOpacity={peak} />
+      <stop offset="1" stopColor="var(--ink)" stopOpacity={0} />
+    </linearGradient>
+  )
+}
+
+/**
  * A horizontal gradient that sweeps hues across the plot. `stops` are colours, spread evenly, or
  * `[offset, colour]` pairs with offsets from 0 to 1.
  */

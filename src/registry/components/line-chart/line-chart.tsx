@@ -25,7 +25,7 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { AmbientLight, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
+import { AmbientLight, BeamGradient, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -1063,11 +1063,7 @@ export function LineChart({
             <defs>
               <GlowFilter id={`${uid}-glow`} />
               <FadeMask id={`${uid}-wash`} width={plotWidth} height={height} from={0.3} />
-              <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="var(--ink)" stopOpacity={0} />
-                <stop offset="0.5" stopColor="var(--ink)" stopOpacity={0.07} />
-                <stop offset="1" stopColor="var(--ink)" stopOpacity={0} />
-              </linearGradient>
+              <BeamGradient id={`${uid}-beam`} />
               <clipPath id={`${uid}-draw`} clipPathUnits="userSpaceOnUse">
                 <rect ref={clip} x={-8} y={-16} width={0} height={height + 32} />
               </clipPath>
