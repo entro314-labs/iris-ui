@@ -11,6 +11,7 @@
 - Documentation examples use installed imports. The sidebar accepts slugs and tags. A skip link, higher-contrast controls, narrow-screen wrapping, keyboard energy selection and visible recovery actions improve access.
 - The site and generated registry use Motion 15. Package selection also works with storage blocked.
 - `ActivityHeatmap`'s terrain draws its columns in their level colours with reduced motion on; they were all the empty grey.
+- `BreakdownCard`'s pointed row and `DonutChart`'s segment colours ease again; since the Aurora restyle they switched at once.
 
 ### Added
 
@@ -287,6 +288,7 @@
 - `LineChart` takes `forecast` (a widening range after the data) and `baseline` (every later point measured from a chosen day). `ActivityHeatmap` takes `view="terrain"`. `FileDropzone` takes `illustration="folder"` and `dropLabel`. `UserMenu` switches accounts and can hold to sign out; `ModelPicker` has effort levels; `TokenMeter` has a compact `ring` variant and Compact now; `SourceCitations` highlights the claims a source backs and can fold its list; `SlideToConfirm` takes `pendingLabel` and `resetAfter`.
 - `Button` hover and press styles are written with `not-disabled:` instead of `enabled:`, which never matches a link. A `className` that overrides them should use the same prefix (`not-disabled:hover:…`), or both rules apply and the stylesheet order decides.
 - Every chart draws in the Aurora style, data drawn as light. Lines in `LineChart`, `Sparkline`, `BrushChart`, `SlopeChart`, `Ridgeline` and `Streamgraph` glow under a crisp stroke over areas that fade into the surface; `BarChart`, `BarList`, `BreakdownCard`, `FunnelChart`, `GoalTracker`, `Gauge` and `DonutChart` fill with gradients that glow from beneath; `HeatGrid`, `ActivityHeatmap`, `WaffleChart`, `Treemap`, `ChoroplethMap` and `PathDiagram` light their cells and paths. The item under the pointer or keyboard stands in a column of light, and a faint wash of the chart's hues lights the plot from below. `WaffleChart` and `Treemap` now take their default colours in the Aurora order.
+- `InsightCards` draws its charts in the Aurora style as SVG. The comparison and anomaly charts are glowing ribbons over fading light, with dashed lines at the latest values and at the real alert threshold, and a column of light and a ringed handle at the read point. The series chips show names and switch a series off and on, rescaling the plot to what is left; the anomaly chart has a day axis. Both charts scrub by pointer or keyboard as sliders that read every visible value to screen readers. `CompareSeries.tooltipColor` is gone (`color` is any CSS colour) and `AnomalyData` takes `days`. The canvas line dependency is removed.
 
 ### Fixed
 
