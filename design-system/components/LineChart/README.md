@@ -83,6 +83,7 @@ h(LineChart, {
 - Forecast: the band starts at the last datum, shares the first series' colour and toggle, and thins towards the end. On the forecast, `onActiveChange` reports indexes after the data with a `null` datum, so `index - data.length` is the forecast point. The forecast is in the hidden table and summary.
 - Baseline: the first series' area gives way to a tint above the level (series colour) and below it (`--red`), and the line before the baseline steps back. The tooltip and `aria-valuetext` add the signed change and share against the baseline, so the comparison never rests on colour alone; a new baseline is announced politely.
 - Accessibility: the figure is named by `label`; a hidden summary and table list every point; legend toggles are buttons with `aria-pressed`. The SVG and tooltip are hidden so values are not read twice.
+- Style: Aurora (see `@/lib/aurora`): each solid line glows softly under its crisp stroke while dashed lines stay quiet, areas fade from the line colour into the surface, a faint light in the hues of the coloured series sits under the plot, the crosshair is a soft column of light with a fine line, and read points are rings in a soft halo.
 - Motion: keep `key`s stable across ranges so paths morph rather than redraw. A new baseline glides along the line. Reduced motion swaps without animation.
 - Axis labels thin to about one per 76px and always keep the newest.
-- Reads `--accent`/`--series-*`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`, plus `--red` and `--surface` with a baseline.
+- Reads `--accent`/`--series-*`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--ink-3` and `--surface`, plus `--red` with a baseline.

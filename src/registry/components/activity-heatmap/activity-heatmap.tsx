@@ -20,6 +20,7 @@ import {
 } from 'react'
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 
+import { AmbientLight } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -110,13 +111,25 @@ const graphemes = (text: string) =>
 const levelColors =
   '[--level-0:color-mix(in_oklab,var(--ink)_6.5%,var(--surface))] [--level-1:color-mix(in_oklab,var(--accent)_26%,var(--level-0))] [--level-2:color-mix(in_oklab,var(--accent)_50%,var(--level-0))] [--level-3:color-mix(in_oklab,var(--accent)_76%,var(--level-0))] [--level-4:var(--accent)]'
 /**
+ * Aurora: each level is lit from its top-left corner, the more the busier, and the two busiest
+ * levels glow softly from beneath the grid (a pseudo-element under every square, so no glow is
+ * drawn over a neighbour). Empty days take no light and recede into the surface.
+ */
+const levelLight = [
+  '',
+  'bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_5%,transparent),transparent_70%)]',
+  'bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_9%,transparent),transparent_70%)]',
+  'bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_14%,transparent),transparent_70%)] before:shadow-[0_0_4px_color-mix(in_oklab,var(--accent)_calc(var(--aurora-glow)*0.4),transparent)]',
+  'bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_19%,transparent),transparent_70%)] before:shadow-[0_0_6px_1px_color-mix(in_oklab,var(--accent)_calc(var(--aurora-glow)*0.6),transparent)]',
+]
+/**
  * One square per day. The wave delay rides a custom property so a reveal and a recolor sweep the
  * same diagonal. Before the reveal the squares wait small and transparent; a highlighted level
  * keeps full opacity and the rest step back.
  */
 const cellBase =
   // tokens-allow: the 320ms recolor and 360ms reveal are the diagonal wave's choreography
-  'block size-(--cell) flex-none cursor-default rounded-[calc(var(--cell)*0.28)] outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [--delay:var(--wave)] group-data-[direction=back]/grid:[--delay:var(--wave-back)] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=revealing]/grid:[transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] motion-reduce:not-group-data-[reveal=hidden]/grid:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:[transition:none]'
+  'block size-(--cell) flex-none cursor-default rounded-[calc(var(--cell)*0.28)] outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [--delay:var(--wave)] group-data-[direction=back]/grid:[--delay:var(--wave-back)] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=revealing]/grid:[transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] motion-reduce:not-group-data-[reveal=hidden]/grid:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:[transition:none] before:[transition:box-shadow_320ms_var(--ease-standard)_var(--delay)] motion-reduce:before:[transition:none]'
 /** Days outside the range shrink away in the sweep and grow back when a range needs them. */
 const emptyCell = `${cellBase} bg-(--level-0) transform-[scale(0)] group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:transform-none motion-reduce:opacity-0`
 const dayCell = [
@@ -126,18 +139,19 @@ const dayCell = [
   'bg-(--level-3) group-data-highlight/grid:not-group-data-[highlight=3]/grid:opacity-20',
   'bg-(--level-4) group-data-highlight/grid:not-group-data-[highlight=4]/grid:opacity-20',
 ].map(
-  (level) =>
-    `${cellBase} ${level} hover:outline-[color-mix(in_oklab,var(--ink)_45%,transparent)] group-data-[reveal=hidden]/grid:transform-[scale(.5)] not-group-data-highlight/grid:group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:transform-none`,
+  (level, at) =>
+    // The day read out takes a soft halo of light over its neighbours.
+    `${cellBase} ${level} ${levelLight[at]} relative before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:content-[''] hover:z-1 hover:shadow-[0_0_0_2.5px_color-mix(in_oklab,var(--accent)_22%,transparent),0_0_10px_color-mix(in_oklab,var(--accent)_calc(var(--aurora-glow)*0.5),transparent)] focus-visible:z-1 focus-visible:shadow-[0_0_0_2.5px_color-mix(in_oklab,var(--accent)_22%,transparent),0_0_10px_color-mix(in_oklab,var(--accent)_calc(var(--aurora-glow)*0.5),transparent)] hover:outline-[color-mix(in_oklab,var(--ink)_45%,transparent)] group-data-[reveal=hidden]/grid:transform-[scale(.5)] not-group-data-highlight/grid:group-data-[reveal=hidden]/grid:opacity-0 motion-reduce:transform-none`,
 )
 /** The visible square stays the size of a day while the button keeps a comfortable target around it. */
 const swatchBase =
   "relative grid h-5 w-[15px] cursor-pointer place-items-center rounded-chip border-0 bg-transparent p-0 [-webkit-tap-highlight-color:transparent] before:size-[11px] before:rounded-mark before:content-[''] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--ink)]"
 const swatchLevel = [
   'before:bg-(--level-0)',
-  'before:bg-(--level-1)',
-  'before:bg-(--level-2)',
-  'before:bg-(--level-3)',
-  'before:bg-(--level-4)',
+  'before:bg-(--level-1) before:bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_5%,transparent),transparent_70%)]',
+  'before:bg-(--level-2) before:bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_9%,transparent),transparent_70%)]',
+  'before:bg-(--level-3) before:bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_14%,transparent),transparent_70%)]',
+  'before:bg-(--level-4) before:bg-[radial-gradient(120%_90%_at_30%_0%,color-mix(in_oklab,white_19%,transparent),transparent_70%)]',
 ]
 const enter = [...motionTokens.ease.enter] as [number, number, number, number]
 const standard = [...motionTokens.ease.standard] as [number, number, number, number]
@@ -500,6 +514,9 @@ const shade = ([r, g, b]: Rgb, amount: number) =>
  */
 function readPalette(host: HTMLElement, ctx: CanvasRenderingContext2D) {
   const probe = document.createElement('span')
+  // Under reduced motion every element gets a tiny transition on all properties, so each new colour
+  // would start one and read back as the colour before it. The probe never transitions.
+  probe.style.transitionProperty = 'none'
   // appendChild, not append: some DOM typings (Cloudflare Workers') give `append` on an element
   // the signature of their HTML rewriter, and an app compiled with them would not build.
   host.appendChild(probe)
@@ -512,7 +529,13 @@ function readPalette(host: HTMLElement, ctx: CanvasRenderingContext2D) {
     const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data
     return [r, g, b]
   }
-  const palette = { levels: LEVELS.map((level) => rgbOf(`--level-${level}`)), ink: rgbOf('--ink') }
+  const palette = {
+    levels: LEVELS.map((level) => rgbOf(`--level-${level}`)),
+    ink: rgbOf('--ink'),
+    accent: rgbOf('--accent'),
+    // The Aurora glow's strength for the theme, a percentage on the heatmap.
+    glow: (Number.parseFloat(getComputedStyle(host).getPropertyValue('--aurora-glow')) || 0) / 100,
+  }
   probe.remove()
   return palette
 }
@@ -592,7 +615,7 @@ function Terrain({
     last: 0,
     visible: false,
     started: false,
-    palette: null as null | { levels: Rgb[]; ink: Rgb },
+    palette: null as null | { levels: Rgb[]; ink: Rgb; accent: Rgb; glow: number },
     // The loop outlives the render that started it, so it reads the latest props from here.
     reduced,
     columns,
@@ -666,13 +689,38 @@ function Terrain({
       const host = canvas?.parentElement
       if (!canvas || !ctx || !host || !s.width) return
       s.palette ??= readPalette(host, ctx)
-      const { levels, ink } = s.palette
+      const { levels, ink, accent, glow } = s.palette
       const w = Math.max(1, (s.columns.at(-1)?.col ?? 0) + 1)
       const p = pose(w)
       ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0)
       ctx.clearRect(0, 0, s.width, s.height)
       ctx.lineJoin = 'round'
-      for (const column of ordered(p, w)) {
+      const order = ordered(p, w)
+      // Aurora: the tops of the two busiest levels, and the day read out, glow. One blurred pass under every column, so
+      // the light shows above the peaks and costs a single blur a frame; the columns drawn next cover the rest.
+      const lit = order.filter(
+        (column) =>
+          column.index === s.hovered ||
+          (column.level >= 3 && (s.highlight === null || s.highlight === column.level)),
+      )
+      if (lit.length && glow > 0) {
+        const [r, g, b] = accent
+        ctx.beginPath()
+        for (const column of lit) {
+          const top = facesOf(p, column, w).at(-1)
+          if (!top) continue
+          // Each top is its own shape: a move, not a line, from the last one.
+          top.points.forEach(([x, y], at) => (at ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+          ctx.closePath()
+        }
+        ctx.shadowColor = `rgb(${r} ${g} ${b} / ${(0.7 * glow).toFixed(2)})`
+        ctx.shadowBlur = 12 * glow * s.dpr
+        ctx.fillStyle = shade(levels[4]!, 0)
+        ctx.fill()
+        ctx.shadowColor = 'transparent'
+        ctx.shadowBlur = 0
+      }
+      for (const column of order) {
         const hovered = column.index === s.hovered
         const color = hovered ? ink : levels[column.level]!
         ctx.globalAlpha = s.highlight === null || s.highlight === column.level || hovered ? 1 : 0.2
@@ -1319,8 +1367,14 @@ export function ActivityHeatmap({
   return (
     <div
       ref={rootRef}
-      className={cn(levelColors, '@container relative grid min-w-0 gap-4 text-ink', className)}
+      className={cn(
+        levelColors,
+        // The glow is subtle on a light surface and stronger on a dark one.
+        '@container relative isolate grid min-w-0 gap-4 text-ink [--aurora-glow:45%] dark:[--aurora-glow:100%]',
+        className,
+      )}
     >
+      <AmbientLight hues={['var(--accent)']} className="-z-1" />
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-[.3em] text-sm leading-body text-ink-2 tabular-nums">
           <span className="font-medium whitespace-nowrap text-ink">
@@ -1403,7 +1457,7 @@ export function ActivityHeatmap({
                 aria-label={label}
                 aria-readonly="true"
                 aria-describedby={`${id}-legend`}
-                className="group/grid grid gap-(--gap) outline-none"
+                className="group/grid isolate grid gap-(--gap) outline-none"
                 data-reveal={reveal}
                 data-direction={range.direction < 0 ? 'back' : undefined}
                 data-highlight={highlight ?? undefined}

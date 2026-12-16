@@ -1,0 +1,112 @@
+<!-- @dsCard group="Charts" height=440 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Histogram — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        width: 440px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // A seeded generator, so the preview draws the same samples every time.
+      function rng(seed) {
+        return function () {
+          seed = (seed * 16807) % 2147483647
+          return seed / 2147483647
+        }
+      }
+      function logNormal(n, median, spread, seed) {
+        var r = rng(seed),
+          out = []
+        for (var i = 0; i < n; i++) {
+          var u = Math.max(1e-9, r()),
+            v = r()
+          var z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
+          out.push(Math.round(median * Math.exp(spread * z)))
+        }
+        return out
+      }
+      // Entrolytics: Largest Contentful Paint samples of entrolytics.dev, and session lengths.
+      var lcp = logNormal(1400, 1900, 0.42, 7)
+      var sessions = logNormal(1200, 96, 1.1, 11)
+      function seconds(v) {
+        return v < 60
+          ? Math.round(v) + ' s'
+          : Math.floor(v / 60) + ' min ' + (Math.round(v) % 60) + ' s'
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Core Web Vitals thresholds'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.Histogram, {
+                values: lcp,
+                label: 'Largest Contentful Paint',
+                unit: 'ms',
+                markers: ['p75', 'median'],
+                bands: [
+                  { to: 2500, label: 'Good', tone: 'good' },
+                  { to: 4000, label: 'Needs improvement', tone: 'warning' },
+                  { label: 'Poor', tone: 'danger' },
+                ],
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Skewed · log scale'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.Histogram, {
+                values: sessions,
+                label: 'Session length',
+                scale: 'log',
+                markers: ['median', 'p90'],
+                formatValue: seconds,
+              }),
+            ),
+          ),
+        ),
+      )
+    </script>
+  </body>
+</html>

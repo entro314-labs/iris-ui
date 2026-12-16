@@ -45,5 +45,6 @@ h(BarList, {
 ## Notes
 
 - Accessibility: a `<ul>`; a row with `onSelect` is a real button, a row with `href` has a link named "Open … in a new tab". Loading is announced politely; the error state is an alert.
+- Style: Aurora (see `@/lib/aurora`): each bar is light that fades in from the left and glows at its tip; pointing at a row brightens it.
 - Motion: bars grow from the left row by row the first time the list is seen and spring to new values; rows that change rank glide to their place; text values roll digit by digit. Reduced motion shows changes at once.
 - Reads `--accent`, `--ink`, `--ink-2`, `--ink-3`, `--line-strong` and `--surface`.

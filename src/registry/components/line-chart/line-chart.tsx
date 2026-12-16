@@ -25,6 +25,7 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
+import { AmbientLight, BeamGradient, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -41,8 +42,8 @@ export interface LineChartSeries {
   /** Draws a dashed stroke, useful for a previous period or a target. */
   dashed?: boolean
   /**
-   * Fills the area under the line with a faint tint of its color. Defaults to true for the first
-   * series.
+   * Fills the area under the line with its color, fading into the surface. Defaults to true for the
+   * first series.
    */
   area?: boolean
 }
@@ -452,9 +453,12 @@ export function LineChart({
   const tip = useRef<HTMLDivElement>(null)
   const clip = useRef<SVGRectElement>(null)
   const crosshair = useRef<SVGLineElement>(null)
+  const beam = useRef<SVGRectElement>(null)
   const lines = useRef(new Map<string, SVGPathElement>())
+  const glows = useRef(new Map<string, SVGPathElement>())
   const areas = useRef(new Map<string, SVGPathElement>())
   const dots = useRef(new Map<string, SVGCircleElement>())
+  const halos = useRef(new Map<string, SVGCircleElement>())
   const groups = useRef(new Map<string, SVGGElement>())
   const band = useRef<SVGPathElement>(null)
   const reader = useRef<SVGGElement>(null)
@@ -591,6 +595,7 @@ export function LineChart({
         ? `M${track.shape.map(([x, value]) => `${(x * dw).toFixed(1)},${y(value).toFixed(1)}`).join('L')}`
         : ''
       lines.current.get(line.key)?.setAttribute('d', path)
+      glows.current.get(line.key)?.setAttribute('d', path)
       areas.current
         .get(line.key)
         ?.setAttribute('d', path ? `${path}L${dw},${height}L0,${height}Z` : '')
@@ -601,6 +606,8 @@ export function LineChart({
         const cy = y(valueAt(track.shape, onData))
         dot.setAttribute('cx', (at * w).toFixed(1))
         dot.setAttribute('cy', cy.toFixed(1))
+        halos.current.get(line.key)?.setAttribute('cx', (at * w).toFixed(1))
+        halos.current.get(line.key)?.setAttribute('cy', cy.toFixed(1))
         if (p > 0.5 && at <= now.dataShare) dotYs.push(cy)
       }
       if (order !== 0 || !track.shape.length) continue
@@ -658,6 +665,7 @@ export function LineChart({
     const cx = Math.round(at * w) + 0.5
     crosshair.current?.setAttribute('x1', String(cx))
     crosshair.current?.setAttribute('x2', String(cx))
+    beam.current?.setAttribute('x', String(cx - 12))
     // The tooltip sits beside the crosshair, flips sides before it would leave the plot, and centres on the points it describes.
     const { w: tw, h: th } = tipSize.current
     let x = cx + GAP
@@ -1009,7 +1017,7 @@ export function LineChart({
         <div
           ref={plot}
           className={cn(
-            'relative min-w-0 touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent] [grid-area:1/1]',
+            'relative isolate min-w-0 touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent] [grid-area:1/1]',
             comparing && 'cursor-crosshair',
           )}
           style={{ height }}
@@ -1038,6 +1046,13 @@ export function LineChart({
               setActive((current) => current ?? last)
           }}
         >
+          {/* Ambient light in the hues of the coloured series; the neutral steps would only grey the plot. */}
+          <AmbientLight
+            hues={visible
+              .filter((line) => line.color || line === first)
+              .flatMap((line) => colorOf(line, series.indexOf(line)) ?? [])}
+            className="-z-1"
+          />
           <svg
             className="block overflow-visible"
             width="100%"
@@ -1046,6 +1061,9 @@ export function LineChart({
             focusable="false"
           >
             <defs>
+              <GlowFilter id={`${uid}-glow`} />
+              <FadeMask id={`${uid}-wash`} width={plotWidth} height={height} from={0.3} />
+              <BeamGradient id={`${uid}-beam`} />
               <clipPath id={`${uid}-draw`} clipPathUnits="userSpaceOnUse">
                 <rect ref={clip} x={-8} y={-16} width={0} height={height + 32} />
               </clipPath>
@@ -1134,15 +1152,21 @@ export function LineChart({
                 y2={height}
               />
             )}
-            <line
-              ref={crosshair}
+            {/* The crosshair is a soft column of light with a fine line for its exact place. */}
+            <g
               className={cn(
-                'stroke-line-strong stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
+                'transition-opacity duration-instant ease-standard motion-reduce:transition-none',
                 scrubbing && !inForecast ? 'opacity-100' : 'opacity-0',
               )}
-              y1={TOP - 4}
-              y2={height}
-            />
+            >
+              <rect ref={beam} y={0} width={24} height={height} fill={`url(#${uid}-beam)`} />
+              <line
+                ref={crosshair}
+                className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
+                y1={TOP - 4}
+                y2={height}
+              />
+            </g>
             <g
               className={cn(
                 'transition-opacity duration-standard ease-standard motion-reduce:transition-none',
@@ -1191,8 +1215,22 @@ export function LineChart({
                         if (node) areas.current.set(line.key, node)
                         else areas.current.delete(line.key)
                       }}
-                      className="fill-[color-mix(in_oklab,var(--series)_9%,transparent)] stroke-none"
+                      className="fill-(--series) stroke-none"
+                      mask={`url(#${uid}-wash)`}
                     />
+                  )}
+                  {/* A solid line glows beneath its crisp stroke; a dashed one, a previous period or a target, stays quiet. The empty rect gives the blur room where a line runs flat. */}
+                  {!line.dashed && (
+                    <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
+                      <rect width={plotWidth} height={height} fill="none" />
+                      <path
+                        ref={(node) => {
+                          if (node) glows.current.set(line.key, node)
+                          else glows.current.delete(line.key)
+                        }}
+                        className="fill-none stroke-(--series) stroke-[6] transition-[stroke] duration-standard ease-standard [stroke-linejoin:round] motion-reduce:transition-none"
+                      />
+                    </g>
                   )}
                   <path
                     ref={(node) => {
@@ -1254,23 +1292,36 @@ export function LineChart({
                 <line x1={-4} x2={4} />
               </g>
             )}
+            {/* Each read point is a ring in a soft halo of its series colour. */}
             {series.map((line, at) => (
-              <circle
+              <g
                 key={line.key}
-                ref={(node) => {
-                  if (node) dots.current.set(line.key, node)
-                  else dots.current.delete(line.key)
-                }}
                 className={cn(
-                  'fill-(--series) stroke-surface stroke-2 transition-opacity duration-instant ease-standard motion-reduce:transition-none',
+                  'transition-opacity duration-instant ease-standard motion-reduce:transition-none',
                   scrubbing && !inForecast && !hidden.includes(line.key)
                     ? 'opacity-100'
                     : 'opacity-0',
                 )}
-                r={4}
-                data-hidden={hidden.includes(line.key) || undefined}
                 style={{ '--series': colorOf(line, at) } as CSSProperties}
-              />
+              >
+                <circle
+                  ref={(node) => {
+                    if (node) halos.current.set(line.key, node)
+                    else halos.current.delete(line.key)
+                  }}
+                  className="fill-(--series) opacity-16"
+                  r={11}
+                />
+                <circle
+                  ref={(node) => {
+                    if (node) dots.current.set(line.key, node)
+                    else dots.current.delete(line.key)
+                  }}
+                  className="fill-surface stroke-(--series) stroke-2"
+                  r={4.5}
+                  data-hidden={hidden.includes(line.key) || undefined}
+                />
+              </g>
             ))}
           </svg>
           {ahead.length > 0 && (

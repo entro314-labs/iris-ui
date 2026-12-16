@@ -41,5 +41,6 @@ h(FunnelChart, {
 
 - Every bar is a share of the first step, so bar widths compare across the whole funnel; each gap compares a step with the one before it.
 - Accessibility: an ordered list. Each step reads its place, label, value and share of the first step; each gap reads the count that left and the share that continued.
+- Style: Aurora (see `@/lib/aurora`): each bar is light that fades in from the left and glows past its tip, and the ribbon between steps carries that light down to the next bar over a soft glow of itself.
 - Motion: bars and ribbons grow in turn when the funnel is first seen, and morph when the values change (a step keeps its row while its `key` stays); values roll digit by digit. Reduced motion shows them at once. Pointing at a step steps the others back.
 - Reads `--accent`, `--accent-ink`, `--red`, `--ink`, `--ink-2`, `--ink-3` and `--surface`.

@@ -51,6 +51,7 @@ h(BreakdownCard, {
 
 - With `onItemAction`, a press on a row calls it instead of pinning the row in the header (a mouse and the keyboard still show the row there on hover and focus), and the pointer shows the row is pressable. Use it to select the item or open its page.
 - Pointing at a row, focusing it with the keyboard, or tapping it puts that row's value, source, change and share in the header; the total comes back when the pointer leaves or a second tap lets go. Rows are buttons with the label, value and share as their name; arrow keys move between them.
+- Style: Aurora (see `@/lib/aurora`): every fill is light that fades in from where it starts and glows at its data end, along the row in the list, upward in the bars view, and away from the axis in the change view (green for growth, red for decline). The inspected row brightens.
 - Switching views morphs each fill into its bar and moves icons and values on one spring, a step apart per row; digits roll. Reduced motion switches at once.
 - Changes are never colour alone: each carries its sign. A row without a `change` shows a dash in the change view.
-- Reads `canvas` (tray), `surface` (card and icon wells), `hover` and `hover-2` (fills, the leader darker), `accent-tint` (the inspected row), `green`/`green-tint` and `red`/`red-tint` (changes), `line` (axis), `ink`/`ink-2`, `shadow-card`, `shadow-hairline`. Uses `SegmentedControl`.
+- Reads `canvas` (tray), `surface` (card and icon wells), `accent` (fills, brighter on the inspected row), `green` and `red` (changes), `line` (axis), `ink`/`ink-2`, `shadow-card`, `shadow-hairline`. Uses `SegmentedControl`.

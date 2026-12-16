@@ -11,6 +11,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -20,6 +21,7 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
+import { AmbientLight, BeamGradient, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -281,7 +283,10 @@ export function Streamgraph({
   const plot = useRef<HTMLDivElement>(null)
   const tip = useRef<HTMLDivElement>(null)
   const paths = useRef(new Map<string, SVGPathElement>())
+  const glows = useRef(new Map<string, SVGPathElement>())
   const labels = useRef(new Map<string, SVGTextElement>())
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `stream${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   useImperativeHandle(ref, () => figure.current!)
   const inView = useInView(figure, { once: true, amount: 0.3 })
   const last = data.length - 1
@@ -382,6 +387,7 @@ export function Streamgraph({
         for (let j = N - 1; j >= 0; j--)
           d += `L${xs[j]!.toFixed(1)},${yAt(bottom![j]!, j).toFixed(1)}`
         node.setAttribute('d', `${d}Z`)
+        glows.current.get(line.key)?.setAttribute('d', `${d}Z`)
       }
       // The label sits where its layer is thickest, and holds its spot until another stretch is clearly thicker.
       const text = labels.current.get(line.key)
@@ -701,7 +707,7 @@ export function Streamgraph({
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
         <div
           ref={plot}
-          className="relative min-w-0 cursor-crosshair touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]"
+          className="relative isolate min-w-0 cursor-crosshair touch-pan-y outline-none select-none [-webkit-tap-highlight-color:transparent]"
           style={{ height }}
           role="group"
           tabIndex={empty ? -1 : 0}
@@ -723,6 +729,13 @@ export function Streamgraph({
               setHover((current) => current ?? { index: last, key: null, y: null })
           }}
         >
+          {/* Ambient light in the layers' own hues; the neutral steps after the fourth would only grey it. */}
+          <AmbientLight
+            hues={visible
+              .filter((line) => line.color || series.indexOf(line) < 4)
+              .map((line) => colorOf(line, series.indexOf(line)))}
+            className="-z-1"
+          />
           <svg
             className="block overflow-visible"
             width="100%"
@@ -730,6 +743,30 @@ export function Streamgraph({
             aria-hidden="true"
             focusable="false"
           >
+            <defs>
+              <GlowFilter id={`${uid}-glow`} blur={10} />
+              <BeamGradient id={`${uid}-beam`} peak={0.1} />
+            </defs>
+            {/* The stream glows beneath itself in its own colours; a layer in focus keeps the glow to itself. */}
+            <g
+              filter={`url(#${uid}-glow)`}
+              opacity={activeKey ? GLOW_OPACITY : GLOW_OPACITY * 0.55}
+            >
+              {series.map((line, at) => (
+                <path
+                  key={line.key}
+                  ref={(node) => {
+                    if (node) glows.current.set(line.key, node)
+                    else glows.current.delete(line.key)
+                  }}
+                  className={cn(
+                    'transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+                    activeKey && activeKey !== line.key && 'opacity-0',
+                  )}
+                  style={{ fill: colorOf(line, at) }}
+                />
+              ))}
+            </g>
             {/* A 2px surface stroke is the gap between neighbouring layers. */}
             {series.map((line, at) => (
               <path
@@ -750,17 +787,23 @@ export function Streamgraph({
                 style={{ '--series': colorOf(line, at) } as CSSProperties}
               />
             ))}
-            <motion.line
+            {/* The read moment stands in a soft column of light, with a fine line for its exact place. */}
+            <motion.g
               className={cn(
-                'pointer-events-none stroke-ink stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] [stroke-opacity:.5] motion-reduce:transition-none',
+                'pointer-events-none transition-opacity duration-instant ease-standard motion-reduce:transition-none',
                 index !== null ? 'opacity-100' : 'opacity-0',
               )}
-              x1={0}
-              x2={0}
-              y1={0}
-              y2={height}
               style={{ x: reduced ? cursor : cursorSpring }}
-            />
+            >
+              <rect x={-12} y={0} width={24} height={height} fill={`url(#${uid}-beam)`} />
+              <line
+                className="stroke-ink stroke-1 [shape-rendering:crispEdges] [stroke-opacity:.5]"
+                x1={0}
+                x2={0}
+                y1={0}
+                y2={height}
+              />
+            </motion.g>
             {directLabels &&
               series.map((line) => (
                 <text

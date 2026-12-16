@@ -14,6 +14,7 @@ import type { Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
+import { AmbientLight, BeamGradient, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -29,7 +30,7 @@ export interface SparklineProps {
   labels?: string[]
   /** Formats a scrubbed point for the headline. Defaults to a grouped number. */
   formatValue?: (value: number, index: number) => string
-  /** A quiet neutral fill under the line. */
+  /** A fill in the line tone that fades into the surface, over a faint light of the same tone. */
   area?: boolean
   /** Pointer and keyboard scrubbing through the points. */
   interactive?: boolean
@@ -86,7 +87,7 @@ const quick = {
   ease: [...motionTokens.ease.standard],
 } as const
 
-/** Tone colours: `text` for copy and the area wash, `stroke` for the line and the end dot. */
+/** Tone colours: `text` for copy and the area wash, `stroke` for the line and the end ring. */
 const toneText = {
   accent: 'text-accent-ink',
   success: 'text-green',
@@ -98,6 +99,13 @@ const toneStroke = {
   success: 'stroke-green',
   warning: 'stroke-orange',
   danger: 'stroke-red',
+} as const
+/** The same tones as colours, for the ambient light under the plot. */
+const toneColor = {
+  accent: 'var(--accent)',
+  success: 'var(--green)',
+  warning: 'var(--orange)',
+  danger: 'var(--red)',
 } as const
 
 /** Splits text into user-perceived characters, so a digit or letter never splits into code points. */
@@ -382,6 +390,7 @@ export function Sparkline({
     dim = useMotionValue(first.cx + cap),
     reveal = useMotionValue(0)
   const lineOpacity = useTransform(drawn, (progress) => (progress > 0.001 ? 1 : 0))
+  const beamX = useTransform(cursorX, (x) => x - 8)
 
   // One writer for every drawn attribute: the morphing shape, the cursor, the pen and the measured size all repaint through here.
   const paint = useCallback(() => {
@@ -565,10 +574,11 @@ export function Sparkline({
       {/* The plot is the scrubber: hover or drag across it, or focus it and use the arrow keys. Vertical swipes still scroll the page. */}
       <div
         ref={plot}
-        className="relative min-w-0 rounded-[calc(var(--radius-control)/2)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:8px] data-interactive:cursor-default data-interactive:touch-pan-y data-interactive:select-none"
+        className="relative isolate min-w-0 rounded-[calc(var(--radius-control)/2)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:8px] data-interactive:cursor-default data-interactive:touch-pan-y data-interactive:select-none"
         data-interactive={interactive || undefined}
         {...scrub}
       >
+        {area && <AmbientLight hues={[toneColor[tone]]} className="-z-1" />}
         <svg
           className="block h-auto w-full overflow-visible"
           viewBox={`0 0 ${box.w} ${box.h}`}
@@ -585,16 +595,17 @@ export function Sparkline({
             <clipPath id={`${uid}-fill`} clipPathUnits="userSpaceOnUse">
               <motion.rect x={-16} y={-16} width={reveal} height={box.h + 32} />
             </clipPath>
+            <GlowFilter id={`${uid}-glow`} blur={3} />
+            <FadeMask id={`${uid}-fade`} width={box.w} height={box.h} from={0.3} />
+            <BeamGradient id={`${uid}-beam`} peak={0.08} />
           </defs>
-          {/* The area under the line carries a faint wash of the line tone. */}
+          {/* The area under the line takes the line tone and dissolves into the surface. */}
           {area && (
             <motion.path
-              className={cn(
-                'fill-[color-mix(in_oklab,currentColor_9%,transparent)] stroke-none',
-                toneText[tone],
-              )}
+              className={cn('fill-current stroke-none', toneText[tone])}
               d={fill}
               clipPath={`url(#${uid}-fill)`}
+              mask={`url(#${uid}-fade)`}
             />
           )}
           <line
@@ -613,6 +624,19 @@ export function Sparkline({
             animate={{ opacity: scrubbing && landed ? 1 : 0 }}
             transition={reduceMotion ? { duration: 0 } : quick}
           />
+          {/* A soft glow under the crisp line, in the line tone. The empty rect gives the blur room even where the line runs flat. */}
+          <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
+            <rect width={box.w} height={box.h} fill="none" />
+            <motion.polyline
+              className={cn(
+                'fill-none stroke-[5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
+                toneStroke[tone],
+              )}
+              points={line}
+              clipPath={`url(#${uid}-lit)`}
+              style={{ pathLength: drawn, opacity: lineOpacity }}
+            />
+          </g>
           <motion.polyline
             className={cn(
               'fill-none stroke-[2.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
@@ -622,17 +646,22 @@ export function Sparkline({
             clipPath={`url(#${uid}-lit)`}
             style={{ pathLength: drawn, opacity: lineOpacity }}
           />
-          <motion.line
-            className="stroke-line-strong stroke-1"
-            x1={cursorX}
-            x2={cursorX}
-            y1={0}
-            y2={box.h}
+          {/* The scrubbed point stands in a soft column of light, with a fine line for its exact place. */}
+          <motion.g
             initial={false}
             animate={{ opacity: scrubbing ? 1 : 0 }}
             transition={reduceMotion ? { duration: 0 } : quick}
-          />
-          {/* A zero-length round-capped stroke is a true circle, and it takes the line's colour. It rests on the latest point and becomes the scrub handle. */}
+          >
+            <motion.rect x={beamX} y={0} width={16} height={box.h} fill={`url(#${uid}-beam)`} />
+            <motion.line
+              className="stroke-line-strong stroke-1"
+              x1={cursorX}
+              x2={cursorX}
+              y1={0}
+              y2={box.h}
+            />
+          </motion.g>
+          {/* Zero-length round-capped strokes are true circles. The handle is a ring in the line's colour around a surface centre, with a soft halo while scrubbing. It rests on the latest point and becomes the scrub handle. */}
           <motion.polyline
             className={cn(
               'transition-[stroke] duration-standard ease-standard motion-reduce:transition-none',
@@ -640,7 +669,36 @@ export function Sparkline({
             )}
             points={dot}
             initial={false}
-            animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? (scrubbing ? 10 : 7) : 0 }}
+            animate={{ opacity: landed && scrubbing ? 0.18 : 0, strokeWidth: scrubbing ? 22 : 10 }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { opacity: quick, strokeWidth: motionTokens.spring.snappy }
+            }
+            fill="none"
+            strokeLinecap="round"
+          />
+          <motion.polyline
+            className={cn(
+              'transition-[stroke] duration-standard ease-standard motion-reduce:transition-none',
+              toneStroke[tone],
+            )}
+            points={dot}
+            initial={false}
+            animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? (scrubbing ? 11 : 8.5) : 0 }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { opacity: quick, strokeWidth: motionTokens.spring.snappy }
+            }
+            fill="none"
+            strokeLinecap="round"
+          />
+          <motion.polyline
+            className="stroke-surface"
+            points={dot}
+            initial={false}
+            animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? (scrubbing ? 6 : 4) : 0 }}
             transition={
               reduceMotion
                 ? { duration: 0 }

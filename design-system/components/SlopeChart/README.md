@@ -49,5 +49,6 @@ h(SlopeChart, {
 - Keyboard: Tab focuses the chart and reads the top item by end value; arrows move through items in end order, Home/End jump, Escape clears.
 - Accessibility: a focusable group with instructions; a polite live region announces both values, the change and the rank move; a hidden summary and table list every item. Rank moves use an arrow glyph and a number, not colour alone.
 - Labels sit to the left of the start values and truncate when long; keep item names to two or three words.
+- Style: Aurora (see `@/lib/aurora`): the highlighted item glows under its line, line ends are rings, the item in focus gets a soft halo at both ends, and a faint light in `--series-1` pools between the two axes.
 - Motion: lines draw in on view and slide between datasets; reduced motion shows them fully drawn.
 - Reads `--series-1` for the highlight and neutral text tokens for the rest.

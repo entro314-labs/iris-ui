@@ -42,5 +42,6 @@ h(GoalTracker, {
 - Each bar says where it stands in words: "on pace" or "ahead of pace" against the share of the period gone, or "9% over" once it breaks through. Orange is never the only sign.
 - Scrubbing: hover or drag the track; letting go settles on the nearest day and the mouse leaving returns to today. While the reading is still moving, a goal at 100% holds and the bar stretches slightly, then gives way about a day and a half of progress later; once the reading settles it breaks through. Orange dots on the track mark the days goals were reached.
 - Keyboard: the track is a slider. Left/Right step a day, Page Up/Down a week, Home goes to day one, End or Escape back to today. `aria-valuetext` reads the day and every goal.
+- Style: Aurora (see `@/lib/aurora`): each fill is light that fades in from the start of the row and glows at its tip, in orange once the goal is passed. The light is held still against the row, so it always starts faint at the left.
 - Motion: the bars fill from empty the first time they come into view, and the shares roll through `AnimatedCounter`. With reduced motion the bars show their values at once, never hold, and the scrubber jumps between days.
-- Reads `--hover`, `--hover-2`, `--accent`, `--accent-tint`, `--orange`, `--orange-tint`, `--control-thumb`, `--surface`, `--ink` and `--ink-2`, with `rounded-card` bars.
+- Reads `--hover`, `--hover-2`, `--accent`, `--orange`, `--control-thumb`, `--surface`, `--ink` and `--ink-2`, with `rounded-card` bars.

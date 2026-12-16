@@ -24,6 +24,7 @@ import {
 } from 'react'
 import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent, Ref } from 'react'
 
+import { GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -430,6 +431,10 @@ export function DonutChart({
   useImperativeHandle(ref, () => figure.current!)
   const inView = useInView(figure, { once: true, amount: 0.35 })
   const legendId = useId()
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `dn${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  // A segment's paint ids follow its palette place, which is stable and never repeats; Other has none.
+  const paintId = (item: Slice) => `${uid}-${palette.get(item.key) ?? 'other'}`
   const slices = sliceData(data, groupBelow, maxSegments, otherLabel)
 
   // Hidden segments are controlled or not, like selection.
@@ -521,6 +526,15 @@ export function DonutChart({
       if (paths.current.get(key) === node) paths.current.delete(key)
     }
   }, [])
+  const gradients = useRef(new Map<string, SVGLinearGradientElement>())
+  const registerGradient = useCallback((node: SVGLinearGradientElement | null) => {
+    const key = node?.dataset.key
+    if (!node || !key) return
+    gradients.current.set(key, node)
+    return () => {
+      if (gradients.current.get(key) === node) gradients.current.delete(key)
+    }
+  }, [])
 
   // One paint per frame, whatever moved: every path's shape and lift are written straight to the DOM.
   const paint = useCallback(() => {
@@ -546,6 +560,18 @@ export function DonutChart({
         'transform',
         `translate(${n2(Math.cos(middle) * distance)} ${n2(Math.sin(middle) * distance)})`,
       )
+      // Aurora: the segment's light runs along it, from soft where it starts to full where it ends.
+      // Past half a turn the ends come back toward each other, so the light runs across the ring instead.
+      const gradient = gradients.current.get(key)
+      if (gradient) {
+        const a0 = start * TAU - Math.PI / 2,
+          a1 = end - start > 0.5 ? a0 + Math.PI : end * TAU - Math.PI / 2,
+          m = (R + inner) / 2
+        gradient.setAttribute('x1', n2(c + m * Math.cos(a0)))
+        gradient.setAttribute('y1', n2(c + m * Math.sin(a0)))
+        gradient.setAttribute('x2', n2(c + m * Math.cos(a1)))
+        gradient.setAttribute('y2', n2(c + m * Math.sin(a1)))
+      }
     }
   }, [])
   const schedule = useCallback(() => {
@@ -827,15 +853,45 @@ export function DonutChart({
             strokeWidth={outer - inner}
             data-idle={!shown || !total || undefined}
           />
+          <defs>
+            <GlowFilter id={`${uid}-glow`} />
+            {drawn.map((item) => (
+              <linearGradient
+                key={item.key}
+                ref={registerGradient}
+                data-key={item.key}
+                id={`${paintId(item)}-light`}
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop
+                  offset="0"
+                  stopColor={`color-mix(in oklab, ${colorFor(item)} 62%, var(--surface))`}
+                />
+                <stop offset="1" stopColor={colorFor(item)} />
+              </linearGradient>
+            ))}
+          </defs>
+          {/* A soft glow of the ring beneath it, brightest under the active segment. */}
+          <g filter={`url(#${uid}-glow)`} className="opacity-35 dark:opacity-60">
+            {drawn.map((item) => (
+              <use
+                key={item.key}
+                href={`#${paintId(item)}`}
+                className="transition-opacity duration-standard ease-standard motion-reduce:transition-none"
+                opacity={current === null ? 0.7 : item.key === current ? 1 : 0.25}
+              />
+            ))}
+          </g>
           {drawn.map((item) => (
             <path
               key={item.key}
+              id={paintId(item)}
               ref={registerPath}
               data-key={item.key}
-              className="fill-(--slice) transition-[fill,opacity] duration-standard ease-standard [shape-rendering:geometricPrecision] data-dim:opacity-45 motion-reduce:transition-none"
+              className="transition-opacity duration-standard ease-standard [shape-rendering:geometricPrecision] data-dim:opacity-45 motion-reduce:transition-none"
               data-active={item.key === current || undefined}
               data-dim={(current !== null && item.key !== current) || undefined}
-              style={{ '--slice': colorFor(item) } as CSSProperties}
+              style={{ fill: `url(#${paintId(item)}-light)` }}
             />
           ))}
         </svg>

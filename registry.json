@@ -71,6 +71,16 @@
       "meta": { "kind": "lib" }
     },
     {
+      "name": "aurora",
+      "type": "registry:lib",
+      "title": "Aurora",
+      "description": "The drawing pieces of the Aurora chart style: glowing strokes, fading areas, hue sweeps, a smooth monotone curve and ambient light.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [{ "path": "src/lib/aurora.tsx", "type": "registry:lib" }],
+      "meta": { "kind": "lib" }
+    },
+    {
       "name": "use-pointer-focus",
       "type": "registry:lib",
       "title": "Pointer focus hook",
@@ -2814,6 +2824,102 @@
       "dir": "src/registry/components/heat-grid"
     },
     {
+      "name": "histogram",
+      "type": "registry:ui",
+      "title": "Histogram",
+      "description": "The spread of one measure in bins, with median and percentile markers, verdict bands such as Core Web Vitals thresholds, a log scale for skewed values and a scrubber that reads any bin.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Histogram",
+        "tags": ["chart", "distribution", "percentiles", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/histogram"
+    },
+    {
+      "name": "box-plot",
+      "type": "registry:ui",
+      "title": "Box plot",
+      "description": "The spread of one measure compared across groups: median, middle half, whiskers and outliers, with a violin view that morphs into each group’s whole shape.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "BoxPlot",
+        "tags": ["chart", "distribution", "violin", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/box-plot"
+    },
+    {
+      "name": "estimate-plot",
+      "type": "registry:ui",
+      "title": "Estimate plot",
+      "description": "Point estimates with their intervals against a reference line, such as A/B test lifts over control, each with a verdict: better, worse or unclear.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "EstimatePlot",
+        "tags": ["chart", "experiment", "confidence", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/estimate-plot"
+    },
+    {
+      "name": "scatter-plot",
+      "type": "registry:ui",
+      "title": "Scatter plot",
+      "description": "Two measures per point, with bubble sizes for a third, labelled quadrants, named outliers, drag-to-zoom and a readout that tracks the nearest point.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "ScatterPlot",
+        "tags": ["chart", "scatter", "bubble", "correlation", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/scatter-plot"
+    },
+    {
+      "name": "composition-bars",
+      "type": "registry:ui",
+      "title": "Composition bars",
+      "description": "The mix of a whole compared across rows, such as good, needs-improvement and poor loads per Core Web Vital, with shares printed in segments and one segment lit across every row.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "CompositionBars",
+        "tags": ["chart", "stacked", "percent", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/composition-bars"
+    },
+    {
+      "name": "waterfall-chart",
+      "type": "registry:ui",
+      "title": "Waterfall chart",
+      "description": "How rises and falls build from one total to another, with bars that build in turn from the running total, connectors between levels and a scrubber that reads the running total.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "WaterfallChart",
+        "tags": ["chart", "waterfall", "bridge", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/waterfall-chart"
+    },
+    {
       "name": "funnel-chart",
       "type": "registry:ui",
       "title": "Funnel chart",
@@ -2828,6 +2934,22 @@
         "status": "new"
       },
       "dir": "src/registry/components/funnel-chart"
+    },
+    {
+      "name": "sankey",
+      "type": "registry:ui",
+      "title": "Sankey",
+      "description": "Quantities flowing between stages as bands whose width is their value, with what leaves at each step, a traced path on hover and keyboard reading.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Sankey",
+        "tags": ["chart", "flow", "paths", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/sankey"
     },
     {
       "name": "choropleth-map",

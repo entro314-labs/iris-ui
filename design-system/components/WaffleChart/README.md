@@ -49,4 +49,5 @@ h(WaffleChart, {
 - Accessibility: the grid is a focusable group with instructions; cells are decorative. A polite live region announces category, share and value; a hidden summary and table list each category. Categories beyond the first few also differ in cell shape, so meaning does not rest on colour alone.
 - Order categories meaningfully; fill order is reading order. Set `accentKey` to the category the story is about.
 - The legend sits beside the grid when the figure is at least 420px wide, and below it otherwise.
+- Style: Aurora (see `@/lib/aurora`): default colours follow the Aurora hues (the first series for `accentKey`, then the fourth, second and third). Every cell carries a sheen of light across its top, and the active category glows softly in its own colour; the reading cell adds a stronger halo to its ring. The glow is subtle in light mode and stronger in dark.
 - Motion: cells dip, pop and stagger between datasets; reduced motion places them immediately.

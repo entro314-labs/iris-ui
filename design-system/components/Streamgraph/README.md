@@ -51,4 +51,5 @@ h(Streamgraph, { data, series, label: 'Stories by language', unit: 'stories', ca
 - Keyboard: Tab focuses the plot on the latest point. Left/Right move through time, Up/Down move the isolated layer through the stack, Page Up/Down and Home/End jump, Escape clears.
 - Accessibility: the plot is a focusable group; each reading announces the point, the isolated layer's value and the total. Legend toggles use `aria-pressed`; a hidden table lists every value. Layers are separated by a 2px `--surface` gap and named in place, so identity does not rest on shade alone.
 - Colours come from `--series-1…4` (first in the accent), then neutral steps. Keep to about eight layers and fold the rest into Other.
+- Style: Aurora (see `@/lib/aurora`): the stream glows beneath itself in its layers' colours and a layer in focus keeps the glow to itself, a faint light in the layers' hues sits under the plot, and the read moment is a soft column of light with a fine line. Layers keep solid fills so each stays easy to tell apart.
 - Motion: layers morph between datasets; reduced motion swaps them without animation.

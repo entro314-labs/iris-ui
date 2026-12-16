@@ -1,0 +1,98 @@
+<!-- @dsCard group="Charts" height=460 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>WaterfallChart — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: MRR movements for November 2026 (composed).
+      var mrr = [
+        { key: 'open', label: 'Opening MRR', axisLabel: 'Opening', value: 18240, kind: 'total' },
+        { key: 'new', label: 'New customers', axisLabel: 'New', value: 3120 },
+        { key: 'exp', label: 'Expansion', value: 1460 },
+        { key: 'react', label: 'Reactivation', value: 380 },
+        { key: 'con', label: 'Contraction', value: -720 },
+        { key: 'churn', label: 'Churn', value: -1540 },
+      ]
+      // Visitors this week against last, by channel.
+      var visitors = [
+        { key: 'last', label: 'Last week', value: 18240, kind: 'total' },
+        { key: 'org', label: 'Organic search', axisLabel: 'Organic', value: 2410 },
+        { key: 'ref', label: 'Referrals', value: 640 },
+        { key: 'soc', label: 'Social', value: -980 },
+        { key: 'paid', label: 'Paid', value: -320 },
+      ]
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'MRR bridge'),
+            h(
+              'div',
+              { className: 'ax-panel', style: { width: 520 } },
+              h(A.WaterfallChart, {
+                steps: mrr,
+                label: 'MRR movements, November 2026',
+                unit: 'EUR',
+                closingLabel: 'Closing MRR',
+                baseline: 'fit',
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Week over week by channel'),
+            h(
+              'div',
+              { className: 'ax-panel', style: { width: 380 } },
+              h(A.WaterfallChart, {
+                steps: visitors,
+                label: 'Visitors, this week against last',
+                closingLabel: 'This week',
+                height: 200,
+                labels: { end: 'Visitors this week' },
+              }),
+            ),
+          ),
+        ),
+      )
+    </script>
+  </body>
+</html>

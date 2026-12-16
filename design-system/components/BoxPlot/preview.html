@@ -1,0 +1,114 @@
+<!-- @dsCard group="Charts" height=410 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>BoxPlot — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        width: 440px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      function rng(seed) {
+        return function () {
+          seed = (seed * 16807) % 2147483647
+          return seed / 2147483647
+        }
+      }
+      function logNormal(n, median, spread, seed) {
+        var r = rng(seed),
+          out = []
+        for (var i = 0; i < n; i++) {
+          var z = Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))) * Math.cos(2 * Math.PI * r())
+          out.push(Math.round(median * Math.exp(spread * z)))
+        }
+        return out
+      }
+      // Entrolytics: session length in seconds by channel, and LCP in ms by device.
+      var channels = [
+        { key: 'org', label: 'Organic', values: logNormal(300, 110, 0.9, 3) },
+        { key: 'ref', label: 'Referral', values: logNormal(200, 160, 0.8, 5) },
+        { key: 'soc', label: 'Social', values: logNormal(220, 42, 1.1, 9) },
+        { key: 'paid', label: 'Paid', values: logNormal(160, 75, 0.7, 13) },
+      ]
+      var devices = [
+        { key: 'desk', label: 'Desktop', values: logNormal(260, 1500, 0.3, 21) },
+        {
+          key: 'mob',
+          label: 'Mobile',
+          values: logNormal(260, 2600, 0.35, 23).concat(logNormal(80, 4800, 0.2, 29)),
+        },
+        { key: 'tab', label: 'Tablet', values: logNormal(90, 2100, 0.3, 31) },
+      ]
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Box · log scale, sorted by median'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.BoxPlot, {
+                groups: channels,
+                label: 'Session length by channel',
+                unit: 's',
+                scale: 'log',
+                sortByMedian: true,
+                defaultView: 'box',
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Violin · two humps on mobile'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.BoxPlot, {
+                groups: devices,
+                label: 'LCP by device',
+                unit: 'ms',
+                defaultView: 'violin',
+                showPoints: true,
+              }),
+            ),
+          ),
+        ),
+      )
+    </script>
+  </body>
+</html>

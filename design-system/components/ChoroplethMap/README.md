@@ -45,4 +45,5 @@ h(ChoroplethMap, {
 - Keyboard: the map takes one tab stop. Arrow keys read the countries with data from the largest value down, Home and End jump to the ends, + and − zoom, Escape leaves the readout. A zoomed map pans to the country read.
 - Zoom with the buttons in the lower left (up to 8×); drag to pan once zoomed. Outlines stay hairline at every zoom.
 - Motion: countries take their tint in a sweep from west to east the first time the map is seen, and recolor when values change; the viewBox springs between zoom levels. Reduced motion jumps.
+- Style: Aurora (see `@/lib/aurora`): countries with data glow softly in the accent over the sea and the empty land around them (never over a lit neighbour), and light falls on each from above, the more the higher its value. The country read out takes a halo of light under its outline, and a faint wash of the accent lights the map from below. The blur thins as the map zooms, so the glow keeps its size on screen. The ramp itself is unchanged; the glow is subtle in light mode and stronger in dark.
 - Reads `--accent`, `--ink`, `--surface`, `--line`, `--hover` and the `--tooltip-*` colors.

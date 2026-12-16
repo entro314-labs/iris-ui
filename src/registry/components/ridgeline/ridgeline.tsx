@@ -10,6 +10,7 @@ import {
 } from 'motion/react'
 import {
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -19,6 +20,7 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
+import { GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -202,14 +204,18 @@ export function Ridgeline({
   const tip = useRef<HTMLDivElement>(null)
   const fills = useRef(new Map<string, SVGPathElement>())
   const lines = useRef(new Map<string, SVGPathElement>())
+  const glows = useRef(new Map<string, SVGPathElement>())
   const medians = useRef(new Map<string, SVGLineElement>())
   const lifted = useRef<{
     fill: SVGPathElement | null
     band: SVGPathElement | null
     line: SVGPathElement | null
+    glow: SVGPathElement | null
     median: SVGLineElement | null
     group: SVGGElement | null
-  }>({ fill: null, band: null, line: null, median: null, group: null })
+  }>({ fill: null, band: null, line: null, glow: null, median: null, group: null })
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `ridge${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const tickRefs = useRef(new Map<number, HTMLDivElement>())
   const cross = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => figure.current!)
@@ -336,6 +342,7 @@ export function Ridgeline({
         median = medians.current.get(id)
       fill?.setAttribute('d', curvePath(shape, true))
       line?.setAttribute('d', curvePath(shape, false))
+      glows.current.get(id)?.setAttribute('d', curvePath(shape, false))
       if (median) {
         const x = sx(shape.median),
           base = L.top + (shape.row + 1) * L.rowHeight
@@ -350,6 +357,7 @@ export function Ridgeline({
     if (shape && lens.fill && lens.line && lens.band && lens.median) {
       lens.fill.setAttribute('d', curvePath(shape, true))
       lens.line.setAttribute('d', curvePath(shape, false))
+      lens.glow?.setAttribute('d', curvePath(shape, false))
       lens.band.setAttribute('d', curvePath(shape, true, shape.q1, shape.q3))
       const x = sx(shape.median),
         base = L.top + (shape.row + 1) * L.rowHeight
@@ -630,7 +638,8 @@ export function Ridgeline({
         <div
           ref={cross}
           className={cn(
-            'pointer-events-none absolute left-0 w-px bg-ink transition-opacity duration-instant ease-standard motion-reduce:transition-none',
+            // A fine line of light that fades out at both ends. It sits under the opaque ridges, so a wider beam would only show in pieces.
+            'pointer-events-none absolute left-0 w-px bg-[linear-gradient(to_bottom,transparent,var(--ink)_20%,var(--ink)_80%,transparent)] transition-opacity duration-instant ease-standard motion-reduce:transition-none',
             reading ? 'opacity-35' : 'opacity-0',
           )}
           style={{ top: top - rowHeight * 0.5, height: height - AXIS - top + rowHeight * 0.5 }}
@@ -644,8 +653,11 @@ export function Ridgeline({
           aria-hidden="true"
           focusable="false"
         >
+          <defs>
+            <GlowFilter id={`${uid}-glow`} blur={4} />
+          </defs>
           {/* Ridges are opaque, so each one hides the valleys of the row behind it. The lifted one hides while its copy rises above the rest. */}
-          {series.map((entry) => (
+          {series.map((entry, index) => (
             <g
               key={entry.id}
               className={cn(
@@ -662,12 +674,38 @@ export function Ridgeline({
                 } as CSSProperties
               }
             >
+              {/* The ridge fades from a tint of its colour at the crest to the surface at its foot, opaque all the way down. Defined in the row, so the stops read its --ridge. */}
+              <linearGradient id={`${uid}-r${index}`} x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="0"
+                  className="transition-[stop-color] duration-considered ease-standard"
+                  style={{ stopColor: 'color-mix(in oklab, var(--ridge) 42%, var(--surface))' }}
+                />
+                <stop offset="1" style={{ stopColor: 'var(--surface)' }} />
+              </linearGradient>
+              {/* A glow under the ridge line; the ridge's own fill covers its lower half, so it reads as light on the crest. The rect gives the blur room where a ridge runs flat. */}
+              <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
+                <rect
+                  y={baselineOf(index) - rowHeight * overlap - 12}
+                  width={width}
+                  height={rowHeight * overlap + 24}
+                  fill="none"
+                />
+                <path
+                  ref={(element) => {
+                    if (element) glows.current.set(entry.id, element)
+                    else glows.current.delete(entry.id)
+                  }}
+                  className="fill-none stroke-(--ridge) stroke-[5] transition-[stroke] duration-considered ease-standard [stroke-linejoin:round]"
+                />
+              </g>
               <path
                 ref={(element) => {
                   if (element) fills.current.set(entry.id, element)
                   else fills.current.delete(entry.id)
                 }}
-                className="fill-[color-mix(in_oklab,var(--ridge)_34%,var(--surface))] stroke-none transition-[fill] duration-considered ease-standard"
+                className="stroke-none"
+                fill={`url(#${uid}-r${index})`}
               />
               <line
                 ref={(element) => {
@@ -701,11 +739,28 @@ export function Ridgeline({
               tipStats ? ({ '--ridge': ridgeColor(tipStats.median) } as CSSProperties) : undefined
             }
           >
+            <linearGradient id={`${uid}-lift`} x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0"
+                style={{ stopColor: 'color-mix(in oklab, var(--ridge) 30%, var(--surface))' }}
+              />
+              <stop offset="1" style={{ stopColor: 'var(--surface)' }} />
+            </linearGradient>
+            <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
+              <rect y={0} width={width} height={height} fill="none" />
+              <path
+                ref={(element) => {
+                  lifted.current.glow = element
+                }}
+                className="fill-none stroke-(--ridge) stroke-[7] [stroke-linejoin:round]"
+              />
+            </g>
             <path
               ref={(element) => {
                 lifted.current.fill = element
               }}
-              className="fill-[color-mix(in_oklab,var(--ridge)_18%,var(--surface))] stroke-none"
+              className="stroke-none"
+              fill={`url(#${uid}-lift)`}
             />
             <path
               ref={(element) => {
