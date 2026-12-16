@@ -1,12 +1,14 @@
 # BarChart
 
-A single-measure column chart for a run of days, weeks or months, with an average headline, an average reference line and a scrubber that reads any bar.
+A column chart for a run of days, weeks, months or minutes, with an average headline, an average reference line and a scrubber that reads any bar; with `series`, each bar stacks or groups several measures.
 
 ## When to use
 
 - One measure across a short run of periods (a week, two weeks, a quarter by month) where people compare each period against the rest and the average.
 - Switching ranges: stable `key`s (ISO dates) let bars morph instead of redrawing.
-- Not for a compact trend beside a number; use `Sparkline`. Not for a year of daily activity; use `ActivityHeatmap`. Not for several series over time; use `LineChart`.
+- Several measures per period: `layout: 'stacked'` when they add up to a whole (events per day by event name), `layout: 'grouped'` when they are compared side by side (visitors beside pageviews).
+- A live window, such as the last 30 minutes refreshed every few seconds: a bar whose key is new joins on the right and the one whose key is gone slides out on the left.
+- Not for a compact trend beside a number; use `Sparkline`. Not for a year of daily activity; use `ActivityHeatmap`. Not for a continuous trend of several series; use `LineChart`.
 
 ## Usage
 
@@ -26,27 +28,58 @@ h(BarChart, {
   unit: 'min',
   averageLabel: 'Daily attention asked',
 })
+
+// Several measures per bar
+h(BarChart, {
+  data: [
+    {
+      key: '2026-10-20',
+      label: 'Tue 20 Oct',
+      axisLabel: '20 Oct',
+      values: { signup_click: 39, add_to_cart: 31, checkout: 12 },
+    },
+    {
+      key: '2026-10-21',
+      label: 'Wed 21 Oct',
+      axisLabel: '21 Oct',
+      values: { signup_click: 36, add_to_cart: 27, checkout: 14 },
+    },
+  ],
+  series: [
+    { key: 'signup_click', label: 'signup_click' },
+    { key: 'add_to_cart', label: 'add_to_cart' },
+    { key: 'checkout', label: 'checkout' },
+  ],
+  layout: 'stacked',
+  label: 'Events',
+  period: '20–21 Oct 2026',
+  averageLabel: 'Events per day',
+})
 ```
 
 ## Props
 
-| Prop            | Type                                                                  | Default           | Description                                                                                                                                             |
-| --------------- | --------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data`          | `{ key: string; label: string; axisLabel?: string; value: number }[]` | required          | Bars in order. `label` is the full name for the headline and screen readers; `axisLabel` is the short tick under the bar (omit to keep the axis quiet). |
-| `label`         | `string`                                                              | required          | What is measured; names the chart for assistive technology.                                                                                             |
-| `period`        | `string`                                                              | required          | The range on show, under the headline.                                                                                                                  |
-| `unit`          | `string`                                                              | —                 | Unit after each value, such as `min`.                                                                                                                   |
-| `averageLabel`  | `string`                                                              | `"Daily average"` | Headline label at rest.                                                                                                                                 |
-| `valueLabel`    | `string`                                                              | `"Total"`         | Headline label while a bar is scrubbed.                                                                                                                 |
-| `categoryLabel` | `string`                                                              | `"Day"`           | First column header of the hidden data table.                                                                                                           |
-| `showAverage`   | `boolean`                                                             | `true`            | Draws the average as a dashed reference line.                                                                                                           |
-| `height`        | `number`                                                              | `176`             | Plot height in pixels; width follows the container.                                                                                                     |
-| `formatValue`   | `(value: number) => string`                                           | grouped number    | Formats values and ticks.                                                                                                                               |
+| Prop            | Type                                                                  | Default           | Description                                                                                                                                                                                                                                 |
+| --------------- | --------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data`          | `{ key: string; label: string; axisLabel?: string; value: number }[]` | required          | Bars in order. `label` is the full name for the headline and screen readers; `axisLabel` is the short tick under the bar (omit to keep the axis quiet). With `series`, each datum has `values: Record<string, number>` in place of `value`. |
+| `series`        | `{ key: string; label: string; color?: string }[]`                    | —                 | The measures in each bar, in stacking order from the baseline. Colors default to `--series-1` to `--series-4`.                                                                                                                              |
+| `layout`        | `'stacked' \| 'grouped'`                                              | `'stacked'`       | With `series`: stacked bars total their parts, and the headline and average read the total; grouped bars stand side by side, and the headline and average read the first series.                                                            |
+| `label`         | `string`                                                              | required          | What is measured; names the chart for assistive technology.                                                                                                                                                                                 |
+| `period`        | `string`                                                              | required          | The range on show, under the headline.                                                                                                                                                                                                      |
+| `unit`          | `string`                                                              | —                 | Unit after each value, such as `min`.                                                                                                                                                                                                       |
+| `averageLabel`  | `string`                                                              | `"Daily average"` | Headline label at rest.                                                                                                                                                                                                                     |
+| `valueLabel`    | `string`                                                              | `"Total"`         | Headline label while a bar is scrubbed.                                                                                                                                                                                                     |
+| `categoryLabel` | `string`                                                              | `"Day"`           | First column header of the hidden data table.                                                                                                                                                                                               |
+| `showAverage`   | `boolean`                                                             | `true`            | Draws the average as a dashed reference line.                                                                                                                                                                                               |
+| `height`        | `number`                                                              | `176`             | Plot height in pixels; width follows the container.                                                                                                                                                                                         |
+| `formatValue`   | `(value: number) => string`                                           | grouped number    | Formats values and ticks.                                                                                                                                                                                                                   |
 
 ## Notes
 
 - Keyboard: the plot is a slider. Arrow keys move between bars, Page Up/Down jump up to seven, Home/End go to the ends, Escape returns to the average.
 - Accessibility: exposed as an image with a summary (average, highest, lowest), plus a visually hidden table of every value; range changes are announced politely.
-- Motion: bars grow in on view and morph between ranges; reduced motion shows them at once.
+- Motion: bars grow in on view and morph between ranges; when the data moves along by whole bars (a live window), the bars that stay glide over and the oldest slides out while the newest grows in. Reduced motion shows every change at once.
+- With `series`, a legend under the headline shows each series' average, or its value in the scrubbed bar, and the hidden table has a column per series (plus the total when stacked).
+- A scrubbed bar keeps its readout while a live window moves under it. Only a change of `period` is announced to screen readers, so a refreshing window stays quiet.
 - The value axis is fixed at four rows or fewer on 1/2/3/5 steps, so gridlines stay put across ranges.
-- Reads `--accent`, `--surface`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`.
+- Reads `--accent`, `--series-1` to `--series-4`, `--surface`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`.

@@ -6,6 +6,7 @@ import {
   cancelFrame,
   frame,
   motion,
+  motionValue,
   useInView,
   useMotionValue,
   usePresence,
@@ -22,7 +23,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
@@ -40,12 +41,28 @@ export interface BarChartDatum {
   value: number
 }
 
-/**
- * Use a bar chart for one measure across a run of days, weeks, or months, when people compare each
- * period against the rest and against the average.
- */
-export interface BarChartProps {
-  data: BarChartDatum[]
+/** A bar made of several measures, one for each series. */
+export interface BarChartSeriesDatum {
+  /** Stable identity, such as an ISO date or a minute. See `BarChartDatum.key`. */
+  key: string
+  /** Full label for the headline and screen readers. */
+  label: string
+  /** Short label under the bar. */
+  axisLabel?: string
+  /** The value of each series, by series key. A missing value counts as zero. */
+  values: Record<string, number | undefined>
+}
+
+export interface BarChartSeries {
+  /** The key the values of this series are stored under in each datum. */
+  key: string
+  /** Name in the legend and the data table, such as "Pageviews". */
+  label: string
+  /** Any CSS color. Defaults to the series palette (`--series-1` to `--series-4`), in order. */
+  color?: string
+}
+
+interface BarChartCommonProps {
   /** What is measured, such as "Active minutes". Names the chart for assistive technology. */
   label: string
   /** The range on show, such as "Sep 15–21, 2026". It rests under the headline. */
@@ -63,6 +80,45 @@ export interface BarChartProps {
   /** Plot height in pixels. */
   height?: number
   formatValue?: (value: number) => string
+}
+
+/**
+ * Use a bar chart for one measure across a run of days, weeks, or months, when people compare each
+ * period against the rest and against the average.
+ *
+ * With `series`, each bar holds several measures. `stacked` (the default) piles them into one
+ * column whose height and headline are their total, such as events per day by event name. `grouped`
+ * sets them side by side; the headline and the average then follow the first series, such as
+ * visitors beside pageviews. A legend under the headline reads every series.
+ *
+ * A bar whose key is new joins on the right while the one whose key is gone leaves on the left, so
+ * a live window (the last 30 minutes, refreshed) slides instead of redrawing.
+ */
+export type BarChartProps = BarChartCommonProps &
+  (
+    | { data: BarChartDatum[]; series?: undefined; layout?: undefined }
+    | {
+        data: BarChartSeriesDatum[]
+        series: BarChartSeries[]
+        /** How the series share a bar. */
+        layout?: 'stacked' | 'grouped'
+      }
+  )
+
+/** A bar as the chart draws it: one part per series, and the value the headline reads. */
+interface Row {
+  key: string
+  label: string
+  axisLabel?: string
+  parts: number[]
+  value: number
+}
+
+/** A series as the chart draws it. `null` color is the single measure, drawn in the accent. */
+interface Lane {
+  key: string
+  label: string
+  color: string | null
 }
 
 const { spring, duration, ease, blur, stagger } = motionTokens
@@ -114,6 +170,10 @@ const TOP = 12,
   FILL = 0.58,
   MAX_BAR = 28,
   RADIUS = 4
+/** Grouped bars take more of their slot, and widen a little for each series past the first. */
+const GROUP_FILL = 0.74,
+  GROUP_EXTRA = 8
+const PALETTE = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)']
 const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 /** Splits text into user-perceived characters, so a digit or letter never splits into code points. */
@@ -136,10 +196,13 @@ function scaleFor(max: number) {
   return { top: safe, ticks: [0, safe] }
 }
 
-/** A column that grows from a square baseline to a softly rounded data end. */
-function barPath(x: number, w: number, h: number, base: number) {
+/**
+ * A column that grows from a square baseline to a softly rounded data end. A segment under another
+ * one in a stack keeps square corners.
+ */
+function barPath(x: number, w: number, h: number, base: number, round = true) {
   if (w <= 0 || h <= 0.01) return `M${x.toFixed(2)} ${base}H${(x + Math.max(w, 0)).toFixed(2)}Z`
-  const r = Math.min(RADIUS, w / 2, h),
+  const r = round ? Math.min(RADIUS, w / 2, h) : 0,
     top = base - h,
     f = (value: number) => value.toFixed(2)
   return `M${f(x)} ${base}V${f(top + r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + r)} ${f(top)}H${f(x + w - r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + w)} ${f(top + r)}V${base}Z`
@@ -165,6 +228,11 @@ function usePlace(place: number, reduced: boolean) {
 interface Frame {
   width: MotionValue<number>
   unit: MotionValue<number>
+  /**
+   * Slots the bars that stayed moved by in the last data change: 1 when a live window advanced by
+   * one. A leaving bar keeps moving by as much, so it slides out instead of sinking in place.
+   */
+  drift: MotionValue<number>
 }
 const centerOf = ({ width, unit }: Frame, place: number) =>
   width.get() - (place + 0.5) * width.get() * unit.get()
@@ -172,7 +240,9 @@ const centerOf = ({ width, unit }: Frame, place: number) =>
 function Bar({
   id,
   place,
-  value,
+  parts,
+  lanes,
+  layout,
   delay,
   shown,
   active,
@@ -184,7 +254,9 @@ function Bar({
 }: {
   id: string
   place: number
-  value: number
+  parts: number[]
+  lanes: Lane[]
+  layout: 'stacked' | 'grouped'
   delay: number
   shown: boolean
   active: boolean
@@ -195,7 +267,8 @@ function Bar({
   reduced: boolean
 }) {
   const [isPresent, safeToRemove] = usePresence()
-  const amount = useMotionValue(0)
+  // One amount per series. The parent keys a bar by its series count, so this list never changes length.
+  const [amounts] = useState(() => parts.map(() => motionValue(0)))
   const slot = usePlace(place, reduced)
   const [firstDelay] = useState(delay)
   const grown = useRef(false)
@@ -203,52 +276,150 @@ function Bar({
   useEffect(() => {
     remove.current = safeToRemove
   }, [safeToRemove])
+  const targets = parts.join(',')
 
   // A bar grows once it is seen, each a beat after its neighbour; later values settle without a delay.
   useEffect(() => {
     if (!isPresent) return
+    const values = targets.split(',').map(Number)
     if (reduced) {
-      amount.jump(value)
+      amounts.forEach((amount, at) => amount.jump(values[at] ?? 0))
       grown.current = true
       return
     }
     if (!shown) return
     const first = !grown.current
     grown.current = true
-    return soon(() => animate(amount, value, first ? { ...grow, delay: firstDelay } : settle))
-  }, [amount, firstDelay, isPresent, reduced, shown, value])
+    return soon(() => {
+      const controls = amounts.map((amount, at) =>
+        animate(amount, values[at] ?? 0, first ? { ...grow, delay: firstDelay } : settle),
+      )
+      return { stop: () => controls.forEach((control) => control.stop()) }
+    })
+  }, [amounts, firstDelay, isPresent, reduced, shown, targets])
 
-  // A leaving bar sinks into the baseline, faster than a bar grows, while the zoom carries it out of the plot.
+  // A leaving bar sinks into the baseline, faster than a bar grows, while the zoom or the window's slide carries it out of the plot.
   useEffect(() => {
     if (isPresent) return
     if (reduced) {
       remove.current?.()
       return
     }
-    return soon(() => animate(amount, 0, { ...collapse, onComplete: () => remove.current?.() }))
-  }, [amount, isPresent, reduced])
+    return soon(() => {
+      const drift = frame.drift.get()
+      const controls = [
+        ...amounts.map((amount, at) =>
+          animate(
+            amount,
+            0,
+            at === 0 ? { ...collapse, onComplete: () => remove.current?.() } : collapse,
+          ),
+        ),
+        ...(drift ? [animate(slot, slot.get() + drift, settle)] : []),
+      ]
+      return { stop: () => controls.forEach((control) => control.stop()) }
+    })
+  }, [amounts, frame, isPresent, reduced, slot])
 
+  return (
+    <g data-key={id} data-active={active || undefined}>
+      {lanes.map((lane, at) => (
+        <Segment
+          key={lane.key}
+          amounts={amounts}
+          at={at}
+          lane={lane}
+          layout={layout}
+          slot={slot}
+          frame={frame}
+          scale={scale}
+          height={height}
+          active={active}
+          scrubbing={scrubbing}
+        />
+      ))}
+    </g>
+  )
+}
+
+/** Below this the part of a stack counts as empty, so the part under it takes the rounded end. */
+const EMPTY = 0.001
+
+function Segment({
+  amounts,
+  at,
+  lane,
+  layout,
+  slot,
+  frame,
+  scale,
+  height,
+  active,
+  scrubbing,
+}: {
+  amounts: Array<MotionValue<number>>
+  at: number
+  lane: Lane
+  layout: 'stacked' | 'grouped'
+  slot: MotionValue<number>
+  frame: Frame
+  scale: MotionValue<number>
+  height: number
+  active: boolean
+  scrubbing: boolean
+}) {
   const d = useTransform(() => {
+    // Every amount is read on every run, so the path follows each of them.
+    const values = amounts.map((amount) => amount.get())
     const w = frame.width.get() * frame.unit.get(),
-      size = Math.min(w * FILL, MAX_BAR),
-      center = centerOf(frame, slot.get())
-    return barPath(center - size / 2, size, (amount.get() / scale.get()) * (height - TOP), height)
+      span = height - TOP,
+      ratio = span / scale.get(),
+      center = centerOf(frame, slot.get()),
+      count = values.length,
+      own = (values[at] ?? 0) * ratio
+    if (layout === 'grouped' && count > 1) {
+      const total = Math.min(w * GROUP_FILL, MAX_BAR + GROUP_EXTRA * (count - 1)),
+        gap = Math.min(2, total * 0.08),
+        size = (total - gap * (count - 1)) / count
+      return barPath(center - total / 2 + at * (size + gap), size, own, height)
+    }
+    // A stacked part rests on the parts before it, a hairline apart, and only the top one is rounded.
+    const size = Math.min(w * FILL, MAX_BAR)
+    const below = values.slice(0, at).reduce((sum, value) => sum + value, 0)
+    const top = values.slice(at + 1).every((value) => value <= EMPTY)
+    const gap = below > EMPTY && own > 1 ? 1 : 0
+    return barPath(center - size / 2, size, own - gap, height - below * ratio - gap, top)
   })
-  // The series is drawn in a soft step of the accent; the scrubbed bar takes the full accent while its neighbours step back.
+  // The series is drawn in a soft step of its color; the scrubbed bar takes the full color while its neighbours step back.
   // On a dark surface a lighter mix keeps the hue clear instead of turning muddy.
+  if (lane.color === null) {
+    const fill = active
+      ? 'fill-accent'
+      : scrubbing
+        ? 'fill-[color-mix(in_oklab,var(--accent)_24%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--accent)_34%,var(--surface))]'
+        : 'fill-[color-mix(in_oklab,var(--accent)_62%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--accent)_76%,var(--surface))]'
+    return (
+      <motion.path
+        className={cn(
+          'transition-[fill] duration-fast ease-standard motion-reduce:transition-none',
+          fill,
+        )}
+        d={d}
+      />
+    )
+  }
   const fill = active
-    ? 'fill-accent'
+    ? 'fill-(--series)'
     : scrubbing
-      ? 'fill-[color-mix(in_oklab,var(--accent)_24%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--accent)_34%,var(--surface))]'
-      : 'fill-[color-mix(in_oklab,var(--accent)_62%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--accent)_76%,var(--surface))]'
+      ? 'fill-[color-mix(in_oklab,var(--series)_28%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--series)_38%,var(--surface))]'
+      : 'fill-[color-mix(in_oklab,var(--series)_80%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--series)_86%,var(--surface))]'
   return (
     <motion.path
       className={cn(
         'transition-[fill] duration-fast ease-standard motion-reduce:transition-none',
         fill,
       )}
-      data-key={id}
-      data-active={active || undefined}
+      style={{ '--series': lane.color } as CSSProperties}
       d={d}
     />
   )
@@ -361,7 +532,7 @@ function AxisLabel({
  * Axis labels that fit once the range has settled: every label, else every second, third, and so
  * on, counted back from the latest so the newest date always shows and spacing stays even.
  */
-function fittingLabels(data: BarChartDatum[], width: number, sizes: Record<string, number>) {
+function fittingLabels(data: Row[], width: number, sizes: Record<string, number>) {
   const fitting = new Map<string, number>()
   if (!width) return fitting
   const count = Math.max(1, data.length)
@@ -522,18 +693,59 @@ function useReducedMotionSafe() {
 const DEFAULT_FORMAT_VALUE: NonNullable<BarChartProps['formatValue']> = (value) =>
   grouped.format(value)
 
-export function BarChart({
-  data,
-  label,
-  period,
-  unit = '',
-  averageLabel = 'Daily average',
-  valueLabel = 'Total',
-  categoryLabel = 'Day',
-  showAverage = true,
-  height = 176,
-  formatValue = DEFAULT_FORMAT_VALUE,
-}: BarChartProps) {
+/** The bars and series as the chart draws them, from either shape of props. */
+function useRows(props: BarChartProps, label: string) {
+  const { data, series, layout } = props
+  return useMemo(() => {
+    if (series === undefined) {
+      const lanes: Lane[] = [{ key: 'value', label, color: null }]
+      return {
+        lanes,
+        layout: 'stacked' as const,
+        rows: data.map((item): Row => ({
+          ...item,
+          parts: [item.value],
+          value: item.value,
+        })),
+      }
+    }
+    const lanes: Lane[] = series.map((item, at) => ({
+      key: item.key,
+      label: item.label,
+      color: item.color ?? PALETTE[at % PALETTE.length]!,
+    }))
+    const shape = layout ?? 'stacked'
+    return {
+      lanes,
+      layout: shape,
+      rows: data.map((item): Row => {
+        const parts = lanes.map((lane) => Math.max(0, item.values[lane.key] ?? 0))
+        return {
+          key: item.key,
+          label: item.label,
+          axisLabel: item.axisLabel,
+          parts,
+          value: shape === 'grouped' ? (parts[0] ?? 0) : parts.reduce((sum, part) => sum + part, 0),
+        }
+      }),
+    }
+  }, [data, label, layout, series])
+}
+
+export function BarChart(props: BarChartProps) {
+  const {
+    label,
+    period,
+    unit = '',
+    averageLabel = 'Daily average',
+    valueLabel = 'Total',
+    categoryLabel = 'Day',
+    showAverage = true,
+    height = 176,
+    formatValue = DEFAULT_FORMAT_VALUE,
+  } = props
+  const { rows: data, lanes, layout } = useRows(props, label)
+  const multi = lanes[0]?.color !== null
   const reduced = useReducedMotionSafe()
   const figure = useRef<HTMLElement>(null)
   const plot = useRef<HTMLDivElement>(null)
@@ -542,7 +754,14 @@ export function BarChart({
   const count = Math.max(data.length, 1),
     last = data.length - 1
   const average = data.length ? data.reduce((sum, item) => sum + item.value, 0) / data.length : 0
-  const peak = data.reduce((max, item) => Math.max(max, item.value), 0)
+  const laneAverages = lanes.map((_, at) =>
+    data.length ? data.reduce((sum, item) => sum + (item.parts[at] ?? 0), 0) / data.length : 0,
+  )
+  // Grouped bars stand side by side, so the scale covers the tallest single part; stacked bars, their totals.
+  const peak = data.reduce(
+    (max, item) => Math.max(max, layout === 'grouped' ? Math.max(0, ...item.parts) : item.value),
+    0,
+  )
   const { top, ticks } = useMemo(() => scaleFor(peak), [peak])
   const signature = data.map((item) => item.key).join('|')
   const suffix = unit ? ` ${unit}` : ''
@@ -550,25 +769,42 @@ export function BarChart({
   // Bars that join an existing chart grow outward from the ones that stayed; the first reveal runs left to right.
   const [known, setKnown] = useState(() => ({
     signature,
-    keys: new Set(data.map((item) => item.key)),
+    order: data.map((item) => item.key),
     fresh: new Map<string, number>(),
-    changes: 0,
+    shift: 0,
   }))
   const [active, setActive] = useState<number | null>(null)
   if (known.signature !== signature) {
+    const before = new Map(known.order.map((key, at) => [key, known.order.length - 1 - at]))
     const incoming = data
       .map((item, index) => ({ key: item.key, place: last - index }))
-      .filter((item) => !known.keys.has(item.key))
+      .filter((item) => !before.has(item.key))
       .toSorted((a, b) => a.place - b.place)
     const step = Math.min(stagger.item, 0.32 / Math.max(1, incoming.length))
+    // How far the bars that stayed moved: a live window that advanced by one minute moves them one slot left.
+    const stayed = data.findIndex((item) => before.has(item.key))
+    const shift = stayed === -1 ? 0 : last - stayed - before.get(data[stayed]!.key)!
+    // A scrubbed bar that stays keeps the readout as the window moves under it.
+    const scrubbedKey = active === null ? null : known.order[active]
+    const kept =
+      scrubbedKey === undefined || scrubbedKey === null
+        ? -1
+        : data.findIndex((item) => item.key === scrubbedKey)
     setKnown({
       signature,
-      keys: new Set(data.map((item) => item.key)),
+      order: data.map((item) => item.key),
       fresh: new Map(incoming.map((item, rank) => [item.key, rank * step])),
-      changes: known.changes + 1,
+      shift,
     })
-    setActive(null)
+    setActive(kept === -1 ? null : kept)
   }
+  // A new range is announced once, when the period it covers changes; a live window that only moves stays quiet.
+  const [announced, setAnnounced] = useState({ period, text: '' })
+  if (announced.period !== period)
+    setAnnounced({
+      period,
+      text: `${period}. ${averageLabel} ${formatValue(Math.round(average))}${suffix}.`,
+    })
   const revealStep = Math.min(stagger.item, 0.36 / count)
   const index = active === null ? null : Math.min(active, last)
   const scrubbing = index !== null && last >= 0
@@ -588,7 +824,12 @@ export function BarChart({
   const scale = useMotionValue(top)
   const mean = useMotionValue(0)
   const cursor = useMotionValue(0)
-  const frame = useMemo(() => ({ width, unit: unitShare }), [width, unitShare])
+  const drift = useMotionValue(0)
+  const frame = useMemo(() => ({ width, unit: unitShare, drift }), [width, unitShare, drift])
+  // Read by the bars that leave in this change, before their exit starts on the next frame.
+  useLayoutEffect(() => {
+    drift.set(known.shift)
+  }, [drift, known])
 
   // The chart draws in its own pixels; the width is read before paint and followed on resize. Axis labels wait for it, then thin out where they would collide.
   const [plotWidth, setPlotWidth] = useState(0)
@@ -713,12 +954,18 @@ export function BarChart({
 
   const scrubbed = scrubbing ? data[index] : null
   const reading = scrubbed ?? data[last]
-  const valueText = reading ? `${reading.label}: ${formatValue(reading.value)}${suffix}` : 'No data'
-  const highest = data.reduce<BarChartDatum | null>(
+  const partsText = (item: Row) =>
+    lanes.map((lane, at) => `${lane.label} ${formatValue(item.parts[at] ?? 0)}${suffix}`).join(', ')
+  const valueText = reading
+    ? multi
+      ? `${reading.label}: ${partsText(reading)}`
+      : `${reading.label}: ${formatValue(reading.value)}${suffix}`
+    : 'No data'
+  const highest = data.reduce<Row | null>(
     (best, item) => (!best || item.value > best.value ? item : best),
     null,
   )
-  const lowest = data.reduce<BarChartDatum | null>(
+  const lowest = data.reduce<Row | null>(
     (best, item) => (!best || item.value < best.value ? item : best),
     null,
   )
@@ -754,6 +1001,29 @@ export function BarChart({
             reduced={reduced}
           />
         </span>
+        {multi && (
+          <span className="mt-2 flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-sm leading-body">
+            {lanes.map((lane, at) => (
+              <span
+                key={lane.key}
+                className="inline-flex min-w-0 items-baseline gap-[6px]"
+                style={{ '--series': lane.color ?? undefined } as CSSProperties}
+              >
+                <span className="size-2 flex-none -translate-y-px self-center rounded-full bg-(--series)" />
+                <span className="truncate text-ink-2">{lane.label}</span>
+                <span className="font-medium text-ink tabular-nums">
+                  <Roll
+                    text={formatValue(
+                      scrubbed ? (scrubbed.parts[at] ?? 0) : Math.round(laneAverages[at] ?? 0),
+                    )}
+                    direction={trend.valueWay}
+                    reduced={reduced}
+                  />
+                </span>
+              </span>
+            ))}
+          </span>
+        )}
       </div>
       <div
         className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_52px] grid-rows-[auto_26px]"
@@ -785,10 +1055,12 @@ export function BarChart({
             <AnimatePresence initial={false}>
               {data.map((item, at) => (
                 <Bar
-                  key={item.key}
+                  key={`${item.key}:${lanes.length}`}
                   id={item.key}
                   place={last - at}
-                  value={item.value}
+                  parts={item.parts}
+                  lanes={lanes}
+                  layout={layout}
                   delay={known.fresh.get(item.key) ?? at * revealStep}
                   shown={shown}
                   active={index === at}
@@ -915,26 +1187,48 @@ export function BarChart({
           <thead>
             <tr>
               <th scope="col">{categoryLabel}</th>
-              <th scope="col">{label}</th>
+              {multi ? (
+                lanes.map((lane) => (
+                  <th key={lane.key} scope="col">
+                    {lane.label}
+                  </th>
+                ))
+              ) : (
+                <th scope="col">{label}</th>
+              )}
+              {multi && layout === 'stacked' && <th scope="col">{valueLabel}</th>}
             </tr>
           </thead>
           <tbody>
             {data.map((item) => (
               <tr key={item.key}>
                 <th scope="row">{item.label}</th>
-                <td>
-                  {formatValue(item.value)}
-                  {suffix}
-                </td>
+                {multi ? (
+                  lanes.map((lane, at) => (
+                    <td key={lane.key}>
+                      {formatValue(item.parts[at] ?? 0)}
+                      {suffix}
+                    </td>
+                  ))
+                ) : (
+                  <td>
+                    {formatValue(item.value)}
+                    {suffix}
+                  </td>
+                )}
+                {multi && layout === 'stacked' && (
+                  <td>
+                    {formatValue(item.value)}
+                    {suffix}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {known.changes
-          ? `${period}. ${averageLabel} ${formatValue(Math.round(average))}${suffix}.`
-          : ''}
+        {announced.text}
       </p>
     </figure>
   )

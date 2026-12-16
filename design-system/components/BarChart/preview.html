@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=420 -->
+<!-- @dsCard group="Charts" height=880 -->
 <!doctype html>
 <html>
   <head>
@@ -85,6 +85,73 @@
       var minutes = days([58, 47, 12, 9, 64, 51, 42], function (d) {
         return DAYS[d.getUTCDay()].charAt(0)
       })
+      // Entrolytics events per day, stacked by event name.
+      var EVENTS = [
+        { key: 'signup_click', label: 'signup_click' },
+        { key: 'add_to_cart', label: 'add_to_cart' },
+        { key: 'checkout', label: 'checkout' },
+      ]
+      var events = days([34, 31, 18, 15, 33, 36, 35, 38, 34, 19, 16, 37, 39, 36], function (d, i) {
+        return i % 2 === 0 || i === 13 ? d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] : undefined
+      }).map(function (day, i) {
+        var signups = day.value
+        return {
+          key: day.key,
+          label: day.label,
+          axisLabel: day.axisLabel,
+          values: {
+            signup_click: signups,
+            add_to_cart: Math.round(signups * 0.8 - (i % 3)),
+            checkout: Math.round(signups * 0.3 + (i % 4)),
+          },
+        }
+      })
+      // Entrolytics realtime: visitors and pageviews per minute over the last 30 minutes, ending 14:29.
+      var LIVE = [
+        { key: 'visitors', label: 'Visitors' },
+        { key: 'pageviews', label: 'Pageviews' },
+      ]
+      function minute(at) {
+        var m = 14 * 60 + at,
+          text = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
+        var visitors = 3 + ((at * 7) % 5) + (at % 6 === 0 ? 3 : 0)
+        return {
+          key: 'm' + at,
+          label: text,
+          axisLabel: at % 5 === 0 ? text : undefined,
+          values: { visitors: visitors, pageviews: visitors * 2 + ((at * 3) % 4) },
+        }
+      }
+      function Live() {
+        var s = React.useState(29),
+          end = s[0],
+          setEnd = s[1]
+        React.useEffect(function () {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          var id = setInterval(function () {
+            setEnd(function (x) {
+              return x + 1
+            })
+          }, 2400)
+          return function () {
+            clearInterval(id)
+          }
+        }, [])
+        var window30 = []
+        for (var at = end - 29; at <= end; at++) window30.push(minute(at))
+        return h(A.BarChart, {
+          data: window30,
+          series: LIVE,
+          layout: 'grouped',
+          label: 'Live activity',
+          period: 'Last 30 minutes',
+          averageLabel: 'Visitors per minute',
+          valueLabel: 'Visitors',
+          categoryLabel: 'Minute',
+          showAverage: false,
+          height: 140,
+        })
+      }
       function Demo() {
         return h(
           React.Fragment,
@@ -123,6 +190,30 @@
                 height: 140,
               }),
             ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Stacked series · events by name'),
+            h(
+              'div',
+              { className: 'ax-panel ax-wide' },
+              h(A.BarChart, {
+                data: events,
+                series: EVENTS,
+                label: 'Events',
+                period: '8–21 Oct 2026',
+                unit: 'events',
+                averageLabel: 'Events per day',
+                valueLabel: 'Events',
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Grouped series · a live window that slides'),
+            h('div', { className: 'ax-panel ax-narrow' }, h(Live)),
           ),
         )
       }

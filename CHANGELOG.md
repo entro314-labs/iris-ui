@@ -228,6 +228,7 @@
 - `RouteProgress` takes `valueTexts` (`{ loading, loaded }`), its `aria-valuetext` while pending and while completing, for an interface not in English; "Loading" and "Loaded" by default.
 - `SiteFooter` takes `labels` for every word it draws and announces: its landmark names (Footer, Legal, Social), the copyright line, and the newsletter's field label, button, validation, failure and confirmation; without it the footer reads as before.
 - `LineChart` takes `labels` for every word it draws and announces (the all-hidden message, the loading announcement, the slider's name and values, the screen-reader summary, forecast and baseline phrases), given formatted values; without it the chart reads as before.
+- `BarChart` takes `series` and `layout`: each datum then holds `values` by series key, and a bar stacks them (`stacked`, the default: the headline and average read the total) or sets them side by side (`grouped`: they read the first series). A legend under the headline reads every series, and the hidden table has a column for each. When the data moves along by whole bars, as a live window of the last 30 minutes does, the bars that stay glide over, the oldest slides out on the left and the newest grows in on the right; a scrubbed bar keeps its readout, and only a change of `period` is announced.
 
 ### Changed
 

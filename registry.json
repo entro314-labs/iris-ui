@@ -2728,7 +2728,7 @@
       "name": "bar-chart",
       "type": "registry:ui",
       "title": "Bar chart",
-      "description": "Compare one measure across days and scrub any bar for its value.",
+      "description": "Compare one measure, or several stacked or grouped, across days or minutes, and scrub any bar for its value.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
       "meta": { "kind": "component", "group": "Charts", "export": "BarChart", "tags": ["chart", "bar", "data"] },
