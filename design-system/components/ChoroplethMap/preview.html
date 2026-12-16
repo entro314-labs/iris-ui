@@ -1,0 +1,98 @@
+<!-- @dsCard group="Charts" height=500 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ChoroplethMap — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .ax-wide {
+        width: 760px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: visitors of entrolytics.dev by country over the last 7 days.
+      var visitors = [
+        ['GR', 4210],
+        ['DE', 3480],
+        ['US', 2960],
+        ['GB', 1840],
+        ['NL', 1270],
+        ['FR', 1130],
+        ['PL', 980],
+        ['ES', 760],
+        ['IT', 690],
+        ['SE', 520],
+        ['CY', 410],
+        ['CA', 380],
+        ['AT', 340],
+        ['CH', 310],
+        ['BE', 280],
+        ['PT', 240],
+        ['IE', 210],
+        ['RO', 190],
+        ['BG', 170],
+        ['DK', 150],
+        ['NO', 140],
+        ['FI', 120],
+        ['CZ', 110],
+        ['IN', 260],
+        ['BR', 180],
+        ['AU', 160],
+        ['JP', 90],
+        ['TR', 130],
+        ['UA', 100],
+        ['MX', 70],
+      ].map(function (row) {
+        return { id: row[0], value: row[1] }
+      })
+      function Demo() {
+        return h(
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'Visitors by country'),
+          h(
+            'div',
+            { className: 'ax-panel ax-wide' },
+            h(A.ChoroplethMap, {
+              data: visitors,
+              label: 'Visitors by country, last 7 days',
+              unit: 'visitors',
+            }),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

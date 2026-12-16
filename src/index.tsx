@@ -193,6 +193,7 @@ export { GoalTracker } from "./registry/components/goal-tracker/goal-tracker";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { HeatGrid } from "./registry/components/heat-grid/heat-grid";
 export { FunnelChart } from "./registry/components/funnel-chart/funnel-chart";
+export { ChoroplethMap } from "./registry/components/choropleth-map/choropleth-map";
 export { Timeline } from "./registry/components/timeline/timeline";
 export { Timescale, TimescaleViewport, TimescaleHeader, TimescaleTrack, TimescaleRail, TimescaleItem, TimescaleTick, TimescaleMarker, TimescaleDate, TimescaleContent, TimescaleIntroScroll } from "./registry/components/timescale/timescale";
 export { PullQuote } from "./registry/components/pull-quote/pull-quote";

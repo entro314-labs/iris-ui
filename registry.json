@@ -2814,6 +2814,22 @@
       "dir": "src/registry/components/funnel-chart"
     },
     {
+      "name": "choropleth-map",
+      "type": "registry:ui",
+      "title": "Choropleth map",
+      "description": "One measure by country on a world map that ships as path data, with zoom, drag to pan, a readout that follows the pointer and keyboard reading from the largest value.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "ChoroplethMap",
+        "tags": ["chart", "map", "country", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/choropleth-map"
+    },
+    {
       "name": "timeline",
       "type": "registry:ui",
       "title": "Timeline",

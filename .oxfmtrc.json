@@ -76,6 +76,8 @@
     "design-system/tokens.json",
     "src/styles/tokens.css",
     "src/index.tsx",
+    "scripts/geo/*.json",
+    "src/registry/components/choropleth-map/world.ts",
     "AGENTS.md"
   ],
   // ─── Import sorting ───────────────────────────────────────────────────────
