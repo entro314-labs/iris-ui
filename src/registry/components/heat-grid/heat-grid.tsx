@@ -4,6 +4,7 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue } from 'mot
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from 'react'
 
+import { AmbientLight } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -89,6 +90,17 @@ const heat = (share: number) =>
   share === 0
     ? 'var(--heat-0)'
     : `color-mix(in oklab, var(--accent) ${Math.round(share * 100)}%, var(--heat-0))`
+/**
+ * Aurora: a cell is lit from its top-left corner, the more the higher its value, so strong values
+ * read as light and weak ones recede into the surface. The fill stays a plain colour underneath, so
+ * a recolour still transitions.
+ */
+const sheen = (share: number) =>
+  share === 0
+    ? 'none'
+    : `radial-gradient(120% 90% at 30% 0%, color-mix(in oklab, white ${Math.round(share * 18)}%, transparent), transparent 70%)`
+/** How much a cell glows, from 0 to 1: only the upper part of the ramp does. */
+const glowOf = (share: number) => clamp((share - 0.4) / 0.6, 0, 1).toFixed(2)
 
 interface Cell {
   row: number
@@ -251,10 +263,12 @@ export function HeatGrid({
     <div
       ref={rootRef}
       className={cn(
-        'relative grid min-w-0 gap-3 text-ink [--heat-0:color-mix(in_oklab,var(--ink)_6.5%,var(--surface))]',
+        // The glow is subtle on a light surface and stronger on a dark one.
+        'relative isolate grid min-w-0 gap-3 text-ink [--aurora-glow:45%] [--heat-0:color-mix(in_oklab,var(--ink)_6.5%,var(--surface))] dark:[--aurora-glow:100%]',
         className,
       )}
     >
+      <AmbientLight hues={['var(--accent)']} className="-z-1" />
       <div className="m-[-6px] scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px]">
         {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves to the cells through a roving tabindex, per the ARIA grid pattern */}
         <div
@@ -263,7 +277,7 @@ export function HeatGrid({
           aria-label={label}
           aria-readonly="true"
           aria-describedby={`${id}-keys`}
-          className="group/grid grid min-w-max gap-(--gap) outline-none sm:min-w-0"
+          className="group/grid isolate grid min-w-max gap-(--gap) outline-none sm:min-w-0"
           style={
             {
               '--gap': showValues ? '4px' : '3px',
@@ -346,13 +360,15 @@ export function HeatGrid({
                     data-active={(active?.row === at && active.col === col) || undefined}
                     className={cn(
                       // tokens-allow: the 320ms recolor and 360ms reveal are the diagonal wave's choreography
-                      'relative grid h-(--cell-h) min-w-0 cursor-default place-items-center rounded-[min(6px,calc(var(--cell-h)*0.28))] text-xs font-medium tabular-nums outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay),outline-color_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:transform-[scale(.6)] group-data-[reveal=hidden]/grid:opacity-0 focus-visible:outline-accent data-active:outline-[color-mix(in_oklab,var(--ink)_55%,transparent)] motion-reduce:transform-none motion-reduce:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)]',
+                      'relative grid h-(--cell-h) min-w-0 cursor-default place-items-center rounded-[min(6px,calc(var(--cell-h)*0.28))] text-xs font-medium tabular-nums outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay),outline-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:transform-[scale(.6)] group-data-[reveal=hidden]/grid:opacity-0 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:shadow-[0_0_calc(var(--glow)*9px)_calc(var(--glow)*1px)_color-mix(in_oklab,var(--accent)_calc(var(--glow)*var(--aurora-glow)*0.7),transparent)] before:content-[""] before:[transition:box-shadow_320ms_var(--ease-standard)_var(--delay)] focus-visible:outline-accent data-active:z-1 data-active:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_20%,transparent),0_0_14px_color-mix(in_oklab,var(--accent)_calc(var(--aurora-glow)*0.5),transparent)] data-active:outline-[color-mix(in_oklab,var(--ink)_55%,transparent)] motion-reduce:transform-none motion-reduce:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:before:[transition:none]',
                       share > 0.62 ? 'text-on-accent' : 'text-ink-2',
                     )}
                     style={
                       {
                         '--delay': `${((at + col) * waveStep).toFixed(3)}s`,
+                        '--glow': glowOf(share),
                         backgroundColor: value === null ? 'transparent' : heat(share),
+                        backgroundImage: sheen(share),
                       } as CSSProperties
                     }
                   >
@@ -381,7 +397,10 @@ export function HeatGrid({
               <span
                 key={step}
                 className="size-[11px] rounded-mark"
-                style={{ backgroundColor: heat(step === 0 ? 0 : 0.12 + 0.88 * step) }}
+                style={{
+                  backgroundColor: heat(step === 0 ? 0 : 0.12 + 0.88 * step),
+                  backgroundImage: sheen(step === 0 ? 0 : 0.12 + 0.88 * step),
+                }}
               />
             ))}
           </span>

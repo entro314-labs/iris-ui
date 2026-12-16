@@ -13,6 +13,7 @@ import {
 import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 
+import { AmbientLight } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -93,6 +94,13 @@ const heat = (share: number) =>
   share === 0
     ? 'var(--map-0)'
     : `color-mix(in oklab, var(--accent) ${Math.round(share * 100)}%, var(--map-0))`
+/** As in HeatGrid: a swatch lit from its top-left corner, the more the higher its value. */
+const sheen = (share: number) =>
+  share === 0
+    ? 'none'
+    : `radial-gradient(120% 90% at 30% 0%, color-mix(in oklab, white ${Math.round(share * 18)}%, transparent), transparent 70%)`
+/** How much a country glows, from 0 to 1: only the upper part of the ramp does. */
+const glowOf = (share: number) => clamp((share - 0.3) / 0.7, 0, 1)
 
 const subscribeNothing = () => () => {}
 /**
@@ -131,6 +139,8 @@ export function ChoroplethMap({
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const reduced = useReducedMotionSafe()
   const id = useId()
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `cm${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.25 })
@@ -345,6 +355,12 @@ export function ChoroplethMap({
   }
 
   const shown = inView || reduced
+  /** The countries with data, drawn again for their glow beneath and their light above. */
+  const litShapes = WORLD_SHAPES.flatMap((shape) => {
+    const value = shape.id ? values.get(shape.id) : undefined
+    const share = value === undefined ? 0 : shareOf(value, range)
+    return share > 0 && shape.id ? [{ shape: { id: shape.id, d: shape.d }, share }] : []
+  })
   const valueText = keyed
     ? `${keyed.name}: ${format(keyed.value)}${suffix}, ${cursor! + 1} of ${drawn.length}`
     : label
@@ -356,14 +372,15 @@ export function ChoroplethMap({
     <div
       ref={rootRef}
       className={cn(
-        'relative grid min-w-0 gap-3 text-ink [--map-0:color-mix(in_oklab,var(--ink)_7%,var(--surface))]',
+        // The glow is subtle on a light surface and stronger on a dark one.
+        'relative grid min-w-0 gap-3 text-ink [--aurora-glow:45%] [--map-0:color-mix(in_oklab,var(--ink)_7%,var(--surface))] dark:[--aurora-glow:100%]',
         className,
       )}
     >
       {/* The zoom controls sit beside the map, not inside it, so they are not part of the slider and their shadow is not clipped. */}
       <div className="relative min-w-0">
         <div
-          className="relative overflow-hidden rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="relative isolate overflow-hidden rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           style={{ aspectRatio: `${WORLD_WIDTH} / ${WORLD_HEIGHT}` }}
           role="slider"
           tabIndex={0}
@@ -377,6 +394,7 @@ export function ChoroplethMap({
           onKeyDown={onKeyDown}
           onBlur={() => setCursor(null)}
         >
+          <AmbientLight hues={['var(--accent)']} className="-z-1" />
           <motion.svg
             ref={svgRef}
             className={cn(
@@ -394,6 +412,43 @@ export function ChoroplethMap({
               if (event.pointerType === 'mouse' && !drag.current) setPointed(null)
             }}
           >
+            <defs>
+              {/* The blur runs over the whole world rather than each shape's box, so a small country's glow is never cut square. It thins as the map zooms, so the glow keeps its size on screen. */}
+              <filter
+                id={`${uid}-glow`}
+                filterUnits="userSpaceOnUse"
+                x={-40}
+                y={-40}
+                width={WORLD_WIDTH + 80}
+                height={WORLD_HEIGHT + 80}
+              >
+                <feGaussianBlur stdDeviation={5 / zoom} />
+              </filter>
+              <linearGradient id={`${uid}-sheen`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset={0} stopColor="white" stopOpacity={0.24} />
+                <stop offset={0.65} stopColor="white" stopOpacity={0} />
+              </linearGradient>
+              <mask
+                id={`${uid}-unlit`}
+                maskUnits="userSpaceOnUse"
+                x={-40}
+                y={-40}
+                width={WORLD_WIDTH + 80}
+                height={WORLD_HEIGHT + 80}
+              >
+                <rect
+                  x={-40}
+                  y={-40}
+                  width={WORLD_WIDTH + 80}
+                  height={WORLD_HEIGHT + 80}
+                  fill="white"
+                />
+                {litShapes.map(({ shape }) => (
+                  <path key={shape.id} d={shape.d} fill="black" />
+                ))}
+              </mask>
+            </defs>
+            {/* Aurora: the countries with data glow over the sea and the empty land around them, but never over a lit neighbour (the mask cuts them out), and light falls on each from above, the more the higher its value. Every country stays one element, so its fill always transitions. */}
             <g className="group/map" data-reveal={shown ? 'shown' : 'hidden'}>
               {WORLD_SHAPES.map((shape) => {
                 const value = shape.id ? values.get(shape.id) : undefined
@@ -417,13 +472,49 @@ export function ChoroplethMap({
                   />
                 )
               })}
+              <g
+                className="pointer-events-none [transition:opacity_var(--duration-considered)_var(--ease-standard)] motion-reduce:transition-none"
+                mask={`url(#${uid}-unlit)`}
+                style={{ opacity: shown ? 1 : 0 }}
+              >
+                <g
+                  filter={`url(#${uid}-glow)`}
+                  style={{ opacity: 'calc(var(--aurora-glow) * 0.6)' }}
+                >
+                  {litShapes.map(({ shape, share }) => (
+                    <path
+                      key={shape.id}
+                      d={shape.d}
+                      style={{ fill: 'var(--accent)' }}
+                      fillOpacity={glowOf(share)}
+                    />
+                  ))}
+                </g>
+              </g>
+              <g
+                className="pointer-events-none [transition:opacity_var(--duration-considered)_var(--ease-standard)] motion-reduce:transition-none"
+                style={{ opacity: shown ? 1 : 0 }}
+              >
+                {litShapes.map(({ shape, share }) => (
+                  <path key={shape.id} d={shape.d} fill={`url(#${uid}-sheen)`} opacity={share} />
+                ))}
+              </g>
             </g>
-            {/* The country read out is drawn again on top, so its outline is never hidden under a neighbour's. */}
+            {/* The country read out is drawn again on top, so its outline is never hidden under a neighbour's, with a soft halo of light around it. */}
             {activeShape && (
-              <path
-                d={activeShape.d}
-                className="pointer-events-none fill-none stroke-ink [stroke-width:1.5] [vector-effect:non-scaling-stroke]"
-              />
+              <>
+                <path
+                  d={activeShape.d}
+                  className="pointer-events-none fill-none stroke-accent"
+                  filter={`url(#${uid}-glow)`}
+                  strokeWidth={4 / zoom}
+                  style={{ opacity: 'calc(var(--aurora-glow) * 0.65)' }}
+                />
+                <path
+                  d={activeShape.d}
+                  className="pointer-events-none fill-none stroke-ink [stroke-width:1.5] [vector-effect:non-scaling-stroke]"
+                />
+              </>
             )}
           </motion.svg>
         </div>
@@ -480,7 +571,10 @@ export function ChoroplethMap({
               <span
                 key={step}
                 className="size-[11px] rounded-mark"
-                style={{ backgroundColor: heat(step === 0 ? 0 : 0.12 + 0.88 * step) }}
+                style={{
+                  backgroundColor: heat(step === 0 ? 0 : 0.12 + 0.88 * step),
+                  backgroundImage: sheen(step === 0 ? 0 : 0.12 + 0.88 * step),
+                }}
               />
             ))}
           </span>

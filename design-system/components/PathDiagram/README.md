@@ -38,5 +38,6 @@ h(PathDiagram, {
 
 - Layout: from 560px of its own width the paths sit side by side, the branches fork from a trunk above the start and meet in a trunk under the goal. Below that the paths stack on a single spine with a short branch to each card.
 - Motion: the connectors draw segment by segment from the start up to the goal the first time the diagram scrolls into view. With reduced motion they are drawn from the start. Server rendered connectors draw on their own after 2.4s if scripts are late. The nodes and cards never move.
+- Style: Aurora (see `@/lib/aurora`): each coloured connector is a ribbon of light, a soft glow in its tone under the crisp line; neutral paths and the shared trunk stay plain grey. The goal shines with a soft halo, icon discs and the start are lit from above, and each card takes a faint light of its tone along the top. The glow is subtle in light mode and stronger in dark.
 - Accessibility: the diagram is a `figure` named by `label`, the paths an ordered list of cards; the connectors and icon discs are hidden from assistive technology. Path tone colours only the branch and icon; the title names the path.
 - Reads `--ink`, `--page`, `--line-strong`, `--surface`, `--inset` and the tone colours with their `-tint`s.

@@ -20,6 +20,7 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
+import { AURORA_HUES } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -146,15 +147,17 @@ const reveal = physical({ visualDuration: 0.9, bounce: 0 })
 const glide = physical(spring.snappy, 0.01)
 const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: 0.01 }
 /**
- * Top level branches take the four series hues in order; a fifth and beyond stay neutral rather
- * than reuse a hue.
+ * Top level branches take the four series hues in Aurora order; a fifth and beyond stay neutral
+ * rather than reuse a hue. Aurora: every tile carries the same faint sheen of light from its top
+ * edge, so the shade that encodes the colour measure still compares across tiles.
  */
 const TILE =
-  'group/tile invisible absolute top-0 left-0 flex cursor-pointer flex-col gap-px overflow-hidden rounded-chip bg-(--fill) px-2 py-[6px] text-ink will-change-[transform,width,height] [transition:background-color_var(--duration-considered)_var(--ease-standard),color_var(--duration-considered)_var(--ease-standard),filter_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] data-[level=2]:px-[7px] data-[level=2]:py-[5px] motion-reduce:transition-none'
+  'group/tile invisible absolute top-0 left-0 flex cursor-pointer flex-col gap-px overflow-hidden rounded-chip bg-(--fill) bg-[linear-gradient(170deg,color-mix(in_oklab,white_12%,transparent),transparent_45%)] px-2 py-[6px] text-ink will-change-[transform,width,height] [transition:background-color_var(--duration-considered)_var(--ease-standard),color_var(--duration-considered)_var(--ease-standard),filter_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] data-[level=2]:px-[7px] data-[level=2]:py-[5px] motion-reduce:transition-none'
 const BRANCH =
   'data-[level=1]:cursor-zoom-in data-[level=1]:flex-row data-[level=1]:items-baseline data-[level=1]:justify-between data-[level=1]:gap-2 data-[level=1]:rounded-control data-[level=1]:bg-[color-mix(in_oklab,var(--hue)_9%,var(--surface))] data-[level=1]:px-2 data-[level=1]:py-[3px]'
+const PALETTE = [...AURORA_HUES, 'var(--series-3)'] as const
 const hueOf = (index: number) =>
-  index < 0 ? 'var(--series-1)' : index < 4 ? `var(--series-${index + 1})` : 'var(--ink)'
+  index < 0 ? PALETTE[0] : index < PALETTE.length ? (PALETTE[index] ?? PALETTE[0]) : 'var(--ink)'
 const GAP = 2,
   PAD = 3,
   HEADER = 22,
@@ -664,7 +667,11 @@ export function Treemap({
   return (
     <figure
       ref={figure}
-      className={cn('m-0 grid min-w-0 gap-3 font-body tracking-body text-ink', className)}
+      className={cn(
+        // The glow is subtle on a light surface and stronger on a dark one.
+        'm-0 grid min-w-0 gap-3 font-body tracking-body text-ink [--aurora-glow:45%] dark:[--aurora-glow:100%]',
+        className,
+      )}
       aria-label={label}
     >
       {/* Breadcrumb on the left, the total of what fills the view on the right. The trail is pulled back by the crumb padding, so the first label lines up with the tiles. */}
@@ -771,12 +778,14 @@ export function Treemap({
               className={cn(
                 TILE,
                 isBranch && BRANCH,
-                active === node.id && 'shadow-[inset_0_0_0_2px_var(--ink)]',
+                // Aurora: the tile read out and the group it belongs to light up from inside in their hue.
+                active === node.id &&
+                  'shadow-[inset_0_0_0_2px_var(--ink),inset_0_0_18px_color-mix(in_oklab,var(--hue)_calc(var(--aurora-glow)*0.6),transparent)]',
                 selected === node.id &&
                   active !== node.id &&
                   'shadow-[inset_0_0_0_2px_var(--accent)]',
                 lineage &&
-                  'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_70%,transparent)]',
+                  'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_70%,transparent),inset_0_0_24px_color-mix(in_oklab,var(--hue)_calc(var(--aurora-glow)*0.45),transparent)]',
                 activeNode &&
                   focusTop !== null &&
                   top !== null &&

@@ -20,6 +20,7 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
+import { AURORA_HUES } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -34,8 +35,8 @@ export interface WaffleCategory {
   /** Raw amount. Shares are computed from the total; negatives count as zero. */
   value: number
   /**
-   * Any CSS color. Defaults to the first series for accentKey, the supporting series for the next
-   * three, then neutral steps.
+   * Any CSS color. Defaults to the Aurora hues: the first series for accentKey, then the fourth,
+   * second and third series for the next three, then neutral steps.
    */
   color?: string
 }
@@ -86,9 +87,10 @@ type Pointer = { key: string; slot: number } | null
 const { spring } = motionTokens
 const GAP = 3
 /**
- * AccentKey takes the first series and the next three categories the supporting series. Anything
- * past that falls back to neutral steps that alternate in lightness.
+ * AccentKey takes the first Aurora hue and the next three categories the rest, in Aurora order.
+ * Anything past that falls back to neutral steps that alternate in lightness.
  */
+const PALETTE = [...AURORA_HUES, 'var(--series-3)'] as const
 const SHADES = [40, 20, 30, 14]
 /**
  * A second, colour-free channel: neutral categories cycle through square, round, and framed cells,
@@ -282,12 +284,12 @@ export function WaffleChart({
       item = data[index]
     if (!item) return 'transparent'
     if (item.color) return item.color
-    if (key === accent) return 'var(--series-1)'
+    if (key === accent) return PALETTE[0]
     const rank = data
       .filter((entry) => entry.key !== accent)
       .findIndex((entry) => entry.key === key)
     return rank < 3
-      ? `var(--series-${rank + 2})`
+      ? (PALETTE[rank + 1] ?? PALETTE[0])
       : `color-mix(in oklab, var(--ink) ${SHADES[(rank - 3) % SHADES.length]}%, var(--surface))`
   }
 
@@ -410,7 +412,11 @@ export function WaffleChart({
   return (
     <figure
       ref={figure}
-      className={cn('@container relative m-0 min-w-0 font-body tracking-body text-ink', className)}
+      className={cn(
+        // The glow is subtle on a light surface and stronger on a dark one.
+        '@container relative m-0 min-w-0 font-body tracking-body text-ink [--aurora-glow:45%] dark:[--aurora-glow:100%]',
+        className,
+      )}
       aria-label={label}
       data-legend={legend || undefined}
     >
@@ -464,14 +470,18 @@ export function WaffleChart({
                   <motion.span
                     key={cell.id}
                     className={cn(
+                      // Aurora: a sheen of light across every cell; the active category glows in its own colour.
                       // tokens-allow: the corner scales with the cell and morphs to the round shape's 50%
-                      'absolute top-0 left-0 rounded-[22%] bg-(--cell) shadow-[var(--inner),var(--outer)] will-change-transform [--inner:0_0_0_0_transparent] [--outer:0_0_0_0_transparent] [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),box-shadow_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                      'absolute top-0 left-0 rounded-[22%] bg-(--cell) bg-[linear-gradient(160deg,color-mix(in_oklab,white_24%,transparent),transparent_58%)] shadow-[var(--inner),var(--outer)] will-change-transform [--inner:0_0_0_0_transparent] [--outer:0_0_0_0_transparent] [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),box-shadow_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
                       cellShape[shapeOf(cell.key)!],
                       active &&
                         !on &&
                         'opacity-26! [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-standard)_var(--ease-standard)]',
+                      on &&
+                        pointer?.slot !== cell.slot &&
+                        '[--outer:0_0_10px_color-mix(in_oklab,var(--cell)_calc(var(--aurora-glow)*0.6),transparent)]',
                       pointer?.slot === cell.slot &&
-                        '[--outer:0_0_0_2px_var(--surface),0_0_0_3.5px_color-mix(in_oklab,var(--ink)_55%,transparent)]',
+                        '[--outer:0_0_0_2px_var(--surface),0_0_0_3.5px_color-mix(in_oklab,var(--ink)_55%,transparent),0_0_14px_color-mix(in_oklab,var(--cell)_calc(var(--aurora-glow)*0.7),transparent)]',
                     )}
                     aria-hidden="true"
                     data-on={on || undefined}

@@ -58,4 +58,5 @@ h(HeatGrid, {
 - Motion: cells fade and grow in on a diagonal wave the first time the grid is seen, and recolor along the same wave when values change. Reduced motion fades them in place.
 - A value above the low end of the domain always takes a visible tint, so a little never reads as none.
 - Narrow containers scroll the grid sideways instead of squeezing cells.
+- Style: Aurora (see `@/lib/aurora`): each cell is lit from its top-left corner, the more the higher its value, and the upper part of the ramp glows softly in the accent from beneath the grid, so strong values read as light and weak ones recede. The cell read out takes a halo of light, and a faint wash of the accent lights the grid from below. The ramp itself is unchanged, so it stays monotone; the glow is subtle in light mode and stronger in dark.
 - Reads `--accent`, `--ink`, `--surface`, `--on-accent`, the `--tooltip-*` colors and `--line-strong`.

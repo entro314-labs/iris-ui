@@ -61,4 +61,5 @@ h(Treemap, {
 - Keyboard: arrow keys move to the nearest tile in that direction, Home/End go to the first or last tile, Enter/Space zooms in (or, on a leaf with `onSelect`, chooses it), Escape/Backspace zooms out one level.
 - Accessibility: tiles form a focusable group; the breadcrumb is a `nav` marking the current level; a polite live region announces path, value, share of parent and shading; a hidden table lists every node.
 - Small tiles hide their labels; they are still reachable by hover, keyboard and the hidden table.
-- Use stable ids so a new size measure morphs tiles instead of rebuilding them. Colours come from `--series-1…4`. Comfortable up to a few hundred nodes.
+- Use stable ids so a new size measure morphs tiles instead of rebuilding them. Colours come from `--series-1…4`, in Aurora order (1, 4, 2, 3). Comfortable up to a few hundred nodes.
+- Style: Aurora (see `@/lib/aurora`): every tile carries the same faint sheen of light from its top edge, so the shade that encodes the colour measure still compares across tiles. The tile read out and the top-level group it belongs to light up from inside in their hue; the glow is subtle in light mode and stronger in dark.
