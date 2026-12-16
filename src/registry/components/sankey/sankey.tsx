@@ -11,6 +11,7 @@ import {
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
+import { AURORA_HUES, AmbientLight, GlowFilter, GLOW_OPACITY } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -83,7 +84,7 @@ const NODE_WIDTH = 10,
   NODE_GAP = 14,
   LABEL_ROOM = 132,
   EXIT_SPAN = 0.42
-const PALETTE = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)']
+const PALETTE = [...AURORA_HUES, 'var(--series-3)']
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 const subscribeNothing = () => () => {}
@@ -463,7 +464,8 @@ export function Sankey({
   const readingOrder = diagram.nodes.toSorted((a, b) => a.column - b.column || a.y - b.y)
 
   return (
-    <div ref={rootRef} className={cn('relative grid min-w-0 text-ink', className)}>
+    <div ref={rootRef} className={cn('relative isolate grid min-w-0 text-ink', className)}>
+      <AmbientLight hues={AURORA_HUES} className="-z-1" />
       <div
         ref={plotRef}
         // One tab stop that reads the nodes in turn, as the other Iris charts' scrubbers do.
@@ -507,6 +509,7 @@ export function Sankey({
           }}
         >
           <defs>
+            <GlowFilter id={`${id}-glow`} blur={8} />
             {diagram.links.map((link, at) => (
               <linearGradient
                 key={link.key}
@@ -542,6 +545,28 @@ export function Sankey({
             </clipPath>
           </defs>
           <g clipPath={`url(#${id}-reveal)`}>
+            {/* Aurora: the flow glows beneath itself, brighter along a traced path. */}
+            <g
+              filter={`url(#${id}-glow)`}
+              opacity={traced ? GLOW_OPACITY : GLOW_OPACITY * 0.55}
+              aria-hidden="true"
+            >
+              {diagram.links.map((link, at) =>
+                isLit(link.key) ? (
+                  <path
+                    key={link.key}
+                    d={bandPath(
+                      link.source.x + NODE_WIDTH,
+                      link.sy,
+                      link.target.x,
+                      link.ty,
+                      link.width,
+                    )}
+                    fill={`url(#${id}-g-${at})`}
+                  />
+                ) : null,
+              )}
+            </g>
             {diagram.links.map((link, at) => {
               const d = bandPath(
                 link.source.x + NODE_WIDTH,
@@ -559,7 +584,7 @@ export function Sankey({
                   fill={`url(#${id}-g-${at})`}
                   className="cursor-default transition-opacity duration-fast ease-standard motion-reduce:transition-none"
                   initial={false}
-                  animate={{ d, opacity: lit ? (traced ? 0.62 : 0.34) : 0.08 }}
+                  animate={{ d, opacity: lit ? (traced ? 0.72 : 0.42) : 0.08 }}
                   transition={{ d: transitionFor(0), opacity: { duration: duration.fast } }}
                 />
               )
@@ -594,10 +619,23 @@ export function Sankey({
             const exits = node.column < diagram.last ? Math.max(0, node.inflow - node.outflow) : 0
             return (
               <g key={node.id} data-kind="node" data-key={node.id} className="cursor-default">
+                {/* A traced node glows behind itself. */}
+                {lit && traced && shown && (
+                  <rect
+                    x={node.x - 2}
+                    y={node.y}
+                    width={NODE_WIDTH + 4}
+                    height={node.h}
+                    rx={NODE_WIDTH / 2 + 2}
+                    style={{ fill: node.color }}
+                    filter={`url(#${id}-glow)`}
+                    opacity={GLOW_OPACITY}
+                  />
+                )}
                 <motion.rect
                   x={node.x}
                   width={NODE_WIDTH}
-                  rx={3}
+                  rx={NODE_WIDTH / 2}
                   style={{ fill: node.color }}
                   initial={{ y: node.y + node.h / 2, height: 0, opacity: 0 }}
                   animate={

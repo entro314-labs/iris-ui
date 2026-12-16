@@ -49,4 +49,4 @@ h(Sankey, {
 - Pointing at a node traces every path through it, upstream and downstream; pointing at a link reads its value and its share of the source. The rest steps back.
 - Keyboard: one tab stop. Up and down move within a step, left and right follow the strongest link, Home and End go to the first and last node, Escape clears the readout. A hidden table lists every link.
 - Motion: the flow sweeps in from the left the first time it is seen and nodes grow from their middle, column by column; new data morphs bands and nodes to their places. Reduced motion shows it at once.
-- Colours: the series palette by a node's place in its column, or `color`; a band fades from its source's colour to its target's.
+- Style: Aurora (see `@/lib/aurora`): the flow glows beneath itself, brighter along a traced path, nodes are capsules of light, and the Aurora hues colour nodes by their place in a column (or `color`); a band fades from its source's colour to its target's.
