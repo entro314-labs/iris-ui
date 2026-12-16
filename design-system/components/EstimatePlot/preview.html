@@ -1,0 +1,96 @@
+<!-- @dsCard group="Charts" height=330 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>EstimatePlot — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        width: 620px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: signup experiments on entrolytics.dev, lift in signups over control with 95% intervals (composed).
+      var variants = [
+        {
+          key: 'short',
+          label: 'Shorter signup form',
+          detail: 'n = 4,210',
+          value: 4.2,
+          low: 1.1,
+          high: 7.3,
+        },
+        {
+          key: 'social',
+          label: 'Sign in with GitHub first',
+          detail: 'n = 4,180',
+          value: 1.6,
+          low: -1.4,
+          high: 4.6,
+        },
+        {
+          key: 'trial',
+          label: 'Trial copy on pricing',
+          detail: 'n = 3,960',
+          value: -0.8,
+          low: -3.9,
+          high: 2.3,
+        },
+        {
+          key: 'banner',
+          label: 'Cookie-free banner',
+          detail: 'n = 4,050',
+          value: -3.4,
+          low: -6.2,
+          high: -0.6,
+        },
+      ]
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          'div',
+          { className: 'ax-col' },
+          h('span', { className: 'ax-label' }, 'A/B test results against control'),
+          h(
+            'div',
+            { className: 'ax-panel' },
+            h(A.EstimatePlot, {
+              estimates: variants,
+              label: 'Lift in signups over control',
+              unit: '%',
+              referenceLabel: 'Control',
+            }),
+          ),
+        ),
+      )
+    </script>
+  </body>
+</html>

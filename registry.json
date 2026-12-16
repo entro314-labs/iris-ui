@@ -2846,6 +2846,22 @@
       "dir": "src/registry/components/box-plot"
     },
     {
+      "name": "estimate-plot",
+      "type": "registry:ui",
+      "title": "Estimate plot",
+      "description": "Point estimates with their intervals against a reference line, such as A/B test lifts over control, each with a verdict: better, worse or unclear.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "EstimatePlot",
+        "tags": ["chart", "experiment", "confidence", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/estimate-plot"
+    },
+    {
       "name": "scatter-plot",
       "type": "registry:ui",
       "title": "Scatter plot",
