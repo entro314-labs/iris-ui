@@ -194,6 +194,7 @@ export { GoalTracker } from "./registry/components/goal-tracker/goal-tracker";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { HeatGrid } from "./registry/components/heat-grid/heat-grid";
 export { Histogram } from "./registry/components/histogram/histogram";
+export { ScatterPlot } from "./registry/components/scatter-plot/scatter-plot";
 export { FunnelChart } from "./registry/components/funnel-chart/funnel-chart";
 export { Sankey } from "./registry/components/sankey/sankey";
 export { ChoroplethMap } from "./registry/components/choropleth-map/choropleth-map";

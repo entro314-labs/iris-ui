@@ -1,0 +1,130 @@
+<!-- @dsCard group="Charts" height=460 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ScatterPlot — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        width: 440px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: features by the share of active users who use them (adoption) and uses per user per week.
+      var features = [
+        ['Dashboards', 92, 6.1, 4200],
+        ['Funnels', 48, 2.4, 2210],
+        ['Retention', 31, 1.6, 1420],
+        ['Journeys', 22, 3.9, 1010],
+        ['Segments', 38, 4.6, 1750],
+        ['Goals', 64, 1.2, 2940],
+        ['Exports', 12, 0.6, 550],
+        ['Webhooks', 9, 5.2, 410],
+        ['Boards', 27, 2.9, 1240],
+        ['Pixels', 6, 1.1, 280],
+      ].map(function (f) {
+        return { key: f[0], label: f[0], x: f[1], y: f[2], size: f[3] }
+      })
+      // Landing pages: sessions against bounce rate, by source.
+      var pages = [
+        ['/', 4210, 38, 'organic'],
+        ['/pricing', 1840, 29, 'organic'],
+        ['/blog/cookieless-analytics', 1320, 71, 'social'],
+        ['/docs', 1620, 22, 'organic'],
+        ['/blog', 1140, 58, 'social'],
+        ['/signup', 710, 18, 'paid'],
+        ['/compare/ga4', 960, 44, 'paid'],
+        ['/changelog', 390, 35, 'organic'],
+        ['/about', 220, 52, 'social'],
+      ].map(function (p) {
+        return { key: p[0], label: p[0], x: p[1], y: p[2], series: p[3] }
+      })
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Bubbles · quadrants at the medians'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.ScatterPlot, {
+                points: features,
+                label: 'Feature adoption against frequency',
+                xLabel: 'Adoption',
+                yLabel: 'Uses per week',
+                sizeLabel: 'Users',
+                formatX: function (v) {
+                  return Math.round(v) + '%'
+                },
+                quadrants: {
+                  x: 'median',
+                  y: 'median',
+                  labels: ['Niche', 'Core', 'Unused', 'Casual'],
+                },
+                labelPoints: 4,
+                height: 300,
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Series · named outliers'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.ScatterPlot, {
+                points: pages,
+                series: [
+                  { key: 'organic', label: 'Organic' },
+                  { key: 'social', label: 'Social' },
+                  { key: 'paid', label: 'Paid' },
+                ],
+                label: 'Landing pages by sessions and bounce rate',
+                xLabel: 'Sessions',
+                yLabel: 'Bounce rate',
+                formatY: function (v) {
+                  return Math.round(v) + '%'
+                },
+                labelPoints: 3,
+                height: 300,
+              }),
+            ),
+          ),
+        ),
+      )
+    </script>
+  </body>
+</html>

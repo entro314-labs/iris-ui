@@ -2830,6 +2830,22 @@
       "dir": "src/registry/components/histogram"
     },
     {
+      "name": "scatter-plot",
+      "type": "registry:ui",
+      "title": "Scatter plot",
+      "description": "Two measures per point, with bubble sizes for a third, labelled quadrants, named outliers, drag-to-zoom and a readout that tracks the nearest point.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "ScatterPlot",
+        "tags": ["chart", "scatter", "bubble", "correlation", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/scatter-plot"
+    },
+    {
       "name": "funnel-chart",
       "type": "registry:ui",
       "title": "Funnel chart",
