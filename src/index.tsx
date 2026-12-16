@@ -193,6 +193,7 @@ export { BarList } from "./registry/components/bar-list/bar-list";
 export { GoalTracker } from "./registry/components/goal-tracker/goal-tracker";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { HeatGrid } from "./registry/components/heat-grid/heat-grid";
+export { Histogram } from "./registry/components/histogram/histogram";
 export { FunnelChart } from "./registry/components/funnel-chart/funnel-chart";
 export { Sankey } from "./registry/components/sankey/sankey";
 export { ChoroplethMap } from "./registry/components/choropleth-map/choropleth-map";

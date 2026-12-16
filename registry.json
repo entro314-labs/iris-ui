@@ -2814,6 +2814,22 @@
       "dir": "src/registry/components/heat-grid"
     },
     {
+      "name": "histogram",
+      "type": "registry:ui",
+      "title": "Histogram",
+      "description": "The spread of one measure in bins, with median and percentile markers, verdict bands such as Core Web Vitals thresholds, a log scale for skewed values and a scrubber that reads any bin.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Histogram",
+        "tags": ["chart", "distribution", "percentiles", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/histogram"
+    },
+    {
       "name": "funnel-chart",
       "type": "registry:ui",
       "title": "Funnel chart",
