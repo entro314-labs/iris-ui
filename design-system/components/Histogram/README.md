@@ -1,6 +1,6 @@
 # Histogram
 
-The spread of one measure in bins, with median and percentile markers, verdict bands such as Core Web Vitals thresholds, and a scrubber that reads any bin.
+The spread of one measure as a glowing form through its bins, with median and percentile markers, verdict bands such as Core Web Vitals thresholds whose colours sweep across it, and a scrubber that lights any bin.
 
 ## When to use
 
@@ -48,5 +48,6 @@ h(Histogram, {
 
 - Scrubbing a bin reads its count, its range, its share of all values and the share at or below it, so "how many load in under 2.5 s" is one hover away.
 - Keyboard: the plot is a slider; arrow keys move between bins, Home and End go to the ends, Escape returns to the headline. A hidden table lists every bin.
-- Motion: bars grow from the baseline left to right on first view and spring to new counts; markers slide to new values. Reduced motion shows changes at once.
+- Style: Aurora (see `@/lib/aurora`): a smooth form that never overshoots its bins, layered and dissolving into the surface, a glow under its outline, and hues that sweep across the verdict bands.
+- Motion: the form rises from the baseline on first view and morphs to new counts; markers slide along it. Reduced motion shows changes at once.
 - Reads `--accent`, `--green`, `--orange`, `--red`, `--ink`, `--line` and `--surface`.

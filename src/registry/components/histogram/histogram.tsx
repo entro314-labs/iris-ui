@@ -4,6 +4,15 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
+import {
+  AURORA_HUES,
+  AmbientLight,
+  FadeMask,
+  GlowFilter,
+  GLOW_OPACITY,
+  SweepGradient,
+  smoothPath,
+} from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -78,7 +87,7 @@ export interface HistogramProps {
   className?: string
 }
 
-const { spring, duration, ease, stagger } = motionTokens
+const { spring, duration, ease } = motionTokens
 const DEFAULT_MARKERS: HistogramMarker[] = ['median', 'p75']
 const TOP = 26
 const TONE_FILL: Record<HistogramBand['tone'], string> = {
@@ -191,6 +200,8 @@ export function Histogram({
   }
   const reduced = useReducedMotionSafe()
   const id = useId()
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `hg${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -258,10 +269,6 @@ export function Histogram({
       : first + t * (lastEdge - first),
   )
   const toY = (count: number) => height - (count / top) * (height - TOP)
-  const toneOf = (v: number) => {
-    if (!bands?.length) return null
-    return bands.find((band) => band.to === undefined || v <= band.to) ?? bands.at(-1)!
-  }
 
   // The scrubber reads one bin at a time; at rest the headline reads the first marker.
   const [active, setActive] = useState<number | null>(null)
@@ -305,8 +312,40 @@ export function Histogram({
     : headline
       ? `${labels.marker[headline.marker]} ${format(headline.value)}${suffix}`
       : label
-  const step = reduced ? 0 : Math.min(stagger.item, 0.36 / Math.max(1, bins.length))
-  const gap = width / Math.max(1, bins.length) > 8 ? 1.5 : 0.5
+  // The distribution as one smooth form through the bins' middles, closed to the baseline at both
+  // ends. Its hues sweep across the verdict bands, or across the Aurora hues without bands.
+  const crest = bins.map((bin) => [(toX(bin.from) + toX(bin.to)) / 2, toY(bin.count)] as const)
+  const outline = crest.length
+    ? `M0 ${height}L${toX(first).toFixed(2)} ${height}L${crest[0]![0].toFixed(2)} ${crest[0]![1].toFixed(2)}${smoothPath(crest, false)}L${toX(lastEdge).toFixed(2)} ${height}`
+    : ''
+  const flat = crest.length
+    ? `M0 ${height}L${toX(first).toFixed(2)} ${height}L${crest[0]![0].toFixed(2)} ${height}${smoothPath(
+        crest.map(([cx]) => [cx, height] as const),
+        false,
+      )}L${toX(lastEdge).toFixed(2)} ${height}`
+    : ''
+  const sweep: Array<readonly [number, string]> = bands?.length
+    ? bands.flatMap((band, at) => {
+        const from = at === 0 ? first : (bands[at - 1]?.to ?? first)
+        const to = band.to ?? lastEdge
+        const a = clamp(toX(from) / Math.max(1, width), 0, 1),
+          b = clamp(toX(to) / Math.max(1, width), 0, 1)
+        // Each verdict holds its hue through the middle of its span and blends into the next at the edge.
+        return [
+          [a + (b - a) * 0.15, TONE_FILL[band.tone]],
+          [b - (b - a) * 0.15, TONE_FILL[band.tone]],
+        ] as const
+      })
+    : AURORA_HUES.map((hue, at) => [at / (AURORA_HUES.length - 1), hue] as const)
+  // Where a marker meets the form: between the two bin middles around it.
+  const curveY = (v: number) => {
+    const x = toX(v)
+    const after = crest.findIndex(([cx]) => cx >= x)
+    if (after <= 0) return crest[Math.max(0, after)]?.[1] ?? height
+    const [x0, y0] = crest[after - 1]!,
+      [x1, y1] = crest[after]!
+    return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-9, x1 - x0)
+  }
 
   return (
     <figure
@@ -354,28 +393,21 @@ export function Histogram({
         </span>
       </div>
 
-      <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[auto_22px]">
+      <div className="relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[auto_22px]">
+        <AmbientLight
+          hues={bands?.length ? bands.map((band) => TONE_FILL[band.tone]) : AURORA_HUES}
+          className="-z-1"
+        />
         <div ref={plotRef} className="relative min-w-0 [grid-area:1/1]" style={{ height }}>
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
-            {/* Verdict bands tint the plot behind the bars; the legend under the axis names them. */}
-            {bands?.map((band, at) => {
-              const from = at === 0 ? first : (bands[at - 1]?.to ?? first)
-              const to = band.to ?? lastEdge
-              const x0 = toX(from),
-                x1 = toX(to)
-              if (x1 - x0 < 1) return null
-              return (
-                <g key={band.label}>
-                  <rect
-                    x={x0}
-                    y={TOP - 8}
-                    width={x1 - x0}
-                    height={height - TOP + 8}
-                    style={{ fill: `color-mix(in oklab, ${TONE_FILL[band.tone]} 7%, transparent)` }}
-                  />
-                </g>
-              )
-            })}
+            <defs>
+              <SweepGradient id={`${uid}-hue`} stops={sweep} />
+              <GlowFilter id={`${uid}-glow`} />
+              <FadeMask id={`${uid}-fade`} width={width} height={height} from={0.7} to={0.04} />
+              <clipPath id={`${uid}-under`}>
+                <path d={outline} />
+              </clipPath>
+            </defs>
             {ticks.slice(1).map((t) => (
               <line
                 key={t}
@@ -383,37 +415,64 @@ export function Histogram({
                 x2="100%"
                 y1={Math.round(toY(t)) + 0.5}
                 y2={Math.round(toY(t)) + 0.5}
-                className="stroke-line stroke-1 [shape-rendering:crispEdges]"
+                className="stroke-line stroke-1 opacity-60 [shape-rendering:crispEdges]"
               />
             ))}
-            {bins.map((bin, at) => {
-              const x = toX(bin.from) + gap / 2,
-                w = Math.max(0.5, toX(bin.to) - toX(bin.from) - gap)
-              const tone = toneOf((bin.from + bin.to) / 2)
-              const color = tone ? TONE_FILL[tone.tone] : 'var(--accent)'
-              const lit = index === null || index === at
-              return (
-                <motion.rect
-                  key={`${bin.from}:${bin.to}`}
-                  x={x}
-                  width={w}
-                  rx={Math.min(3, w / 2)}
-                  style={{
-                    fill: `color-mix(in oklab, ${color} ${lit ? (index === at ? 100 : 72) : 26}%, var(--surface))`,
-                  }}
-                  className="transition-[fill] duration-fast ease-standard motion-reduce:transition-none"
-                  initial={{ y: height, height: 0 }}
-                  animate={
-                    shown
-                      ? { y: toY(bin.count), height: height - toY(bin.count) }
-                      : { y: height, height: 0 }
-                  }
-                  transition={
-                    reduced ? { duration: 0 } : { ...spring.morph, delay: shown ? at * step : 0 }
-                  }
-                />
-              )
-            })}
+            {/* Three layers of the same form, a little taller and fainter outward, read as a soft mountain of light. */}
+            {[1.08, 1.03, 1].map((lift, at) => (
+              <motion.path
+                key={lift}
+                fill={`url(#${uid}-hue)`}
+                mask={`url(#${uid}-fade)`}
+                style={{ originY: '100%', transformBox: 'view-box' }}
+                initial={{ d: flat, opacity: 0 }}
+                animate={{
+                  d: shown ? outline : flat,
+                  opacity: shown ? 0.28 + at * 0.24 : 0,
+                  scaleY: lift,
+                }}
+                transition={
+                  reduced
+                    ? { duration: 0 }
+                    : {
+                        d: { ...spring.morph, delay: at * 0.05 },
+                        opacity: { duration: duration.considered },
+                        scaleY: spring.morph,
+                      }
+                }
+              />
+            ))}
+            {/* The read bin lights the slice of the form above it. */}
+            {reading && (
+              <rect
+                x={toX(reading.from)}
+                y={0}
+                width={Math.max(1, toX(reading.to) - toX(reading.from))}
+                height={height}
+                clipPath={`url(#${uid}-under)`}
+                fill={`url(#${uid}-hue)`}
+                opacity={0.55}
+              />
+            )}
+            <motion.path
+              fill="none"
+              stroke={`url(#${uid}-hue)`}
+              strokeWidth={7}
+              filter={`url(#${uid}-glow)`}
+              opacity={GLOW_OPACITY}
+              initial={{ d: flat }}
+              animate={{ d: shown ? outline : flat }}
+              transition={reduced ? { duration: 0 } : spring.morph}
+            />
+            <motion.path
+              fill="none"
+              stroke={`url(#${uid}-hue)`}
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              initial={{ d: flat }}
+              animate={{ d: shown ? outline : flat }}
+              transition={reduced ? { duration: 0 } : spring.morph}
+            />
             <line
               x1={0}
               x2="100%"
@@ -421,11 +480,11 @@ export function Histogram({
               y2={height - 0.5}
               className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
             />
-            {/* Marker lines slide to new values; their labels sit above the plot and step aside when they would collide. */}
+            {/* Markers: a fine line, a ring where it meets the form, and a label above that steps aside from its neighbour. */}
             {marks.map((m, at) => {
               const x = Math.round(toX(m.value)) + 0.5
               const prev = at > 0 ? toX(marks[at - 1]!.value) : -Infinity
-              const lift = Math.abs(x - prev) < 70 ? 13 : 0
+              const lift = Math.abs(x - prev) < 80 ? 14 : 0
               return (
                 <motion.g
                   key={m.marker}
@@ -434,33 +493,35 @@ export function Histogram({
                   transition={
                     reduced
                       ? { duration: 0 }
-                      : { x: spring.smooth, opacity: { duration: duration.standard, delay: 0.2 } }
+                      : { x: spring.smooth, opacity: { duration: duration.standard, delay: 0.35 } }
                   }
                 >
                   <line
-                    y1={TOP - 4 - lift}
+                    y1={TOP - 6 - lift}
                     y2={height}
-                    className="stroke-ink stroke-1 [stroke-dasharray:3_3]"
+                    className={cn('stroke-ink stroke-1', at > 0 && '[stroke-dasharray:2_3]')}
+                    strokeOpacity={at === 0 ? 0.6 : 0.4}
+                  />
+                  <motion.circle
+                    r={at === 0 ? 5 : 4}
+                    className="fill-surface stroke-ink stroke-2"
+                    initial={false}
+                    animate={{ cy: curveY(m.value) }}
+                    transition={reduced ? { duration: 0 } : spring.smooth}
                   />
                   <text
-                    y={TOP - 8 - lift}
-                    textAnchor="middle"
-                    className="fill-ink stroke-surface stroke-[3px] text-[length:var(--text-xs)] font-medium tabular-nums [paint-order:stroke]"
+                    x={6}
+                    y={TOP - 10 - lift}
+                    className={cn(
+                      'fill-ink stroke-surface stroke-[3px] text-[length:var(--text-xs)] tabular-nums [paint-order:stroke]',
+                      at === 0 ? 'font-semibold' : 'fill-ink-2',
+                    )}
                   >
                     {labels.marker[m.marker]} {format(m.value)}
                   </text>
                 </motion.g>
               )
             })}
-            {reading && (
-              <rect
-                x={toX(reading.from)}
-                y={TOP - 8}
-                width={Math.max(1, toX(reading.to) - toX(reading.from))}
-                height={height - TOP + 8}
-                className="fill-[color-mix(in_oklab,var(--ink)_6%,transparent)]"
-              />
-            )}
           </svg>
         </div>
         <div className="relative [grid-area:1/2]" aria-hidden="true">
