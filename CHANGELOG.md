@@ -10,6 +10,7 @@
 - Changelog and newsletter images use the shared provider. Registry builds validate before replacing output, and declaration builds fail on compiler errors or missing cards.
 - Documentation examples use installed imports. The sidebar accepts slugs and tags. A skip link, higher-contrast controls, narrow-screen wrapping, keyboard energy selection and visible recovery actions improve access.
 - The site and generated registry use Motion 15. Package selection also works with storage blocked.
+- `ActivityHeatmap`'s terrain draws its columns in their level colours with reduced motion on; they were all the empty grey.
 
 ### Added
 

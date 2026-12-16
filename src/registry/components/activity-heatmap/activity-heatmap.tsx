@@ -514,6 +514,9 @@ const shade = ([r, g, b]: Rgb, amount: number) =>
  */
 function readPalette(host: HTMLElement, ctx: CanvasRenderingContext2D) {
   const probe = document.createElement('span')
+  // Under reduced motion every element gets a tiny transition on all properties, so each new colour
+  // would start one and read back as the colour before it. The probe never transitions.
+  probe.style.transitionProperty = 'none'
   // appendChild, not append: some DOM typings (Cloudflare Workers') give `append` on an element
   // the signature of their HTML rewriter, and an app compiled with them would not build.
   host.appendChild(probe)
