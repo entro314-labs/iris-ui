@@ -354,70 +354,73 @@ export function ChoroplethMap({
         className,
       )}
     >
-      <div
-        className="relative overflow-hidden rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        style={{ aspectRatio: `${WORLD_WIDTH} / ${WORLD_HEIGHT}` }}
-        role="slider"
-        tabIndex={0}
-        aria-label={label}
-        aria-describedby={`${id}-keys`}
-        aria-orientation="horizontal"
-        aria-valuemin={drawn.length ? 1 : 0}
-        aria-valuemax={drawn.length}
-        aria-valuenow={cursor === null ? 0 : cursor + 1}
-        aria-valuetext={valueText}
-        onKeyDown={onKeyDown}
-        onBlur={() => setCursor(null)}
-      >
-        <motion.svg
-          ref={svgRef}
-          className={cn(
-            'block size-full touch-pan-y select-none',
-            zoom > 1 && 'cursor-grab touch-none active:cursor-grabbing',
-          )}
-          viewBox={viewBox}
-          preserveAspectRatio="xMidYMid meet"
-          aria-hidden="true"
-          onPointerMove={onDrag}
-          onPointerDown={onPointerDown}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onPointerLeave={(event) => {
-            if (event.pointerType === 'mouse' && !drag.current) setPointed(null)
-          }}
+      {/* The zoom controls sit beside the map, not inside it, so they are not part of the slider and their shadow is not clipped. */}
+      <div className="relative min-w-0">
+        <div
+          className="relative overflow-hidden rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          style={{ aspectRatio: `${WORLD_WIDTH} / ${WORLD_HEIGHT}` }}
+          role="slider"
+          tabIndex={0}
+          aria-label={label}
+          aria-describedby={`${id}-keys`}
+          aria-orientation="horizontal"
+          aria-valuemin={drawn.length ? 1 : 0}
+          aria-valuemax={drawn.length}
+          aria-valuenow={cursor === null ? 0 : cursor + 1}
+          aria-valuetext={valueText}
+          onKeyDown={onKeyDown}
+          onBlur={() => setCursor(null)}
         >
-          <g className="group/map" data-reveal={shown ? 'shown' : 'hidden'}>
-            {WORLD_SHAPES.map((shape) => {
-              const value = shape.id ? values.get(shape.id) : undefined
-              const share = value === undefined ? 0 : shareOf(value, range)
-              return (
-                <path
-                  key={shape.id ?? shape.name}
-                  d={shape.d}
-                  data-id={shape.id ?? undefined}
-                  className={cn(
-                    // tokens-allow: the 420ms fill sweep is the reveal's west-to-east choreography
-                    'stroke-surface [stroke-width:0.6] [transition:fill_420ms_var(--ease-standard)_var(--delay)] [vector-effect:non-scaling-stroke] group-data-[reveal=hidden]/map:fill-(--map-0) motion-reduce:[transition:fill_var(--duration-fast)_var(--ease-standard)]',
-                    shape.id && 'cursor-pointer',
-                  )}
-                  style={
-                    {
-                      '--delay': `${((startX(shape.d) / WORLD_WIDTH) * 0.36).toFixed(3)}s`,
-                      fill: heat(share),
-                    } as CSSProperties
-                  }
-                />
-              )
-            })}
-          </g>
-          {/* The country read out is drawn again on top, so its outline is never hidden under a neighbour's. */}
-          {activeShape && (
-            <path
-              d={activeShape.d}
-              className="pointer-events-none fill-none stroke-ink [stroke-width:1.5] [vector-effect:non-scaling-stroke]"
-            />
-          )}
-        </motion.svg>
+          <motion.svg
+            ref={svgRef}
+            className={cn(
+              'block size-full touch-pan-y select-none',
+              zoom > 1 && 'cursor-grab touch-none active:cursor-grabbing',
+            )}
+            viewBox={viewBox}
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            onPointerMove={onDrag}
+            onPointerDown={onPointerDown}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onPointerLeave={(event) => {
+              if (event.pointerType === 'mouse' && !drag.current) setPointed(null)
+            }}
+          >
+            <g className="group/map" data-reveal={shown ? 'shown' : 'hidden'}>
+              {WORLD_SHAPES.map((shape) => {
+                const value = shape.id ? values.get(shape.id) : undefined
+                const share = value === undefined ? 0 : shareOf(value, range)
+                return (
+                  <path
+                    key={shape.id ?? shape.name}
+                    d={shape.d}
+                    data-id={shape.id ?? undefined}
+                    className={cn(
+                      // tokens-allow: the 420ms fill sweep is the reveal's west-to-east choreography
+                      'stroke-surface [stroke-width:0.6] [transition:fill_420ms_var(--ease-standard)_var(--delay)] [vector-effect:non-scaling-stroke] group-data-[reveal=hidden]/map:fill-(--map-0) motion-reduce:[transition:fill_var(--duration-fast)_var(--ease-standard)]',
+                      shape.id && 'cursor-pointer',
+                    )}
+                    style={
+                      {
+                        '--delay': `${((startX(shape.d) / WORLD_WIDTH) * 0.36).toFixed(3)}s`,
+                        fill: heat(share),
+                      } as CSSProperties
+                    }
+                  />
+                )
+              })}
+            </g>
+            {/* The country read out is drawn again on top, so its outline is never hidden under a neighbour's. */}
+            {activeShape && (
+              <path
+                d={activeShape.d}
+                className="pointer-events-none fill-none stroke-ink [stroke-width:1.5] [vector-effect:non-scaling-stroke]"
+              />
+            )}
+          </motion.svg>
+        </div>
 
         <div className="absolute bottom-2 left-2 grid gap-0.5 rounded-control border border-line bg-surface p-0.5 shadow-floating">
           <button
