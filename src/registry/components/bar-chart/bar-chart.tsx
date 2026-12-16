@@ -197,6 +197,32 @@ function scaleFor(max: number) {
 }
 
 /**
+ * The value axis: how far it reaches above zero (`top`) and below it (`floor`, zero unless some
+ * value is negative). Both ride springs, so a new range slides the zero line and gridlines.
+ */
+interface Scale {
+  top: MotionValue<number>
+  floor: MotionValue<number>
+}
+/** Pixels per unit of value, and where zero sits, for a plot of this height. */
+const ppuOf = (scale: Scale, height: number) =>
+  (height - TOP) / Math.max(1e-9, scale.top.get() + scale.floor.get())
+const yOf = (scale: Scale, height: number, value: number) =>
+  TOP + (scale.top.get() - value) * ppuOf(scale, height)
+
+/**
+ * A column that hangs from zero to a softly rounded end below it: a negative value, such as churned
+ * users. A segment over another one in a stack keeps square corners.
+ */
+function barPathDown(x: number, w: number, h: number, base: number, round = true) {
+  if (w <= 0 || h <= 0.01) return `M${x.toFixed(2)} ${base}H${(x + Math.max(w, 0)).toFixed(2)}Z`
+  const r = round ? Math.min(RADIUS, w / 2, h) : 0,
+    bottom = base + h,
+    f = (value: number) => value.toFixed(2)
+  return `M${f(x)} ${f(base)}V${f(bottom - r)}A${f(r)} ${f(r)} 0 0 0 ${f(x + r)} ${f(bottom)}H${f(x + w - r)}A${f(r)} ${f(r)} 0 0 0 ${f(x + w)} ${f(bottom - r)}V${f(base)}Z`
+}
+
+/**
  * A column that grows from a square baseline to a softly rounded data end. A segment under another
  * one in a stack keeps square corners.
  */
@@ -205,7 +231,7 @@ function barPath(x: number, w: number, h: number, base: number, round = true) {
   const r = round ? Math.min(RADIUS, w / 2, h) : 0,
     top = base - h,
     f = (value: number) => value.toFixed(2)
-  return `M${f(x)} ${base}V${f(top + r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + r)} ${f(top)}H${f(x + w - r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + w)} ${f(top + r)}V${base}Z`
+  return `M${f(x)} ${f(base)}V${f(top + r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + r)} ${f(top)}H${f(x + w - r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + w)} ${f(top + r)}V${f(base)}Z`
 }
 
 /**
@@ -251,6 +277,7 @@ function Bar({
   scale,
   height,
   reduced,
+  net,
 }: {
   id: string
   place: number
@@ -262,9 +289,11 @@ function Bar({
   active: boolean
   scrubbing: boolean
   frame: Frame
-  scale: MotionValue<number>
+  scale: Scale
   height: number
   reduced: boolean
+  /** Marks the bar's net, the sum of its parts of both signs, across the bar. */
+  net: boolean
 }) {
   const [isPresent, safeToRemove] = usePresence()
   // One amount per series. The parent keys a bar by its series count, so this list never changes length.
@@ -338,8 +367,33 @@ function Bar({
           scrubbing={scrubbing}
         />
       ))}
+      {net && <NetMark amounts={amounts} slot={slot} frame={frame} scale={scale} height={height} />}
     </g>
   )
+}
+
+/** The net of a bar whose parts rise and fall, as a short ink line across it. */
+function NetMark({
+  amounts,
+  slot,
+  frame: plot,
+  scale,
+  height,
+}: {
+  amounts: Array<MotionValue<number>>
+  slot: MotionValue<number>
+  frame: Frame
+  scale: Scale
+  height: number
+}) {
+  const d = useTransform(() => {
+    const sum = amounts.reduce((total, amount) => total + amount.get(), 0)
+    const w = Math.min(plot.width.get() * plot.unit.get() * FILL, MAX_BAR) + 6,
+      center = centerOf(plot, slot.get()),
+      y = Math.round(yOf(scale, height, sum)) + 0.5
+    return `M${(center - w / 2).toFixed(2)} ${y}H${(center + w / 2).toFixed(2)}`
+  })
+  return <motion.path d={d} className="fill-none stroke-ink stroke-2 [stroke-linecap:round]" />
 }
 
 /** Below this the part of a stack counts as empty, so the part under it takes the rounded end. */
@@ -363,7 +417,7 @@ function Segment({
   layout: 'stacked' | 'grouped'
   slot: MotionValue<number>
   frame: Frame
-  scale: MotionValue<number>
+  scale: Scale
   height: number
   active: boolean
   scrubbing: boolean
@@ -372,23 +426,33 @@ function Segment({
     // Every amount is read on every run, so the path follows each of them.
     const values = amounts.map((amount) => amount.get())
     const w = plot.width.get() * plot.unit.get(),
-      span = height - TOP,
-      ratio = span / scale.get(),
+      ratio = ppuOf(scale, height),
+      zero = yOf(scale, height, 0),
       center = centerOf(plot, slot.get()),
       count = values.length,
-      own = (values[at] ?? 0) * ratio
+      value = values[at] ?? 0,
+      own = Math.abs(value) * ratio
     if (layout === 'grouped' && count > 1) {
       const total = Math.min(w * GROUP_FILL, MAX_BAR + GROUP_EXTRA * (count - 1)),
         gap = Math.min(2, total * 0.08),
-        size = (total - gap * (count - 1)) / count
-      return barPath(center - total / 2 + at * (size + gap), size, own, height)
+        size = (total - gap * (count - 1)) / count,
+        x = center - total / 2 + at * (size + gap)
+      return value < 0 ? barPathDown(x, size, own, zero) : barPath(x, size, own, zero)
     }
-    // A stacked part rests on the parts before it, a hairline apart, and only the top one is rounded.
-    const size = Math.min(w * FILL, MAX_BAR)
-    const below = values.slice(0, at).reduce((sum, value) => sum + value, 0)
-    const top = values.slice(at + 1).every((value) => value <= EMPTY)
+    // A stacked part rests on the parts of its sign before it, a hairline apart: positive parts rise
+    // from zero and negative ones hang below it, and only the outermost of each is rounded.
+    const size = Math.min(w * FILL, MAX_BAR),
+      x = center - size / 2
+    if (value < 0) {
+      const below = values.slice(0, at).reduce((sum, v) => sum + Math.max(0, -v), 0)
+      const outer = values.slice(at + 1).every((v) => v >= -EMPTY)
+      const gap = below > EMPTY && own > 1 ? 1 : 0
+      return barPathDown(x, size, own - gap, zero + below * ratio + gap, outer)
+    }
+    const below = values.slice(0, at).reduce((sum, v) => sum + Math.max(0, v), 0)
+    const outer = values.slice(at + 1).every((v) => v <= EMPTY)
     const gap = below > EMPTY && own > 1 ? 1 : 0
-    return barPath(center - size / 2, size, own - gap, height - below * ratio - gap, top)
+    return barPath(x, size, own - gap, zero - below * ratio - gap, outer)
   })
   // The series is drawn in a soft step of its color; the scrubbed bar takes the full color while its neighbours step back.
   // On a dark surface a lighter mix keeps the hue clear instead of turning muddy.
@@ -430,19 +494,11 @@ function Segment({
  * A value on the axis: its gridline and label ride the scale, so a taller range slides them down
  * while new rows fade in above.
  */
-function useRowY(value: number, scale: MotionValue<number>, height: number) {
-  return useTransform(() => Math.round(height - (value / scale.get()) * (height - TOP)) + 0.5)
+function useRowY(value: number, scale: Scale, height: number) {
+  return useTransform(() => Math.round(yOf(scale, height, value)) + 0.5)
 }
 
-function Gridline({
-  value,
-  scale,
-  height,
-}: {
-  value: number
-  scale: MotionValue<number>
-  height: number
-}) {
+function Gridline({ value, scale, height }: { value: number; scale: Scale; height: number }) {
   const y = useRowY(value, scale, height)
   if (value === 0) return null
   return (
@@ -468,7 +524,7 @@ function TickLabel({
   format,
 }: {
   value: number
-  scale: MotionValue<number>
+  scale: Scale
   height: number
   avoid: MotionValue<number> | null
   format: (value: number) => string
@@ -720,7 +776,7 @@ function useRows(props: BarChartProps, label: string) {
       lanes,
       layout: shape,
       rows: data.map((item): Row => {
-        const parts = lanes.map((lane) => Math.max(0, item.values[lane.key] ?? 0))
+        const parts = lanes.map((lane) => item.values[lane.key] ?? 0)
         return {
           key: item.key,
           label: item.label,
@@ -758,12 +814,26 @@ export function BarChart(props: BarChartProps) {
   const laneAverages = lanes.map((_, at) =>
     data.length ? data.reduce((sum, item) => sum + (item.parts[at] ?? 0), 0) / data.length : 0,
   )
-  // Grouped bars stand side by side, so the scale covers the tallest single part; stacked bars, their totals.
-  const peak = data.reduce(
-    (max, item) => Math.max(max, layout === 'grouped' ? Math.max(0, ...item.parts) : item.value),
-    0,
-  )
-  const { top, ticks } = useMemo(() => scaleFor(peak), [peak])
+  // Grouped bars stand side by side, so the scale covers the tallest single part; stacked bars, the
+  // sum of their parts of each sign. Negative values hang below a zero line.
+  const reach = (item: Row, sign: 1 | -1) =>
+    layout === 'grouped'
+      ? Math.max(0, ...item.parts.map((part) => part * sign))
+      : item.parts.reduce((sum, part) => sum + Math.max(0, part * sign), 0)
+  const peak = data.reduce((max, item) => Math.max(max, reach(item, 1)), 0)
+  const trough = data.reduce((max, item) => Math.max(max, reach(item, -1)), 0)
+  const diverging = trough > 0
+  const { top, floor, ticks } = useMemo(() => {
+    if (trough <= 0) return { ...scaleFor(peak), floor: 0 }
+    // One step for both sides, chosen from the larger, so gridlines are evenly spaced through zero.
+    const both = scaleFor(Math.max(peak, trough))
+    const step = both.ticks[1] ?? both.top
+    const up = Math.ceil(peak / step) * step,
+      down = Math.ceil(trough / step) * step
+    const marks: number[] = []
+    for (let t = -down; t <= up + step / 2; t += step) marks.push(Number(t.toPrecision(12)))
+    return { top: up, floor: down, ticks: marks }
+  }, [peak, trough])
   const signature = data.map((item) => item.key).join('|')
   const suffix = unit ? ` ${unit}` : ''
 
@@ -822,7 +892,9 @@ export function BarChart(props: BarChartProps) {
 
   const width = useMotionValue(0)
   const unitShare = useMotionValue(1 / count)
-  const scale = useMotionValue(top)
+  const scaleTop = useMotionValue(top)
+  const scaleFloor = useMotionValue(floor)
+  const scale = useMemo<Scale>(() => ({ top: scaleTop, floor: scaleFloor }), [scaleTop, scaleFloor])
   const mean = useMotionValue(0)
   const cursor = useMotionValue(0)
   const drift = useMotionValue(0)
@@ -870,14 +942,19 @@ export function BarChart(props: BarChartProps) {
   useEffect(() => {
     if (reduced) {
       unitShare.jump(1 / count)
-      scale.jump(top)
+      scaleTop.jump(top)
+      scaleFloor.jump(floor)
       return
     }
     return soon(() => {
-      const controls = [animate(unitShare, 1 / count, zoom), animate(scale, top, settle)]
+      const controls = [
+        animate(unitShare, 1 / count, zoom),
+        animate(scaleTop, top, settle),
+        animate(scaleFloor, floor, settle),
+      ]
       return { stop: () => controls.forEach((control) => control.stop()) }
     })
-  }, [count, reduced, scale, top, unitShare])
+  }, [count, floor, reduced, scaleFloor, scaleTop, top, unitShare])
   // The average rises with the first bars, then springs to each new range.
   const meanStarted = useRef(false)
   useEffect(() => {
@@ -907,9 +984,8 @@ export function BarChart(props: BarChartProps) {
   }, [cursor, index, last, reduced])
 
   const cursorX = useTransform(() => Math.round(centerOf(frame, cursor.get())) + 0.5)
-  const meanY = useTransform(
-    () => Math.round(height - (mean.get() / scale.get()) * (height - TOP)) + 0.5,
-  )
+  const meanY = useTransform(() => Math.round(yOf(scale, height, mean.get())) + 0.5)
+  const zeroY = useTransform(() => Math.round(yOf(scale, height, 0)) + 0.5)
   const meanText = useTransform(() => `Avg ${formatValue(Math.round(mean.get()))}`)
 
   const pointAt = (clientX: number) => {
@@ -1061,6 +1137,7 @@ export function BarChart(props: BarChartProps) {
                   parts={item.parts}
                   lanes={lanes}
                   layout={layout}
+                  net={diverging && layout === 'stacked' && lanes.length > 1}
                   delay={known.fresh.get(item.key) ?? at * revealStep}
                   shown={shown}
                   active={index === at}
@@ -1072,12 +1149,13 @@ export function BarChart(props: BarChartProps) {
                 />
               ))}
             </AnimatePresence>
-            <line
+            {/* The zero line: the foot of the plot, or its middle when some values are negative. */}
+            <motion.line
               className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
               x1={0}
               x2="100%"
-              y1={height - 0.5}
-              y2={height - 0.5}
+              y1={zeroY}
+              y2={zeroY}
             />
             {showAverage && (
               <motion.line

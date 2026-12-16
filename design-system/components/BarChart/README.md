@@ -7,6 +7,7 @@ A column chart for a run of days, weeks, months or minutes, with an average head
 - One measure across a short run of periods (a week, two weeks, a quarter by month) where people compare each period against the rest and the average.
 - Switching ranges: stable `key`s (ISO dates) let bars morph instead of redrawing.
 - Several measures per period: `layout: 'stacked'` when they add up to a whole (events per day by event name), `layout: 'grouped'` when they are compared side by side (visitors beside pageviews).
+- Values that rise and fall: a negative value hangs below a zero line, such as churned users under new, retained and resurrected ones. A stacked chart with negative parts marks each bar's net with an ink line, and its headline reads the net.
 - A live window, such as the last 30 minutes refreshed every few seconds: a bar whose key is new joins on the right and the one whose key is gone slides out on the left.
 - Not for a compact trend beside a number; use `Sparkline`. Not for a year of daily activity; use `ActivityHeatmap`. Not for a continuous trend of several series; use `LineChart`.
 

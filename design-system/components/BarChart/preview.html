@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=880 -->
+<!-- @dsCard group="Charts" height=1290 -->
 <!doctype html>
 <html>
   <head>
@@ -152,6 +152,31 @@
           height: 140,
         })
       }
+      // Entrolytics: weekly user lifecycle, with churned users below zero.
+      var LIFECYCLE = [
+        { key: 'new', label: 'New', color: 'var(--series-1)' },
+        { key: 'retained', label: 'Retained', color: 'var(--series-4)' },
+        { key: 'resurrected', label: 'Resurrected', color: 'var(--series-2)' },
+        { key: 'churned', label: 'Churned', color: 'var(--red)' },
+      ]
+      var lifecycle = [
+        [420, 1310, 96, -380],
+        [460, 1350, 88, -410],
+        [380, 1390, 110, -520],
+        [510, 1330, 92, -360],
+        [540, 1420, 120, -440],
+        [470, 1480, 104, -610],
+        [590, 1450, 130, -400],
+        [620, 1530, 118, -450],
+      ].map(function (w, i) {
+        var d = new Date(Date.UTC(2026, 7, 31 + i * 7))
+        return {
+          key: d.toISOString().slice(0, 10),
+          label: 'Week of ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()],
+          axisLabel: d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()],
+          values: { new: w[0], retained: w[1], resurrected: w[2], churned: w[3] },
+        }
+      })
       function Demo() {
         return h(
           React.Fragment,
@@ -214,6 +239,26 @@
             { className: 'ax-col' },
             h('span', { className: 'ax-label' }, 'Grouped series · a live window that slides'),
             h('div', { className: 'ax-panel ax-narrow' }, h(Live)),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Diverging stack · churn below zero, net marked'),
+            h(
+              'div',
+              { className: 'ax-panel ax-wide' },
+              h(A.BarChart, {
+                data: lifecycle,
+                series: LIFECYCLE,
+                label: 'Weekly active users by lifecycle',
+                period: '31 Aug – 19 Oct 2026',
+                unit: 'users',
+                averageLabel: 'Net active users per week',
+                valueLabel: 'Net',
+                categoryLabel: 'Week',
+                showAverage: false,
+              }),
+            ),
           ),
         )
       }

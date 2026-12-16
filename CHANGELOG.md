@@ -240,6 +240,7 @@
 - `CompositionBars`: the mix of a whole compared across rows, as full-width bars of segments that add up to 100%, such as Core Web Vitals verdicts per metric or NPS groups per plan. Segments take verdict `tone`s, shares print inside segments with room, a row `detail` (p75, NPS) ends each row and rows under `smallSample` show their size. Pointing at a segment lights that part in every row.
 - `WaterfallChart`: how rises and falls build from one total to another, such as MRR from opening through new, expansion, contraction and churn to closing. Bars build in turn from the running total, connectors carry each level on, rises are green and falls red, `closingLabel` adds the closing bar and `baseline: "fit"` starts the axis under the lowest level with breaks on cut totals. Scrubbing reads the running total at each step.
 - `BoxPlot`: the spread of one measure across groups, with Tukey whiskers and outliers, a violin `view` (a kernel density outline) that morphs from the box, `showPoints` to draw every value, `sortByMedian` and a log `scale`. Pointing at a row reads its median, middle half, range and count.
+- `BarChart` takes negative values: they hang below a zero line that the gridlines run through evenly, both sides spring to new ranges, and a stacked chart with parts of both signs marks each bar's net, such as a weekly user lifecycle with churned users below zero.
 
 ### Changed
 
