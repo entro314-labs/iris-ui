@@ -358,13 +358,18 @@ interface WaitingChange {
  */
 function useIdentityStep(canAsk: boolean) {
   const [waiting, setWaiting] = useState<WaitingChange | null>(null)
+  // Asking turned off drops the question during render, before the dialog can show it again.
+  const [couldAsk, setCouldAsk] = useState(canAsk)
+  if (couldAsk !== canAsk) {
+    setCouldAsk(canAsk)
+    if (!canAsk) setWaiting(null)
+  }
 
   const sequence = useRef(0)
   const active = useRef<WaitingChange | null>(null)
   const enabled = useRef(canAsk)
   useLayoutEffect(() => {
     enabled.current = canAsk
-    if (!canAsk) setWaiting(null)
     return () => {
       enabled.current = false
       active.current?.giveUp()
