@@ -23,7 +23,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
@@ -351,7 +351,7 @@ function Segment({
   lane,
   layout,
   slot,
-  frame,
+  frame: plot,
   scale,
   height,
   active,
@@ -371,10 +371,10 @@ function Segment({
   const d = useTransform(() => {
     // Every amount is read on every run, so the path follows each of them.
     const values = amounts.map((amount) => amount.get())
-    const w = frame.width.get() * frame.unit.get(),
+    const w = plot.width.get() * plot.unit.get(),
       span = height - TOP,
       ratio = span / scale.get(),
-      center = centerOf(frame, slot.get()),
+      center = centerOf(plot, slot.get()),
       count = values.length,
       own = (values[at] ?? 0) * ratio
     if (layout === 'grouped' && count > 1) {
@@ -408,18 +408,19 @@ function Segment({
       />
     )
   }
+  // A series color arrives as the path's text color, so the fills mix it through currentColor.
   const fill = active
-    ? 'fill-(--series)'
+    ? 'fill-current'
     : scrubbing
-      ? 'fill-[color-mix(in_oklab,var(--series)_28%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--series)_38%,var(--surface))]'
-      : 'fill-[color-mix(in_oklab,var(--series)_80%,var(--surface))] dark:fill-[color-mix(in_oklab,var(--series)_86%,var(--surface))]'
+      ? 'fill-[color-mix(in_oklab,currentColor_28%,var(--surface))] dark:fill-[color-mix(in_oklab,currentColor_38%,var(--surface))]'
+      : 'fill-[color-mix(in_oklab,currentColor_80%,var(--surface))] dark:fill-[color-mix(in_oklab,currentColor_86%,var(--surface))]'
   return (
     <motion.path
       className={cn(
         'transition-[fill] duration-fast ease-standard motion-reduce:transition-none',
         fill,
       )}
-      style={{ '--series': lane.color } as CSSProperties}
+      style={{ color: lane.color }}
       d={d}
     />
   )
@@ -1004,12 +1005,11 @@ export function BarChart(props: BarChartProps) {
         {multi && (
           <span className="mt-2 flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-sm leading-body">
             {lanes.map((lane, at) => (
-              <span
-                key={lane.key}
-                className="inline-flex min-w-0 items-baseline gap-[6px]"
-                style={{ '--series': lane.color ?? undefined } as CSSProperties}
-              >
-                <span className="size-2 flex-none -translate-y-px self-center rounded-full bg-(--series)" />
+              <span key={lane.key} className="inline-flex min-w-0 items-baseline gap-[6px]">
+                <span
+                  className="size-2 flex-none -translate-y-px self-center rounded-full"
+                  style={{ backgroundColor: lane.color ?? undefined }}
+                />
                 <span className="truncate text-ink-2">{lane.label}</span>
                 <span className="font-medium text-ink tabular-nums">
                   <Roll
