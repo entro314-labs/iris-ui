@@ -47,4 +47,5 @@ h(BoxPlot, {
 - Whiskers reach the furthest values within 1.5 interquartile ranges of the box (Tukey); values beyond are outliers. The violin is a Gaussian kernel density with Silverman's bandwidth.
 - Pointing at a row reads its median, middle half, range, count and outliers above the plot and steps the other groups back.
 - Keyboard: the rows are a slider; arrow keys move between groups and read each summary. A hidden table lists every group's summary.
+- Style: Aurora (see `@/lib/aurora`): each shape is light, densest along its middle and fading to its edges, with a glow on its outline; groups take the Aurora hues in turn.
 - Motion: the box and the violin are one outline sampled at the same points, so switching views morphs one into the other; groups fade in in turn. Reduced motion switches at once.

@@ -4,6 +4,7 @@ import { motion, useInView, useReducedMotion } from 'motion/react'
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent } from 'react'
 
+import { AURORA_HUES, AmbientLight, GlowFilter, GLOW_OPACITY } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -13,7 +14,7 @@ export interface BoxPlotGroup {
   label: string
   /** Raw samples. */
   values: number[]
-  /** Any CSS color. Defaults to the accent. */
+  /** Any CSS color. Defaults to the Aurora hues, in turn. */
   color?: string
 }
 
@@ -77,8 +78,8 @@ export interface BoxPlotProps {
 }
 
 const { spring, duration, stagger } = motionTokens
-const ROW = 44,
-  SHAPE = 28,
+const ROW = 50,
+  SHAPE = 36,
   SAMPLES = 48
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
@@ -156,7 +157,7 @@ export function BoxPlot({
   label,
   unit = '',
   view: viewProp,
-  defaultView = 'box',
+  defaultView = 'violin',
   onViewChange,
   showPoints = false,
   sortByMedian = false,
@@ -169,6 +170,8 @@ export function BoxPlot({
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const reduced = useReducedMotionSafe()
   const id = useId()
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `bp${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -346,7 +349,11 @@ export function BoxPlot({
         </div>
       </div>
 
-      <div className="grid min-w-0 grid-cols-[fit-content(30%)_minmax(0,1fr)_auto] gap-x-3">
+      <div className="relative isolate grid min-w-0 grid-cols-[fit-content(30%)_minmax(0,1fr)_auto] gap-x-3">
+        <AmbientLight
+          hues={stats.map((st, at) => st.group.color ?? AURORA_HUES[at % AURORA_HUES.length]!)}
+          className="-z-1"
+        />
         <div
           className="grid"
           style={{ gridTemplateRows: `repeat(${stats.length}, ${ROW}px)` }}
@@ -386,6 +393,9 @@ export function BoxPlot({
           onPointerLeave={() => setPointed(null)}
         >
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
+            <defs>
+              <GlowFilter id={`${uid}-glow`} blur={4} />
+            </defs>
             {ticks.map((t) => (
               <line
                 key={t}
@@ -398,7 +408,7 @@ export function BoxPlot({
             ))}
             {stats.map((s, at) => {
               const mid = at * ROW + ROW / 2
-              const color = s.group.color ?? 'var(--accent)'
+              const color = s.group.color ?? AURORA_HUES[at % AURORA_HUES.length]!
               const dim = active !== null && active !== at
               return (
                 <motion.g
@@ -441,11 +451,34 @@ export function BoxPlot({
                       transition={shapeTransition}
                     />
                   ))}
+                  {/* The shape is light: densest along its middle, fading to its edges, with a glow on its outline. */}
+                  <defs>
+                    <linearGradient
+                      id={`${uid}-f${at}`}
+                      gradientUnits="userSpaceOnUse"
+                      x1={0}
+                      x2={0}
+                      y1={mid - SHAPE / 2}
+                      y2={mid + SHAPE / 2}
+                    >
+                      <stop offset={0} style={{ stopColor: color }} stopOpacity={0.12} />
+                      <stop offset={0.5} style={{ stopColor: color }} stopOpacity={0.62} />
+                      <stop offset={1} style={{ stopColor: color }} stopOpacity={0.12} />
+                    </linearGradient>
+                  </defs>
                   <motion.path
-                    style={{
-                      fill: `color-mix(in oklab, ${color} ${view === 'violin' ? 34 : 22}%, var(--surface))`,
-                      stroke: color,
-                    }}
+                    fill="none"
+                    style={{ stroke: color }}
+                    strokeWidth={5}
+                    filter={`url(#${uid}-glow)`}
+                    opacity={GLOW_OPACITY}
+                    initial={false}
+                    animate={{ d: outline(s, mid) }}
+                    transition={shapeTransition}
+                  />
+                  <motion.path
+                    fill={`url(#${uid}-f${at})`}
+                    style={{ stroke: color }}
                     strokeWidth={1.25}
                     initial={false}
                     animate={{ d: outline(s, mid) }}
