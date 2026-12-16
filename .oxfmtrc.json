@@ -66,6 +66,7 @@
   "ignorePatterns": [
     ".next/**",
     ".nope/**",
+    ".vscode/**",
     "node_modules/**",
     "dist/**",
     "public/**",
