@@ -43,4 +43,5 @@ h(EstimatePlot, {
 
 - Colours follow the verdict: green for better, red for worse, grey for an interval that crosses the reference.
 - Pointing at a row reads its estimate, interval and verdict above the plot and steps the others back. The keyboard reads the rows in turn; a hidden table lists them.
-- Motion: intervals grow outward from their estimate, row by row, and the estimate settles on top; new results glide. Reduced motion shows them at once.
+- Style: Aurora (see `@/lib/aurora`): each interval is a glowing beam, brightest at the estimate and fading toward its ends as the likelihood does, over a faint light in the verdict colours.
+- Motion: beams grow outward from their estimate, row by row, and the estimate settles on top; new results glide. Reduced motion shows them at once.

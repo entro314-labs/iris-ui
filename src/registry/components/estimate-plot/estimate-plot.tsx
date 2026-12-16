@@ -4,6 +4,7 @@ import { motion, useInView, useReducedMotion } from 'motion/react'
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent } from 'react'
 
+import { AmbientLight, GlowFilter, GLOW_OPACITY } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -107,6 +108,8 @@ export function EstimatePlot({
   }
   const reduced = useReducedMotionSafe()
   const id = useId()
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `ep${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -204,7 +207,8 @@ export function EstimatePlot({
       >
         {active !== null && estimates[active] ? readout(estimates[active]) : null}
       </p>
-      <div className="grid min-w-0 grid-cols-[fit-content(34%)_minmax(0,1fr)_auto] gap-x-3">
+      <div className="relative isolate grid min-w-0 grid-cols-[fit-content(34%)_minmax(0,1fr)_auto] gap-x-3">
+        <AmbientLight hues={[TONE.worse, TONE.unclear, TONE.better]} className="-z-1" />
         <div
           className="grid"
           style={{ gridTemplateRows: `repeat(${estimates.length}, ${ROW}px)` }}
@@ -248,6 +252,9 @@ export function EstimatePlot({
           onPointerLeave={() => setPointed(null)}
         >
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
+            <defs>
+              <GlowFilter id={`${uid}-glow`} blur={4} />
+            </defs>
             {ticks.map((t) => (
               <line
                 key={t}
@@ -263,7 +270,7 @@ export function EstimatePlot({
               x2={Math.round(x(reference)) + 0.5}
               y1={-6}
               y2={height}
-              className="stroke-ink stroke-1 [stroke-dasharray:3_3]"
+              className="stroke-ink stroke-1 opacity-50 [stroke-dasharray:2_3]"
             />
             {estimates.map((e, at) => {
               const v = verdictOf(e)
@@ -280,24 +287,54 @@ export function EstimatePlot({
                   animate={{ opacity: dim ? 0.35 : 1 }}
                   transition={{ duration: duration.fast }}
                 >
-                  {/* The interval grows outward from the estimate, then the estimate settles on it. */}
-                  <motion.rect
-                    y={mid - 4}
-                    height={8}
-                    rx={4}
-                    style={{
-                      fill: `color-mix(in oklab, ${color} 30%, var(--surface))`,
-                      stroke: color,
-                    }}
-                    strokeWidth={1}
-                    initial={{ x: x(e.value), width: 0 }}
-                    animate={
-                      shown
-                        ? { x: x(a), width: Math.max(8, x(b) - x(a)) }
-                        : { x: x(e.value), width: 0 }
-                    }
-                    transition={reduced ? { duration: 0 } : { ...spring.morph, delay }}
-                  />
+                  {/* The interval is a beam of light, brightest at the estimate and fading toward its ends, as
+                      the likelihood does. It grows outward from the estimate, then the estimate settles on it. */}
+                  <defs>
+                    <linearGradient
+                      id={`${uid}-b${at}`}
+                      gradientUnits="userSpaceOnUse"
+                      x1={x(a)}
+                      x2={x(b)}
+                    >
+                      <stop offset={0} style={{ stopColor: color }} stopOpacity={0.28} />
+                      <stop
+                        offset={clamp((x(e.value) - x(a)) / Math.max(1, x(b) - x(a)), 0.05, 0.95)}
+                        style={{ stopColor: color }}
+                        stopOpacity={0.95}
+                      />
+                      <stop offset={1} style={{ stopColor: color }} stopOpacity={0.28} />
+                    </linearGradient>
+                  </defs>
+                  {[
+                    { h: 16, filter: `url(#${uid}-glow)`, opacity: GLOW_OPACITY },
+                    { h: 8, filter: undefined, opacity: 1 },
+                  ].map((layer) => (
+                    <motion.rect
+                      key={layer.h}
+                      y={mid - layer.h / 2}
+                      height={layer.h}
+                      rx={layer.h / 2}
+                      fill={`url(#${uid}-b${at})`}
+                      filter={layer.filter}
+                      opacity={layer.opacity}
+                      initial={{ x: x(e.value), width: 0 }}
+                      animate={
+                        shown
+                          ? { x: x(a), width: Math.max(8, x(b) - x(a)) }
+                          : { x: x(e.value), width: 0 }
+                      }
+                      transition={reduced ? { duration: 0 } : { ...spring.morph, delay }}
+                    />
+                  ))}
+                  {active === at && (
+                    <circle
+                      cx={x(e.value)}
+                      cy={mid}
+                      r={14}
+                      style={{ fill: color }}
+                      opacity={0.16}
+                    />
+                  )}
                   <motion.circle
                     cy={mid}
                     r={5.5}
