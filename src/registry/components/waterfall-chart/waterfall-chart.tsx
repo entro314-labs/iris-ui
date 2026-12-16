@@ -167,7 +167,7 @@ export function WaterfallChart({
   }, [steps, closingLabel])
   const levels = laid.flatMap((l) => [l.from, l.to])
   // A fitted axis keeps a margin under the lowest level a change reaches; totals are cut there.
-  const changeLevels = laid.filter((l) => !l.total).flatMap((l) => [l.from, l.to])
+  const changeLevels = laid.flatMap((l) => (l.total ? [] : [l.from, l.to]))
   const fitLow = Math.min(...(changeLevels.length ? changeLevels : levels))
   const fitMargin = (Math.max(...levels) - fitLow) * 0.6 || Math.abs(fitLow) * 0.1
   const { min, max, ticks } = axisFor(
