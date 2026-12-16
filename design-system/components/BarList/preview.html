@@ -1,0 +1,131 @@
+<!-- @dsCard group="Charts" height=470 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>BarList — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-panel {
+        box-sizing: border-box;
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        width: 340px;
+      }
+      .ax-code {
+        font-family: var(--font-code);
+        font-size: var(--text-caption);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Entrolytics: top pages of entrolytics.dev, its referrers (live) and a list still loading.
+      var pages = [
+        ['/', 4210],
+        ['/pricing', 1840],
+        ['/docs', 1620],
+        ['/blog', 1140],
+        ['/docs/install', 960],
+        ['/signup', 710],
+        ['/blog/cookieless-analytics', 540],
+        ['/changelog', 390],
+        ['/about', 220],
+      ].map(function (row) {
+        return {
+          key: row[0],
+          label: h('span', { className: 'ax-code' }, row[0]),
+          title: row[0],
+          value: row[1],
+          href: 'https://entrolytics.dev' + row[0],
+        }
+      })
+      var REFERRERS = [
+        'google.com',
+        'news.ycombinator.com',
+        'github.com',
+        'duckduckgo.com',
+        'x.com',
+      ]
+      function Live() {
+        var s = React.useState(0),
+          tick = s[0],
+          setTick = s[1]
+        React.useEffect(function () {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          var id = setInterval(function () {
+            setTick(function (x) {
+              return x + 1
+            })
+          }, 2200)
+          return function () {
+            clearInterval(id)
+          }
+        }, [])
+        var items = REFERRERS.map(function (name, i) {
+          var bump = [0, 140, 60, 0, 90][(i + tick) % 5]
+          return { key: name, label: name, value: [920, 610, 540, 260, 180][i] + bump * (tick % 3) }
+        }).sort(function (a, b) {
+          return b.value - a.value
+        })
+        return h(A.BarList, { items: items, label: 'Top referrers', showPercentage: true })
+      }
+      function Demo() {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Top pages · links, scrolls past 300 px'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.BarList, { items: pages, label: 'Top pages', maxHeight: 300 }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Referrers · live, with shares'),
+            h('div', { className: 'ax-panel' }, h(Live)),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Loading'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.BarList, { items: [], label: 'Top countries', loading: true, loadingRows: 4 }),
+            ),
+          ),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

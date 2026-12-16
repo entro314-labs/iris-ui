@@ -2751,6 +2751,22 @@
       "dir": "src/registry/components/breakdown-card"
     },
     {
+      "name": "bar-list",
+      "type": "registry:ui",
+      "title": "Bar list",
+      "description": "A ranked list with a bar behind each row in proportion to its value, for top pages, countries, referrers and journeys; rows glide to their new place when values change.",
+      "categories": ["data"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "BarList",
+        "tags": ["list", "ranking", "data"],
+        "status": "new"
+      },
+      "dir": "src/registry/components/bar-list"
+    },
+    {
       "name": "goal-tracker",
       "type": "registry:ui",
       "title": "Goal tracker",
@@ -2803,7 +2819,7 @@
       "title": "Funnel chart",
       "description": "Steps in order, each a bar of the first, with a ribbon between them that narrows to the next step and shows how many left.",
       "categories": ["data"],
-      "registryDependencies": ["foundation", "rolling-number"],
+      "registryDependencies": ["foundation"],
       "meta": {
         "kind": "component",
         "group": "Charts",

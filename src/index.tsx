@@ -189,6 +189,7 @@ export { ScrollStack } from "./registry/components/scroll-stack/scroll-stack";
 export { CardStack } from "./registry/components/card-stack/card-stack";
 export { BarChart } from "./registry/components/bar-chart/bar-chart";
 export { BreakdownCard } from "./registry/components/breakdown-card/breakdown-card";
+export { BarList } from "./registry/components/bar-list/bar-list";
 export { GoalTracker } from "./registry/components/goal-tracker/goal-tracker";
 export { ActivityHeatmap } from "./registry/components/activity-heatmap/activity-heatmap";
 export { HeatGrid } from "./registry/components/heat-grid/heat-grid";
