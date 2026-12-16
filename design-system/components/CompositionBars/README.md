@@ -43,4 +43,5 @@ h(CompositionBars, {
 
 - A share prints inside its segment when there is room. Pointing at a segment lights the same part in every row and dims the rest, and reads its share and count under the chart.
 - Keyboard: the rows are a slider; arrow keys move between rows and read each row's whole mix. A hidden table lists every share and count.
+- Style: Aurora (see `@/lib/aurora`): each bar glows from beneath in its own colours, carries a sheen of light across the top, and its segments blend into each other at the seams.
 - Motion: segments grow from the left, row by row, on first view and morph to new mixes. Reduced motion shows them at once.

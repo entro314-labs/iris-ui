@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent } from 'react'
 
+import { AmbientLight } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -202,7 +203,7 @@ export function CompositionBars({
       </ul>
 
       <div
-        className="relative grid min-w-0 grid-cols-[fit-content(40%)_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        className="relative isolate grid min-w-0 grid-cols-[fit-content(40%)_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         role="slider"
         tabIndex={0}
         aria-label={labels.explore(label)}
@@ -214,6 +215,7 @@ export function CompositionBars({
         onKeyDown={onKeyDown}
         onBlur={() => setCursor(null)}
       >
+        <AmbientLight hues={segments.map((seg, at) => colorOf(seg, at))} className="-z-1" />
         {laid.map((entry, rowAt) => (
           <div
             key={entry.row.key}
@@ -233,21 +235,38 @@ export function CompositionBars({
                 </span>
               )}
             </span>
+            {/* Aurora: the bar glows from beneath in its own colours, and its segments blend at their seams. */}
             <div
               className={cn(
-                'flex h-7 min-w-0 gap-[2px] overflow-hidden rounded-chip',
+                'relative isolate flex h-7 min-w-0 rounded-full',
                 cursor === rowAt && 'outline-[1.5px] outline-offset-2 outline-ink outline-solid',
               )}
               onPointerLeave={() => setPointed(null)}
             >
+              <div
+                className="pointer-events-none absolute inset-x-2 top-1/2 -z-1 h-full opacity-55"
+                style={{
+                  backgroundImage: `linear-gradient(90deg, ${segments
+                    .map((seg, at) => {
+                      const before = entry.shares.slice(0, at).reduce((a, b) => a + b, 0)
+                      return `${colorOf(seg, at)} ${((before + (entry.shares[at] ?? 0) / 2) * 100).toFixed(1)}%`
+                    })
+                    .join(', ')})`,
+                  filter: 'blur(12px)',
+                }}
+                aria-hidden="true"
+              />
               {segments.map((s, at) => {
                 const share = entry.shares[at] ?? 0
                 const lit = !pointed || pointed.segment === s.key
                 return (
                   <motion.div
                     key={s.key}
-                    className="relative flex h-full min-w-0 items-center justify-center overflow-hidden first:rounded-l-chip last:rounded-r-chip"
-                    style={{ backgroundColor: colorOf(s, at) }}
+                    className="relative flex h-full min-w-0 items-center justify-center overflow-hidden first:rounded-l-full last:rounded-r-full"
+                    style={{
+                      // A sheen of light across the top, and the next segment's hue blended in at the seam.
+                      backgroundImage: `linear-gradient(180deg, color-mix(in oklab, white 28%, transparent), transparent 55%), linear-gradient(90deg, ${colorOf(s, at)} 0 82%, ${segments[at + 1] ? colorOf(segments[at + 1]!, at + 1) : colorOf(s, at)})`,
+                    }}
                     initial={{ width: '0%', opacity: 1 }}
                     animate={{ width: `${(shown ? share : 0) * 100}%`, opacity: lit ? 1 : 0.32 }}
                     transition={
