@@ -863,11 +863,17 @@ export function DonutChart({
                 id={`${paintId(item)}-light`}
                 gradientUnits="userSpaceOnUse"
               >
+                {/* A segment's colour eases when it changes. */}
                 <stop
                   offset="0"
+                  className="transition-[stop-color] duration-standard ease-standard motion-reduce:transition-none"
                   stopColor={`color-mix(in oklab, ${colorFor(item)} 62%, var(--surface))`}
                 />
-                <stop offset="1" stopColor={colorFor(item)} />
+                <stop
+                  offset="1"
+                  className="transition-[stop-color] duration-standard ease-standard motion-reduce:transition-none"
+                  stopColor={colorFor(item)}
+                />
               </linearGradient>
             ))}
           </defs>
