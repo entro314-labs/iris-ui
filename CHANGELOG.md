@@ -12,6 +12,7 @@
 - The site and generated registry use Motion 15. Package selection also works with storage blocked.
 - `ActivityHeatmap`'s terrain draws its columns in their level colours with reduced motion on; they were all the empty grey.
 - `BreakdownCard`'s pointed row and `DonutChart`'s segment colours ease again; since the Aurora restyle they switched at once.
+- `BarChart` hides a value tick wherever the average label would overlap it; a tick close to the average showed faintly behind the label.
 
 ### Added
 
