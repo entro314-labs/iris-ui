@@ -51,4 +51,5 @@ h(ScatterPlot, {
 - The readout follows the point nearest the pointer, draws guides to both axes and sits in the corner away from the point. Others step back.
 - Drag a box to zoom into it; the axes spring to the new range. Reset zoom, a double click or Escape returns to the whole plot.
 - Keyboard: the plot is a slider over the points from left to right; arrow keys move between them, Home and End go to the ends. A hidden table lists every point.
+- Style: Aurora (see `@/lib/aurora`): points are orbs, bright at the core and thinning to the edge, over a glow that gathers where they crowd; series take the Aurora hues.
 - Motion: points pop in left to right on first view and glide when the data or the zoom changes. Reduced motion shows changes at once.

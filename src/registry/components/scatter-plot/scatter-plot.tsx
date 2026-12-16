@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
+import { AURORA_HUES, AmbientLight, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
@@ -79,7 +80,7 @@ export interface ScatterPlotProps {
 
 const { spring, duration, ease, stagger } = motionTokens
 const PAD = { top: 24, right: 16, bottom: 34, left: 48 }
-const PALETTE = ['var(--accent)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)']
+const PALETTE = [...AURORA_HUES, 'var(--series-3)']
 const MIN_R = 4,
   MAX_R = 26,
   DOT_R = 5
@@ -153,6 +154,8 @@ export function ScatterPlot({
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const reduced = useReducedMotionSafe()
   const id = useId()
+  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
+  const uid = `sc${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -401,7 +404,8 @@ export function ScatterPlot({
         </div>
       ) : null}
 
-      <div className="relative min-w-0">
+      <div className="relative isolate min-w-0">
+        <AmbientLight hues={[...new Set(valid.map(colorOf))]} className="-z-1" />
         <div
           ref={plotRef}
           className={cn(
@@ -421,6 +425,15 @@ export function ScatterPlot({
         >
           <svg className="block" width="100%" height={height}>
             <defs>
+              <GlowFilter id={`${uid}-glow`} blur={7} />
+              {/* Each colour as an orb: bright at its core, thinning to its edge. */}
+              {[...new Set(valid.map(colorOf))].map((color, at) => (
+                <radialGradient key={color} id={`${uid}-orb${at}`}>
+                  <stop offset={0} style={{ stopColor: color }} stopOpacity={0.95} />
+                  <stop offset={0.55} style={{ stopColor: color }} stopOpacity={0.55} />
+                  <stop offset={1} style={{ stopColor: color }} stopOpacity={0.14} />
+                </radialGradient>
+              ))}
               <clipPath id={`${id}-clip`}>
                 {/* Wide enough that a bubble at the edge of the domain is never cut. */}
                 <rect
@@ -534,6 +547,18 @@ export function ScatterPlot({
                   />
                 </g>
               )}
+              {/* A glow under the points, so clusters gather light where points crowd. */}
+              <g filter={`url(#${uid}-glow)`} opacity={shown ? 0.45 : 0}>
+                {valid.map((p) => (
+                  <motion.circle
+                    key={p.key}
+                    style={{ fill: colorOf(p) }}
+                    initial={false}
+                    animate={{ cx: tx(p.x), cy: ty(p.y), r: radiusOf(p) * 1.25 }}
+                    transition={reduced ? { duration: 0 } : spring.smooth}
+                  />
+                ))}
+              </g>
               {/* Largest first, so small points stay on top of big bubbles. */}
               {valid
                 .toSorted((a, b) => radiusOf(b) - radiusOf(a))
@@ -541,17 +566,18 @@ export function ScatterPlot({
                   const color = colorOf(p)
                   const on = current?.key === p.key
                   const dim = current !== undefined && !on
+                  const orb = [...new Set(valid.map(colorOf))].indexOf(color)
                   return (
                     <motion.circle
                       key={p.key}
+                      fill={`url(#${uid}-orb${orb})`}
                       style={{
-                        fill: `color-mix(in oklab, ${color} ${on ? 70 : 38}%, transparent)`,
-                        stroke: color,
+                        stroke: `color-mix(in oklab, ${color} ${on ? 100 : 60}%, transparent)`,
                         originX: '50%',
                         originY: '50%',
                         transformBox: 'fill-box',
                       }}
-                      strokeWidth={on ? 2 : 1.25}
+                      strokeWidth={on ? 2 : 1}
                       initial={{ cx: tx(p.x), cy: ty(p.y), r: radiusOf(p), scale: 0, opacity: 0 }}
                       animate={{
                         cx: tx(p.x),
