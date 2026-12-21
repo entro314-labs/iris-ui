@@ -3,7 +3,7 @@
 import { X as Xmark } from 'lucide-react'
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, MouseEvent } from 'react'
+import type { ClipboardEvent, KeyboardEvent, MouseEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
@@ -15,13 +15,21 @@ export interface TagInputProps {
   onValueChange?: (value: string[]) => void
   placeholder?: string
   description?: string
+  /** What is wrong with the tags, such as "Add at least one topic". Marks the field invalid. */
+  error?: string
+  /**
+   * What is wrong with a tag, or null when it is fine. Runs before a tag is added by Enter, comma,
+   * paste or blur; a rejected tag stays in the field with the message under it.
+   */
+  validate?: (tag: string) => string | null
+  disabled?: boolean
   id?: string
 }
 
 const srOnly = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 /* The shell animates its height to the content box, which carries the wrapping rows. The border darkens on focus. */
 const controlClass =
-  'box-content overflow-hidden rounded-control border border-line bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard)] focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong motion-reduce:transition-none'
+  'box-content overflow-hidden rounded-control border border-line bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard)] focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong has-[input[aria-invalid=true]]:border-red has-[input:disabled]:bg-hover has-[input:disabled]:opacity-50 motion-reduce:transition-none'
 const tagClass =
   'relative box-border inline-flex min-h-7 cursor-default items-center gap-[3px] rounded-full border border-line bg-hover py-0 pr-1 pl-[9px] text-(length:--text-sm) whitespace-nowrap text-ink'
 /* A resting tag is not a stacking context (its filter ends at none), so its label and button sit above the ring while its fill
@@ -80,11 +88,23 @@ function MotionText({ text }: { text: string }) {
   )
 }
 
-/** Helper copy: the row opens its height on a spring, then the words settle in. */
-function FieldMessage({ id, text, className }: { id?: string; text?: string; className?: string }) {
+/** Helper and error copy: the row opens its height on a spring, then the words settle in. */
+function FieldMessage({
+  id,
+  text,
+  className,
+  alert,
+}: {
+  id?: string
+  text?: string
+  className?: string
+  alert?: boolean
+}) {
   return (
     <AnimatePresence initial={false}>
-      {text ? <MessageRow key="message" id={id} text={text} className={className} /> : null}
+      {text ? (
+        <MessageRow key="message" id={id} text={text} className={className} alert={alert} />
+      ) : null}
     </AnimatePresence>
   )
 }
@@ -93,7 +113,17 @@ function FieldMessage({ id, text, className }: { id?: string; text?: string; cla
  * The row tracks the measured copy, so a longer message that wraps opens its next line instead of
  * snapping.
  */
-function MessageRow({ id, text, className }: { id?: string; text: string; className?: string }) {
+function MessageRow({
+  id,
+  text,
+  className,
+  alert,
+}: {
+  id?: string
+  text: string
+  className?: string
+  alert?: boolean
+}) {
   const reduced = useReducedMotion()
   const copyRef = useRef<HTMLSpanElement>(null)
   const [height, setHeight] = useState<number | 'auto'>('auto')
@@ -135,6 +165,7 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
         ref={copyRef}
         id={id}
         className={className}
+        role={alert ? 'alert' : undefined}
         initial={reduced ? false : { y: '0.35em', filter: `blur(${motionTokens.blur.soft}px)` }}
         animate={{ y: 0, filter: 'blur(0px)' }}
         transition={{
@@ -151,6 +182,17 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
 const DEFAULT_DEFAULT_VALUE: NonNullable<TagInputProps['defaultValue']> = []
 
 /**
+ * Tags in pasted text: one per line, or separated by commas. Spaces stay, since a tag may have
+ * them.
+ */
+function splitTags(text: string) {
+  return text
+    .split(/[\n\r,]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+}
+
+/**
  * Tags keep the field still: a new tag blurs in where its text was typed while the caret glides
  * aside, a removed tag leaves its slot and the rest glide in, and the shell follows wrapped rows on
  * a spring. Backspace or the arrow keys pick a tag first, a ring glides to it, and the next
@@ -163,13 +205,21 @@ export function TagInput({
   onValueChange,
   placeholder = 'Add a tag',
   description,
+  error,
+  validate,
+  disabled = false,
   id,
 }: TagInputProps) {
   const generatedId = useId()
   const inputId = id ?? generatedId
-  const hintId = description ? `${inputId}-description` : undefined
   const [internal, setInternal] = useState(defaultValue)
   const [draft, setDraft] = useState('')
+  /** Why the tag in the field was not added; cleared as soon as the draft changes. */
+  const [problem, setProblem] = useState<string | null>(null)
+  const shownError = problem ?? error
+  const hintId = description ? `${inputId}-description` : undefined
+  const errorId = shownError ? `${inputId}-error` : undefined
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   const [picked, setPicked] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const reduced = useReducedMotion()
@@ -247,29 +297,62 @@ export function TagInput({
     setPicked(tag)
     if (tag !== null) say(`${tag} selected. Press Backspace to remove it.`)
   }
-  function add() {
-    const tag = draft.trim()
-    if (!tag) return
-    const existing = tags.find((item) => item.toLowerCase() === tag.toLowerCase())
-    // A duplicate pulses the tag that already exists, so the ignored Enter still gets an answer.
-    if (existing) {
-      const node = scope.current?.querySelector(`[data-tag="${CSS.escape(existing)}"]`)
-      if (node && !reduced)
-        animate(
-          node,
-          { scale: [1, 1.06, 1] },
-          {
-            duration: motionTokens.duration.standard + motionTokens.duration.instant,
-            ease: [...motionTokens.ease.inOut],
-          },
-        )
-      say(`${existing} is already added`)
-      return
+  /** A duplicate pulses the tag that already exists, so the ignored Enter still gets an answer. */
+  function pulse(existing: string) {
+    const node = scope.current?.querySelector(`[data-tag="${CSS.escape(existing)}"]`)
+    if (node && !reduced)
+      animate(
+        node,
+        { scale: [1, 1.06, 1] },
+        {
+          duration: motionTokens.duration.standard + motionTokens.duration.instant,
+          ease: [...motionTokens.ease.inOut],
+        },
+      )
+    say(`${existing} is already added`)
+  }
+  /**
+   * Adds what is valid and new; the first rejected tag stays in the field with its message, as the
+   * one to fix.
+   */
+  function add(candidates = [draft.trim()]) {
+    const next = [...tags]
+    const added: string[] = []
+    let rejected: { tag: string; problem: string } | null = null
+    for (const tag of candidates) {
+      if (!tag) continue
+      const existing = next.find((item) => item.toLowerCase() === tag.toLowerCase())
+      if (existing) {
+        if (candidates.length === 1) pulse(existing)
+        continue
+      }
+      const wrong = validate?.(tag) ?? null
+      if (wrong) {
+        rejected ??= { tag, problem: wrong }
+        continue
+      }
+      next.push(tag)
+      added.push(tag)
     }
-    update([...tags, tag])
-    setDraft('')
-    setPicked(null)
-    say(`Added ${tag}`)
+    if (added.length) {
+      update(next)
+      setPicked(null)
+      say(added.length === 1 ? `Added ${added[0]}` : `Added ${added.length} tags`)
+    }
+    if (rejected) {
+      setDraft(rejected.tag)
+      setProblem(rejected.problem)
+    } else if (added.length || candidates.length > 1) {
+      // A single duplicate keeps its text in the field, as before.
+      setDraft('')
+      setProblem(null)
+    }
+  }
+  function onPaste(event: ClipboardEvent<HTMLInputElement>) {
+    const pasted = splitTags(event.clipboardData.getData('text'))
+    if (pasted.length < 2) return
+    event.preventDefault()
+    add(pasted)
   }
   function remove(tag: string) {
     update(tags.filter((item) => item !== tag))
@@ -294,7 +377,7 @@ export function TagInput({
   }
   // A click on a tag picks it without taking focus from the field. The remove button keeps its own press.
   function onTagPointer(event: MouseEvent<HTMLElement>, tag?: string) {
-    if ((event.target as HTMLElement).closest('button')) return
+    if (disabled || (event.target as HTMLElement).closest('button')) return
     if (!tag) {
       event.preventDefault()
       return
@@ -321,9 +404,12 @@ export function TagInput({
         {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer-only shortcut; keyboard users are already in the input */}
         <div
           ref={contentRef}
-          className="relative box-border flex min-h-[calc(var(--control-height-md)-2px)] cursor-text flex-wrap content-start items-center gap-1.5 p-[7px]"
+          className={cn(
+            'relative box-border flex min-h-[calc(var(--control-height-md)-2px)] flex-wrap content-start items-center gap-1.5 p-[7px]',
+            disabled ? 'cursor-not-allowed' : 'cursor-text',
+          )}
           onClick={(event) => {
-            if (event.target === event.currentTarget) inputRef.current?.focus()
+            if (!disabled && event.target === event.currentTarget) inputRef.current?.focus()
           }}
         >
           <span
@@ -412,6 +498,7 @@ export function TagInput({
                 <button
                   type="button"
                   className={cn(removeClass, tag === active && 'text-ink')}
+                  disabled={disabled}
                   onClick={() => remove(tag)}
                   aria-label={`Remove ${tag}`}
                 >
@@ -421,23 +508,27 @@ export function TagInput({
             ))}
           </AnimatePresence>
           <motion.input
-            className="box-border min-h-7 min-w-20 flex-[1_1_100px] border-0 bg-transparent px-[5px] py-0 text-(length:--text-sm) text-ink outline-none placeholder:text-transparent"
+            className="box-border min-h-7 min-w-20 flex-[1_1_100px] border-0 bg-transparent px-[5px] py-0 text-(length:--text-sm) text-ink outline-none placeholder:text-transparent disabled:cursor-not-allowed"
             layout={reduced ? false : 'position'}
             transition={{ layout: move }}
             ref={inputRef}
             id={inputId}
             value={draft}
+            disabled={disabled}
             onChange={(event) => {
               setDraft(event.currentTarget.value)
+              setProblem(null)
               setPicked(null)
             }}
             onKeyDown={onKeyDown}
+            onPaste={onPaste}
             onBlur={() => {
               add()
               setPicked(null)
             }}
             placeholder={tags.length ? '' : placeholder}
-            aria-describedby={hintId}
+            aria-invalid={shownError ? true : undefined}
+            aria-describedby={describedBy}
           />
         </div>
       </motion.div>
@@ -448,6 +539,12 @@ export function TagInput({
         id={hintId}
         text={description}
         className="block pt-2 text-xs leading-body text-ink-3"
+      />
+      <FieldMessage
+        id={errorId}
+        text={shownError ?? undefined}
+        className="block pt-2 text-xs leading-body text-red"
+        alert
       />
     </div>
   )

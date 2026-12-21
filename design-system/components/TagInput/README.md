@@ -24,18 +24,23 @@ function NoteTags() {
 
 ## Props
 
-| Prop                   | Type                        | Default     | Description                                       |
-| ---------------------- | --------------------------- | ----------- | ------------------------------------------------- |
-| `label`                | `string`                    | required    | Visible label tied to the text input.             |
-| `value / defaultValue` | `string[]`                  | – / []      | Controlled or initial tags.                       |
-| `onValueChange`        | `(value: string[]) => void` | –           | Called with the full list after an add or remove. |
-| `placeholder`          | `string`                    | "Add a tag" | Shown while there are no tags.                    |
-| `description`          | `string`                    | –           | Helper copy under the field.                      |
-| `id`                   | `string`                    | –           | Input id; generated when omitted.                 |
+| Prop                   | Type                              | Default     | Description                                                                                                                                         |
+| ---------------------- | --------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                | `string`                          | required    | Visible label tied to the text input.                                                                                                               |
+| `value / defaultValue` | `string[]`                        | – / []      | Controlled or initial tags.                                                                                                                         |
+| `onValueChange`        | `(value: string[]) => void`       | –           | Called with the full list after an add or remove.                                                                                                   |
+| `placeholder`          | `string`                          | "Add a tag" | Shown while there are no tags.                                                                                                                      |
+| `description`          | `string`                          | –           | Helper copy under the field.                                                                                                                        |
+| `error`                | `string`                          | –           | What is wrong with the tags, such as "Add at least one topic". Shown under the field in `red`, announced, and marks the input `aria-invalid`.       |
+| `validate`             | `(tag: string) => string \| null` | –           | What is wrong with a tag, or `null`. Runs before a tag is added by Enter, comma, paste or blur; a rejected tag stays in the field with the message. |
+| `disabled`             | `boolean`                         | `false`     | Turns the field and the remove buttons off.                                                                                                         |
+| `id`                   | `string`                          | –           | Input id; generated when omitted.                                                                                                                   |
 
 ## Notes
 
 - Enter or comma adds; blur also commits the draft. Duplicates (case-insensitive) are ignored and the existing tag pulses.
+- A paste of several tags (separated by commas or new lines; spaces stay inside a tag) adds each valid new one, and the first one `validate` rejects stays in the field with its message. A single pasted value is typed in as usual.
+- A `validate` message shows in place of `error` until the text in the field changes. Both are linked to the input with `aria-describedby`, like `Input`'s `error`.
 - Backspace at the start picks the last tag, the next Backspace removes it; ArrowLeft/Right move the pick, Escape clears it. Each remove button is labelled "Remove <tag>". Changes are announced in a polite live region.
 - The shell grows with wrapped rows on a spring. The text input needs about 100px on the last row, otherwise it wraps to a new line.
 - Reads `--surface`, `--hover`, `--line`, `--line-strong`, `--accent`, `--accent-tint`, `--radius-control`, `--radius-button`.

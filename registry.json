@@ -711,7 +711,14 @@
       "description": "Turn short text values into removable tags.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "TagInput", "tags": ["field", "tags"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "TagInput",
+        "tags": ["field", "tags"],
+        "status": "updated",
+        "changes": "Takes error, validate and disabled. validate runs before a tag is added by Enter, comma, paste or blur, and a paste of several tags adds each one."
+      },
       "dir": "src/registry/components/tag-input"
     },
     {

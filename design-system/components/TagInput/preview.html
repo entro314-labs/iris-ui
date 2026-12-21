@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=190 -->
+<!-- @dsCard group="Inputs" height=324 -->
 <!doctype html>
 <html>
   <head>
@@ -63,6 +63,30 @@
             h(A.TagInput, {
               label: 'Tags for Morning pages',
               placeholder: 'Add a tag and press Enter',
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Error, with validate'),
+            h(A.TagInput, {
+              label: 'Topics for notdocs',
+              placeholder: 'Lowercase, such as api-keys',
+              validate: function (tag) {
+                return /^[a-z0-9-]+$/.test(tag) ? null : 'Use lowercase letters, digits and dashes.'
+              },
+              error: 'Add at least one topic.',
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-cell' },
+            h('span', { className: 'ax-label' }, 'Disabled'),
+            h(A.TagInput, {
+              label: 'Tags',
+              defaultValue: ['archive', 'daily'],
+              description: 'Only the owner can change tags.',
+              disabled: true,
             }),
           ),
         )
