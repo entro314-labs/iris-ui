@@ -318,6 +318,10 @@ export function Card({
         // A linked card draws the keyboard focus outline around itself: the link's own would be clipped to the title.
         link &&
           'has-[h3>a:focus-visible]:border-line-strong has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-offset-2 has-[h3>a:focus-visible]:outline-(--focus-outline)',
+        // A badge or pill positioned in the content would sit above the stretched link, so in a linked card only real controls
+        // take presses; everything else hands them to the link.
+        link &&
+          '[&_*]:pointer-events-none [&_:is(a,button,input,select,textarea,summary,label,[tabindex],[role=button],[role=checkbox],[role=switch],[role=menuitem])]:pointer-events-auto',
         className,
       )}
       style={{ ...style, borderRadius: geometry.card ?? style?.borderRadius }}

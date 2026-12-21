@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- A `Card` with `href` opens from a press on its badges and pills too; positioned content in `children` sat above the card's link. Links, buttons and fields in it keep their own presses. The `Card` and `Item` docs say which to use for a list of linked results (`Item`) and which for a card in a grid (`Card`).
 - `PlanComparison` keeps every plan's action on a phone. Below 120 px per plan (or with `condensed`), the notes and controls used to disappear, upgrade button included; they now move into a list under the matrix, one plan per row.
 - `CommandPalette` in a `Dialog`: Escape clears the search first and closes the dialog only once the search is empty. The dialog used to close on the first Escape and throw the search away. The docs show the ⌘K dialog composition.
 - `MiddleTruncation` holds its text in a container that sizes to its content (an `inline-flex` chip, a table cell with automatic layout, a grid `auto` track): it is as wide as the full text when there is room and never narrower than a few characters either side of the ellipsis, where it used to shrink to "invoice….pdf" or "….pdf". It also measures with the element's letter spacing and unrounded width, so text that fits is no longer cut a character early. `truncateMiddle` takes `letterSpacing` in its options.

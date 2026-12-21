@@ -8,6 +8,7 @@ A bordered surface that groups a title, description, optional media and a footer
 - When each item has a little more than one line of content plus an owner or action.
 - Pass `details` when people need more context without leaving the grid; the card grows into a dialog and morphs back.
 - Pass `href` when the card stands for a page: the whole card becomes a link, through your router's link set on `IrisProvider`.
+- For a list of results where each row is a link (a title, a host or path, a description, pills, meta), use `Item` with `href` in an `ItemGroup`: it is a row, with a header and footer for the host and the meta. `Card` with `href` is a card in a grid: media on top, a title and a byline.
 - Use **MetricCard** for a single number, a table (**SortableDataTable**) when items must be compared side by side, and **Dialog** for unrelated modal content.
 
 ## Usage
@@ -54,7 +55,7 @@ h(Card, {
 
 ## Notes
 
-- With `href`, the title is the link and stretches over the card, so a press anywhere opens it and screen readers hear one link named by the title. Keyboard focus outlines the whole card. `action` sits above the link and keeps its own press; give interactive content in `children` `relative z-1` to do the same. A card either opens a quick look or links: with both, `details` wins.
+- With `href`, the title is the link and stretches over the card, so a press anywhere opens it and screen readers hear one link named by the title. Keyboard focus outlines the whole card. `action` sits above the link and keeps its own press, as do links, buttons and fields in `children`; everything else on the card, badges and pills included, hands the press to the link. A card either opens a quick look or links: with both, `details` wins.
 - The quick look is a Base UI Dialog (focus trapped, Escape closes, title and description wired up) and portals to `body`.
 - The surface, media, title and byline travel on one spring; under reduced motion the dialog simply fades.
 - Long `status` text truncates on a single line; keep it short ("Updated today").
