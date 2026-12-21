@@ -27,14 +27,28 @@ export interface PlanComparisonPlan {
    * the block's `currency`, with two decimals.
    */
   prices?: Record<PlanComparisonBilling, number>
-  /** The control under the price, in place of the select toggle. */
+  /**
+   * The control under the price, in place of the select toggle. For an `unavailable` plan, a way to
+   * get in touch.
+   */
   action?: ReactNode
+  /**
+   * A plan that cannot be bought yet. Its price reads "Not for sale yet" (`labels.unavailable`), or
+   * the text given here; it has no select toggle, and features it leaves out read as blank rather
+   * than "Not included".
+   */
+  unavailable?: boolean | string
+  /** The plan's own lines, listed under its control: what it adds that is not a row of the matrix. */
+  points?: string[]
 }
 
 export interface PlanComparisonFeature {
   label: string
-  /** By plan id: a text, or true and false for included and not included. */
-  values: Record<string, string | boolean>
+  /**
+   * By plan id: a text, true and false for included and not included, or null for an empty cell. A
+   * plan left out reads "Not included", or blank for an `unavailable` plan.
+   */
+  values: Record<string, string | boolean | null>
 }
 
 /** The block's own words, for an interface that is not in English. */
@@ -67,6 +81,10 @@ export interface PlanComparisonLabels {
   select: (plan: string) => string
   selected: string
   announceSelected: (plan: string) => string
+  /** In place of the price of an `unavailable` plan. */
+  unavailable: string
+  /** Names the list of plans and their actions under a matrix too narrow to hold them. */
+  plans: string
 }
 
 const defaultLabels: PlanComparisonLabels = {
@@ -95,6 +113,8 @@ const defaultLabels: PlanComparisonLabels = {
   select: (plan) => `Select ${plan}`,
   selected: 'Selected',
   announceSelected: (plan) => `${plan} selected`,
+  unavailable: 'Not for sale yet',
+  plans: 'Plans',
 }
 
 export interface PlanComparisonProps {
@@ -118,9 +138,9 @@ export interface PlanComparisonProps {
   /** Select toggles under the plans that have no `action`. */
   selectable?: boolean
   /**
-   * In the narrow layout, drop the plans' notes and controls and show included / not included as a
-   * check and a dash, as the block always does below 120px per plan. For three or more plans with
-   * long labels.
+   * In the narrow layout, show included / not included as a check and a dash, and move the plans'
+   * notes, points and controls out of the columns into a list under the matrix, as the block always
+   * does below 120px per plan. For three or more plans with long labels.
    */
   condensed?: boolean
   onSelectedChange?: (id: string | null) => void
@@ -186,11 +206,15 @@ function Value({
   value,
   labels,
   iconOnly,
+  unavailable,
 }: {
-  value: string | boolean | undefined
+  value: string | boolean | null | undefined
   labels: PlanComparisonLabels
   iconOnly: boolean
+  unavailable: boolean
 }) {
+  // An empty cell: left blank on purpose, or a feature a plan that is not for sale yet does not list.
+  if (value === null || (value === undefined && unavailable)) return null
   if (value === true)
     return (
       <span className="inline-flex items-center gap-1.5 text-ink [&_svg]:text-green">
@@ -266,7 +290,11 @@ export function PlanComparison({
   const title = givenTitle ?? (isDemo ? demo.title : undefined)
   const description = givenDescription ?? (isDemo ? demo.description : undefined)
   const footer = givenFooter ?? (isDemo ? demo.footer : undefined)
-  const showBilling = givenBilling ?? plans.every((plan) => plan.prices !== undefined)
+  // Plans that are not for sale yet have no prices to switch, so they do not keep the switch away from the rest.
+  const priced = plans.filter((plan) => !plan.unavailable)
+  const showBilling =
+    givenBilling ?? (priced.length > 0 && priced.every((plan) => plan.prices !== undefined))
+  const hasPoints = plans.some((plan) => plan.points?.length)
 
   const id = useId()
   const reduce = useReducedMotion()
@@ -323,6 +351,40 @@ export function PlanComparison({
     onSelectedChange?.(next)
   }
   const selectedName = plans.find((plan) => plan.id === selected)?.name
+  const unavailableText = (plan: PlanComparisonPlan) =>
+    typeof plan.unavailable === 'string' ? plan.unavailable : labels.unavailable
+  const controlOf = (plan: PlanComparisonPlan) => {
+    const isSelected = selected === plan.id
+    return (
+      plan.action ??
+      (selectable && !plan.unavailable ? (
+        <Button
+          type="button"
+          variant={isSelected ? 'primary' : 'secondary'}
+          className="w-full"
+          aria-pressed={isSelected}
+          onClick={() => select(plan.id)}
+        >
+          {isSelected ? labels.selected : labels.select(plan.name)}
+        </Button>
+      ) : null)
+    )
+  }
+  const pointList = (points: string[]) => (
+    <ul className="m-0 grid list-none gap-1.5 p-0 text-xs/[inherit] text-ink-2">
+      {points.map((point) => (
+        <li key={point} className="flex items-start gap-1.5">
+          <Check
+            className="mt-[0.2em] flex-none text-green"
+            size={14}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          {point}
+        </li>
+      ))}
+    </ul>
+  )
 
   return (
     <section
@@ -410,10 +472,21 @@ export function PlanComparison({
         aria-label={labels.table(plans.map((plan) => plan.name))}
       >
         {/* Plan cells share three row tracks (name, price, control), so a note that wraps in one column keeps prices and controls level. */}
-        <div className="grid grid-rows-[auto_auto_auto]" style={columns} role="row">
+        <div
+          className={cn(
+            'grid',
+            hasPoints && !condense
+              ? 'grid-rows-[auto_auto_auto_auto]'
+              : 'grid-rows-[auto_auto_auto]',
+          )}
+          style={columns}
+          role="row"
+        >
           <div
             className={cn(
-              'row-[1/span_3] flex items-end pt-0 pr-4 pb-5 pl-8 text-xs/[inherit] text-ink-3',
+              'flex items-end',
+              hasPoints && !condense ? 'row-[1/span_4]' : 'row-[1/span_3]',
+              'pt-0 pr-4 pb-5 pl-8 text-xs/[inherit] text-ink-3',
               compact && 'pl-5',
               narrow && 'hidden',
             )}
@@ -424,28 +497,17 @@ export function PlanComparison({
           {plans.map((plan, index) => {
             const isSelected = selected === plan.id
             const isCurrent = current === plan.id
-            const control =
-              plan.action ??
-              (selectable ? (
-                <Button
-                  type="button"
-                  variant={isSelected ? 'primary' : 'secondary'}
-                  className="w-full"
-                  aria-pressed={isSelected}
-                  onClick={() => select(plan.id)}
-                >
-                  {isSelected ? labels.selected : labels.select(plan.name)}
-                </Button>
-              ) : null)
+            const control = controlOf(plan)
             return (
               <div
                 key={plan.id}
                 className={cn(
-                  'relative row-span-3 grid min-w-0 grid-rows-subgrid content-start border-l border-line p-5 transition-[background-color] duration-standard ease-standard motion-reduce:transition-none',
+                  'relative grid min-w-0 grid-rows-subgrid content-start border-l border-line p-5 transition-[background-color] duration-standard ease-standard motion-reduce:transition-none',
                   compact && 'px-3.5 py-4',
                   narrow && index === 0 && 'border-l-0 pl-5',
                   xs && (index === 0 ? 'pr-3 pl-4' : 'px-3'),
                   tight && 'px-2.5',
+                  hasPoints && !condense ? 'row-span-4' : 'row-span-3',
                   (isSelected || isCurrent) && 'bg-hover',
                 )}
                 role="columnheader"
@@ -474,7 +536,11 @@ export function PlanComparison({
                   )}
                 </div>
                 <div className="mt-4 mb-3.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                  {plan.prices && showBilling ? (
+                  {plan.unavailable ? (
+                    <span className="text-sm/[inherit] font-medium text-ink-2">
+                      {unavailableText(plan)}
+                    </span>
+                  ) : plan.prices && showBilling ? (
                     <>
                       <span
                         className={cn(
@@ -513,6 +579,11 @@ export function PlanComparison({
                   )}
                 </div>
                 {!condense && control !== null ? <div className="min-w-0">{control}</div> : null}
+                {hasPoints && !condense ? (
+                  <div className={cn('min-w-0', control !== null && 'mt-4')}>
+                    {plan.points?.length ? pointList(plan.points) : null}
+                  </div>
+                ) : null}
                 {isSelected && (
                   <motion.span
                     className="absolute right-0 -bottom-px left-0 h-0.5 bg-accent"
@@ -594,7 +665,12 @@ export function PlanComparison({
                     role="cell"
                   >
                     <span className={srOnly}>{plan.name}</span>
-                    <Value value={feature.values[plan.id]} labels={labels} iconOnly={condense} />
+                    <Value
+                      value={feature.values[plan.id]}
+                      labels={labels}
+                      iconOnly={condense}
+                      unavailable={Boolean(plan.unavailable)}
+                    />
                   </div>
                 ))}
               </motion.div>
@@ -602,6 +678,43 @@ export function PlanComparison({
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Columns too narrow for a plan's note, points and control: they move here, one plan per row, so every action stays. */}
+      {condense &&
+      plans.some((plan) => plan.note || plan.points?.length || controlOf(plan) !== null) ? (
+        <ul className="m-0 list-none border-t border-line p-0" aria-label={labels.plans}>
+          {plans.map((plan) => {
+            const control = controlOf(plan)
+            return (
+              <li
+                key={plan.id}
+                className={cn(
+                  'grid gap-3 border-b border-line-soft px-5 py-4 last:border-b-0',
+                  xs && 'px-4',
+                  (selected === plan.id || current === plan.id) && 'bg-hover',
+                )}
+              >
+                <div className="min-w-0">
+                  <span className="font-medium text-ink">{plan.name}</span>
+                  {current === plan.id && (
+                    <span className="ml-2 text-xs/[inherit] text-accent-ink">{labels.current}</span>
+                  )}
+                  {plan.unavailable && (
+                    <span className="ml-2 text-xs/[inherit] text-ink-3">
+                      {unavailableText(plan)}
+                    </span>
+                  )}
+                  {plan.note && (
+                    <span className="mt-0.5 block text-xs/[inherit] text-ink-3">{plan.note}</span>
+                  )}
+                </div>
+                {plan.points?.length ? pointList(plan.points) : null}
+                {control !== null ? <div className="min-w-0">{control}</div> : null}
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
 
       {(footer || selectable) && (
         <div

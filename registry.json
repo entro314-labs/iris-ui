@@ -3730,7 +3730,7 @@
         "group": "Blocks",
         "export": "PlanComparison",
         "status": "updated",
-        "changes": "Takes its plans, features, title, current plan, footer and labels as props for any number of plans; with no props it renders the demo."
+        "changes": "Keeps every plan's action on a phone, in a list under the matrix; a plan can be unavailable (\"Not for sale yet\", with a contact action) and carry its own points, and a cell can be left empty with null. Takes its plans, features, title, current plan, footer and labels as props for any number of plans; with no props it renders the demo."
       },
       "dir": "src/registry/blocks/plan-comparison"
     },

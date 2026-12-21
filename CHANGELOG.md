@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `PlanComparison` keeps every plan's action on a phone. Below 120 px per plan (or with `condensed`), the notes and controls used to disappear, upgrade button included; they now move into a list under the matrix, one plan per row.
 - `CommandPalette` in a `Dialog`: Escape clears the search first and closes the dialog only once the search is empty. The dialog used to close on the first Escape and throw the search away. The docs show the ⌘K dialog composition.
 - `MiddleTruncation` holds its text in a container that sizes to its content (an `inline-flex` chip, a table cell with automatic layout, a grid `auto` track): it is as wide as the full text when there is room and never narrower than a few characters either side of the ellipsis, where it used to shrink to "invoice….pdf" or "….pdf". It also measures with the element's letter spacing and unrounded width, so text that fits is no longer cut a character early. `truncateMiddle` takes `letterSpacing` in its options.
 - An `Item` with `href` opens from a press anywhere on the row. Its media, header, badges and pills, and the text in `ItemActions` and `ItemFooter` sat above the row link and swallowed the press; now only real controls inside them (links, buttons, fields, and elements with a `tabindex` or a control role) keep their own presses, and they stay in the tab order.
@@ -20,6 +21,7 @@
 
 ### Added
 
+- `PlanComparison` plans take `unavailable` (`true` or their own words) for a plan not for sale yet. "Not for sale yet" stands in for the price, the plan gets no select toggle (its `action` can be a contact button), and features it leaves out read as blank, not "Not included". Plans also take `points`, their own lines listed under the control, and a feature value can be `null` for an empty cell. `labels` gains `unavailable` and `plans`.
 - `ItemDescription` takes `lines`: how many lines show before the ellipsis (2 by default), or `false` for all of them.
 - Icon-only controls can take a tooltip. `CopyButton`, `DropdownMenu`, `ShareMenu`, `BellButton`, `ThemeSwitch`, `NotificationCenter` and `UserMenu` pass other button attributes, handlers and `ref` on to their trigger, so the library `Tooltip` (or any Base UI trigger) can wrap them; before, it never opened around them. All but `UserMenu` also take `tooltip` to show their own label on hover and keyboard focus (`CopyButton` then says "Copied", `BellButton` its subscribed label, and `NotificationCenter` keeps it closed while the panel is open). Handlers you pass run before the control's own.
 - `PasswordField` takes `error`, shown and wired like `Input`'s: a red border, `aria-invalid`, and a message linked with `aria-describedby` and announced. The reveal toggle keeps working beside it. Until now an `error` passed to it landed on the input as a stray HTML attribute.

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" width=1200 height=1492 -->
+<!-- @dsCard group="Blocks" width=1200 height=2307 -->
 <!doctype html>
 <html>
   <head>
@@ -13,6 +13,15 @@
         display: flex;
         flex-direction: column;
         gap: 16px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+      .ax-phone {
+        width: 360px;
+        display: grid;
+        gap: 10px;
       }
     </style>
   </head>
@@ -70,6 +79,54 @@
             selectable: false,
             footer: 'Prices in EUR. Enterprise is priced on request.',
           }),
+          // On a phone the plan columns are too narrow for actions, so each plan's note, points and action list under the matrix.
+          h(
+            'div',
+            { className: 'ax-phone' },
+            h(
+              'span',
+              { className: 'ax-label' },
+              'On a phone, with a plan that is not for sale yet',
+            ),
+            h(A.PlanComparison, {
+              title: 'Your notdocs plan',
+              plans: [
+                {
+                  id: 'solo',
+                  name: 'Solo',
+                  note: 'For a small team',
+                  price: '€12',
+                  period: 'per month',
+                },
+                {
+                  id: 'team',
+                  name: 'Team',
+                  note: 'For a whole company',
+                  price: '€39',
+                  period: 'per month',
+                  action: h(A.Button, { size: 'sm', className: 'w-full' }, 'Upgrade to Team'),
+                },
+                {
+                  id: 'enterprise',
+                  name: 'Enterprise',
+                  note: 'For regulated teams',
+                  unavailable: true,
+                  points: ['Single sign-on with SAML', 'Audit log export'],
+                  action: h(
+                    A.Button,
+                    { variant: 'secondary', size: 'sm', className: 'w-full' },
+                    'Contact us',
+                  ),
+                },
+              ],
+              features: [
+                { label: 'Seats', values: { solo: '3', team: '10' } },
+                { label: 'Custom domain', values: { solo: false, team: true } },
+              ],
+              current: 'solo',
+              selectable: false,
+            }),
+          ),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
