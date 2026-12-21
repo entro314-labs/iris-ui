@@ -1,4 +1,4 @@
-<!-- @dsCard group="Text & motion" height=270 -->
+<!-- @dsCard group="Text & motion" height=250 -->
 <!doctype html>
 <html>
   <head>
@@ -51,6 +51,37 @@
         font-size: var(--text-label-sm);
         color: var(--ink-2);
       }
+      .ax-chips {
+        width: 260px;
+        display: grid;
+        gap: 8px;
+        justify-items: start;
+      }
+      .ax-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-button);
+        background: var(--surface);
+        font: 500 var(--text-label)/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-table {
+        border-collapse: collapse;
+        font: 400 var(--text-label)/1.4 var(--font-body);
+        color: var(--ink);
+      }
+      .ax-table td {
+        padding: 6px 12px 6px 0;
+        border-top: 1px solid var(--line-soft);
+      }
+      .ax-table td:last-child {
+        color: var(--ink-3);
+        white-space: nowrap;
+      }
       .ax-meta {
         font-size: var(--text-caption);
         color: var(--ink-3);
@@ -83,26 +114,62 @@
           true,
         ],
       ]
+      function chip(name) {
+        return h(
+          'span',
+          { key: name, className: 'ax-chip' },
+          h(A.MiddleTruncation, { end: 4 }, name),
+        )
+      }
       function Demo() {
         return h(
-          'div',
-          { className: 'ax-col' },
-          h('span', { className: 'ax-label' }, 'In a 300px column'),
+          React.Fragment,
+          null,
           h(
             'div',
-            { className: 'ax-panel ax-list' },
-            rows.map(function (r) {
-              return h(
-                'div',
-                { key: r[0], className: 'ax-row' },
-                h('span', { className: 'ax-meta' }, r[0]),
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'In a 300px column'),
+            h(
+              'div',
+              { className: 'ax-panel ax-list' },
+              rows.map(function (r) {
+                return h(
+                  'div',
+                  { key: r[0], className: 'ax-row' },
+                  h('span', { className: 'ax-meta' }, r[0]),
+                  h(
+                    A.MiddleTruncation,
+                    Object.assign({ className: r[3] ? 'ax-mono' : undefined }, r[2]),
+                    r[1],
+                  ),
+                )
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Sized by its content: chips and an auto table'),
+            h(
+              'div',
+              { className: 'ax-chips' },
+              chip('roadmap.md'),
+              chip('notdocs-search-spec-review-with-katerina-final.pdf'),
+            ),
+            h(
+              'table',
+              { className: 'ax-table' },
+              h(
+                'tbody',
+                null,
                 h(
-                  A.MiddleTruncation,
-                  Object.assign({ className: r[3] ? 'ax-mono' : undefined }, r[2]),
-                  r[1],
+                  'tr',
+                  null,
+                  h('td', null, h(A.MiddleTruncation, { end: 4 }, 'invoice-2026-10-22.pdf')),
+                  h('td', null, '2.4 MB'),
                 ),
-              )
-            }),
+              ),
+            ),
           ),
         )
       }
