@@ -284,7 +284,7 @@ export default function DiffTable({
               </span>
             ) : (
               <>
-                <span className="text-caption text-ink-3 tabular-nums">
+                <span className="text-caption text-ink-2 tabular-nums">
                   {removals} {removals === 1 ? 'removal' : 'removals'} · {additions}{' '}
                   {additions === 1 ? 'addition' : 'additions'}
                 </span>

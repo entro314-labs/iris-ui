@@ -642,7 +642,7 @@ export function NotificationCenter({
                               (item.actor ? `From ${item.actor.name}` : 'View update details')}
                           </span>
                         </button>
-                        <time className="flex-none pt-1 text-(length:--text-xs) leading-body whitespace-nowrap text-ink-3 tabular-nums">
+                        <time className="flex-none pt-1 text-(length:--text-xs) leading-body whitespace-nowrap text-ink-2 tabular-nums">
                           {item.time}
                         </time>
                       </div>
@@ -814,7 +814,7 @@ export function NotificationCenter({
                   }
                   transition={height}
                 >
-                  <div className="flex min-h-[46px] items-center justify-between gap-3 border-t border-line-soft px-[22px] py-2 text-(length:--text-xs) text-ink-3 max-[380px]:px-4">
+                  <div className="flex min-h-[46px] items-center justify-between gap-3 border-t border-line-soft px-[22px] py-2 text-(length:--text-xs) text-ink-2 max-[380px]:px-4">
                     <span>
                       <RollingCount value={readCount} reduce={reduce} /> read
                     </span>

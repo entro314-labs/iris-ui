@@ -77,7 +77,7 @@ const STEP = 12
  * 400 px (stories drop their minutes, an addressed issue drops its date), 360 px (the reader line may wrap).
  * The form is its own `signup` container: below 300 px the field and the button separate and stack.
  */
-const issueText = 'text-xs leading-body text-ink-3 tabular-nums'
+const issueText = 'text-xs leading-body text-ink-2 tabular-nums'
 const descriptionClass = 'mb-0 leading-body text-ink-2 text-pretty'
 const noteClass = `m-0 pl-[22px] text-sm leading-body text-ink-3 text-pretty @max-[520px]/newsletter:pl-1 @max-[300px]/signup:pl-1`
 const textLink =
@@ -200,7 +200,7 @@ function IssueCard({
             <span className="line-clamp-2 overflow-hidden text-sm leading-body text-pretty text-ink-2">
               {story.title}
             </span>
-            <span className="text-xs/[inherit] whitespace-nowrap text-ink-3 tabular-nums @max-[400px]/newsletter:hidden">
+            <span className="text-xs/[inherit] whitespace-nowrap text-ink-2 tabular-nums @max-[400px]/newsletter:hidden">
               {story.minutes} min
             </span>
           </li>

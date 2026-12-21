@@ -832,7 +832,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                             )}
                       </span>
                       {suggestion.kind === 'channel' && suggestion.item.members !== undefined && (
-                        <span className="flex-none text-(length:--text-xs) text-ink-3 tabular-nums">
+                        <span className="flex-none text-(length:--text-xs) text-ink-2 tabular-nums">
                           {suggestion.item.members}
                         </span>
                       )}

@@ -177,7 +177,7 @@ function SummaryPill({ field, value }: { field: PropertyField; value: PropertyVa
           </ValuePill>
         ))}
         {rest > 0 && (
-          <span className="text-xs text-ink-3 tabular-nums">
+          <span className="text-xs text-ink-2 tabular-nums">
             <span aria-hidden="true">+{rest}</span>
             <span className="sr-only">and {rest} more</span>
           </span>

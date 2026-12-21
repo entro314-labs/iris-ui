@@ -924,7 +924,7 @@ function ColumnHeader({
     <span
       className={cn(
         'inline-flex h-5 flex-none items-center gap-1 rounded-full px-1.5 text-xs font-medium tabular-nums',
-        over ? 'bg-orange-tint text-orange' : 'bg-hover text-ink-3',
+        over ? 'bg-orange-tint text-orange' : 'bg-hover text-ink-2',
       )}
     >
       {over && <TriangleAlert size={11} strokeWidth={2} aria-hidden="true" />}

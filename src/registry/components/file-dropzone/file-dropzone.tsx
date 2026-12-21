@@ -463,7 +463,7 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
           <span className="truncate text-sm leading-body font-medium" title={item.name}>
             {item.name}
           </span>
-          <span className="mt-px flex min-w-0 items-center text-xs leading-body whitespace-nowrap text-ink-3 tabular-nums">
+          <span className="mt-px flex min-w-0 items-center text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">
             <span>{formatFileSize(item.size)}</span>
             {/* The outgoing status is measured against the phase box when it pops out to leave. */}
             {phase && (

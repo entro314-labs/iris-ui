@@ -179,7 +179,7 @@ export function FunnelChart({
                     aria-hidden="true"
                   />
                   <span className="absolute inset-y-0 right-0 flex items-center gap-2 text-xs leading-none whitespace-nowrap tabular-nums">
-                    <span className="text-ink-3">{labels.dropped(format(left))}</span>
+                    <span className="text-ink-2">{labels.dropped(format(left))}</span>
                     <span className="font-medium text-ink-2">
                       {labels.continued(percent.format(continued))}
                     </span>
@@ -240,7 +240,7 @@ export function FunnelChart({
                   {suffix},
                 </span>
               </span>
-              <span className="text-xs leading-snug text-ink-3">
+              <span className="text-xs leading-snug text-ink-2">
                 <span aria-hidden="true">{percent.format(share)}</span>
                 <span className="sr-only">{labels.ofFirst(percent.format(share))}</span>
               </span>

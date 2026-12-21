@@ -258,7 +258,7 @@ export function ChangeApproval({
           <h3 id={titleId} className="m-0 text-sm leading-body font-medium text-ink">
             <span className="block truncate">{title}</span>
           </h3>
-          <div className="truncate text-xs leading-body text-ink-3">
+          <div className="truncate text-xs leading-body text-ink-2">
             {actor}
             {actor && path ? ' · ' : null}
             {path ? <span className="font-code">{path}</span> : null}
@@ -337,7 +337,7 @@ export function ChangeApproval({
                   : { opacity: 0, y: -4, transition: swap }
               }
             >
-              <span className="flex min-w-0 items-center gap-2.5 text-label text-ink-3 tabular-nums">
+              <span className="flex min-w-0 items-center gap-2.5 text-label text-ink-2 tabular-nums">
                 {reviewing && hunks.length <= 12 ? (
                   // One dash per change, coloured by its verdict; the text beside it says the same.
                   <span className="flex flex-none items-center gap-0.5" aria-hidden="true">

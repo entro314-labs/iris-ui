@@ -149,7 +149,7 @@ function NavRow({
       {item.badge != null && (
         <span
           className={cn(
-            'ml-2 flex shrink-0 items-center text-xs leading-normal font-medium text-ink-3 tabular-nums',
+            'ml-2 flex shrink-0 items-center text-xs leading-normal font-medium text-ink-2 tabular-nums',
             rail && COPY,
           )}
         >

@@ -230,7 +230,7 @@ function Value({
       </span>
     )
   if (value === false || value === undefined)
-    return <span className="text-ink-3">{labels.notIncluded}</span>
+    return <span className="text-ink-2">{labels.notIncluded}</span>
   return <span>{value}</span>
 }
 
@@ -473,7 +473,7 @@ export function PlanComparison({
       >
         <div className="flex items-baseline gap-2.5">
           <h3 className="m-0 text-sm/[inherit] font-medium">{labels.compare}</h3>
-          <span className="min-w-[11ch] text-xs/[inherit] text-ink-3 tabular-nums">
+          <span className="min-w-[11ch] text-xs/[inherit] text-ink-2 tabular-nums">
             {labels.count(<AnimatedNumber value={visibleFeatures.length} />, features.length)}
           </span>
         </div>
@@ -725,7 +725,7 @@ export function PlanComparison({
                     <span className="ml-2 text-xs/[inherit] text-accent-ink">{labels.current}</span>
                   )}
                   {plan.unavailable && (
-                    <span className="ml-2 text-xs/[inherit] text-ink-3">
+                    <span className="ml-2 text-xs/[inherit] text-ink-2">
                       {unavailableText(plan)}
                     </span>
                   )}

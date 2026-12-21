@@ -107,7 +107,7 @@ export default function LoadingState({
     </span>
   )
   const elapsedEl = (
-    <span className="font-mono text-xs/normal text-ink-3 tabular-nums">{elapsed}</span>
+    <span className="font-mono text-xs/normal text-ink-2 tabular-nums">{elapsed}</span>
   )
 
   if (surfer) {

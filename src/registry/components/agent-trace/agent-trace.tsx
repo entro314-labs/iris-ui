@@ -289,7 +289,7 @@ function ToolRow({ item, step, steps }: { item: AgentTraceTool; step: number; st
       ) : (
         <span className="flex-1" />
       )}
-      {meta ? <span className="shrink-0 text-xs text-ink-3 tabular-nums">{meta}</span> : null}
+      {meta ? <span className="shrink-0 text-xs text-ink-2 tabular-nums">{meta}</span> : null}
     </>
   )
   const rowClass =

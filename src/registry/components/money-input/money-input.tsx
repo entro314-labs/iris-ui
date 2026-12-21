@@ -1101,7 +1101,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
           {range && (
             <span
               id={rangeId}
-              className="text-xs/[inherit] text-ink-3 tabular-nums transition-[color] duration-standard ease-standard data-flash:text-orange data-flash:duration-instant motion-reduce:duration-0"
+              className="text-xs/[inherit] text-ink-2 tabular-nums transition-[color] duration-standard ease-standard data-flash:text-orange data-flash:duration-instant motion-reduce:duration-0"
               data-flash={limitFlash > 0 || undefined}
             >
               {range}

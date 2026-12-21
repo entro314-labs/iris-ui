@@ -157,7 +157,7 @@ function RailButton({
       {count && (
         <span
           className={cn(
-            'mr-2 shrink-0 text-xs leading-normal font-medium text-ink-3 tabular-nums',
+            'mr-2 shrink-0 text-xs leading-normal font-medium text-ink-2 tabular-nums',
             COPY,
           )}
         >

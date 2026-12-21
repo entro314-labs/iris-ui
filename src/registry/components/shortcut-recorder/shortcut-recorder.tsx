@@ -1077,7 +1077,7 @@ export function ShortcutList({
             autoComplete="off"
             spellCheck={false}
           />
-          <span className="flex-none text-xs/[inherit] text-ink-3 tabular-nums" aria-live="polite">
+          <span className="flex-none text-xs/[inherit] text-ink-2 tabular-nums" aria-live="polite">
             {query ? `${total} ${total === 1 ? 'match' : 'matches'}` : ''}
           </span>
           <AnimatePresence initial={false}>

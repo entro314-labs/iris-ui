@@ -503,7 +503,7 @@ function Tag({ name }: { name: string }) {
 }
 
 const MORE_TAG =
-  'inline-flex h-[23px] shrink-0 items-center rounded-chip border border-line-strong bg-inset px-[7px] text-caption font-medium text-ink-3'
+  'inline-flex h-[23px] shrink-0 items-center rounded-chip border border-line-strong bg-inset px-[7px] text-caption font-medium text-ink-2'
 
 function TagList({ tags }: { tags: string[] }) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1340,7 +1340,7 @@ export default function RecordsTable({
                 </span>
               </td>
               <td className={cn(CELL, FOOTER_CELL)}>
-                <span className={cn(FOOTER_VALUE, 'text-ink-3')}>
+                <span className={cn(FOOTER_VALUE, 'text-ink-2')}>
                   {rows.filter((row) => row.website).length} links
                 </span>
               </td>
@@ -1494,7 +1494,7 @@ export default function RecordsTable({
                     </span>
                   ))}
                   {selectedInputs.length > 2 && (
-                    <span className="text-caption font-medium text-ink-3">
+                    <span className="text-caption font-medium text-ink-2">
                       +{selectedInputs.length - 2}
                     </span>
                   )}

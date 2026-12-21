@@ -1226,7 +1226,7 @@ export function UserMenu({
               <span className="overflow-hidden leading-tight text-ellipsis whitespace-nowrap">
                 {account.name}
               </span>
-              <span className="overflow-hidden text-xs leading-snug text-ellipsis whitespace-nowrap text-ink-3">
+              <span className="overflow-hidden text-xs leading-snug text-ellipsis whitespace-nowrap text-ink-2">
                 {account.email}
               </span>
             </span>
@@ -1283,7 +1283,7 @@ export function UserMenu({
             )}
           </div>
           <span
-            className="overflow-hidden text-xs leading-snug tracking-body text-ellipsis whitespace-nowrap text-ink-3"
+            className="overflow-hidden text-xs leading-snug tracking-body text-ellipsis whitespace-nowrap text-ink-2"
             title={user.email}
           >
             {user.email}

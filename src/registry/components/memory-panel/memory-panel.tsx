@@ -275,7 +275,7 @@ function MemoryRow({
             >
               {row.text}
             </span>
-            <span className="ml-1.5 text-caption whitespace-nowrap text-ink-3">
+            <span className="ml-1.5 text-caption whitespace-nowrap text-ink-2">
               {replaced ? t.replaced : row.saved}
             </span>
           </p>
@@ -579,7 +579,7 @@ export function MemoryPanel({
                         />
                         <span className="truncate">
                           {line.saved.replaced ? t.updated : t.saved}
-                          <span className="text-ink-3"> · {line.saved.text}</span>
+                          <span className="text-ink-2"> · {line.saved.text}</span>
                         </span>
                       </motion.button>
                     ) : null}
@@ -648,7 +648,7 @@ export function MemoryPanel({
         <section ref={memoryRef} aria-label={t.memory} className="flex min-w-0 flex-col bg-canvas">
           <header className="flex h-11 items-center gap-2 border-b border-line px-4">
             <h3 className="m-0 text-label font-medium text-ink">{t.memory}</h3>
-            <span className="text-xs text-ink-3 tabular-nums">{live.length}</span>
+            <span className="text-xs text-ink-2 tabular-nums">{live.length}</span>
             <span className="ml-auto flex items-center gap-2 text-xs text-ink-2">
               <span aria-hidden="true">{enabled ? t.on : t.off}</span>
               <Switch

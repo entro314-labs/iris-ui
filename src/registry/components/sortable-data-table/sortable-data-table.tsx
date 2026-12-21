@@ -958,7 +958,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
         {/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */}
       </div>
       {selectable ? (
-        <div className="flex h-11 items-center justify-between gap-3 pr-2 pl-4 text-sm leading-body tracking-body text-ink-3">
+        <div className="flex h-11 items-center justify-between gap-3 pr-2 pl-4 text-sm leading-body tracking-body text-ink-2">
           <span className="sr-only">
             {shownCount} {noun}
           </span>

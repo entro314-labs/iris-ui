@@ -160,7 +160,7 @@ function VersionRow({
         >
           {version.actor}
         </span>
-        <time className="flex-none text-xs text-ink-3" dateTime={new Date(time).toISOString()}>
+        <time className="flex-none text-xs text-ink-2" dateTime={new Date(time).toISOString()}>
           {relativeTime(time, now)}
         </time>
         {stat ? (

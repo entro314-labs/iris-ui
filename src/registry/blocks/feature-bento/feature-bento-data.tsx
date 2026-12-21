@@ -74,7 +74,7 @@ export const featureBentoItems: FeatureBentoItem[] = [
             />
             <span className="min-w-0 flex-1">
               <span className="block font-code text-label text-ink">{project.name}</span>
-              <span className="block text-xs text-ink-3">{project.storage}</span>
+              <span className="block text-xs text-ink-2">{project.storage}</span>
             </span>
             <StatusPill tone={project.tone}>{project.state}</StatusPill>
           </li>

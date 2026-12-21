@@ -718,7 +718,7 @@ export function SignaturePad({
           />
           <span className="absolute top-[72%] right-[7%] left-[7%] border-t-[1.5px] border-dashed border-line-strong" />
           {signer && (
-            <span className="absolute top-[calc(72%+8px)] left-[7%] text-xs leading-body text-ink-3">
+            <span className="absolute top-[calc(72%+8px)] left-[7%] text-xs leading-body text-ink-2">
               {signer}
             </span>
           )}

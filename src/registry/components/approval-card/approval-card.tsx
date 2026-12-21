@@ -598,7 +598,7 @@ export default function ApprovalCard({
               </button>
             ) : null}
             {multiple || counter !== undefined ? (
-              <span className="inline-flex items-center text-xs leading-none font-medium tracking-body text-ink-3 tabular-nums">
+              <span className="inline-flex items-center text-xs leading-none font-medium tracking-body text-ink-2 tabular-nums">
                 <RollingDigits value={counter ?? `${qi + 1} / ${questions.length}`} />
               </span>
             ) : null}

@@ -99,7 +99,7 @@ export default function ContextCards({
               </svg>
               <span className="truncate">{chunk.title}</span>
             </span>
-            <span className="ml-auto shrink-0 text-xs text-ink-3 tabular-nums">{chunk.chars}</span>
+            <span className="ml-auto shrink-0 text-xs text-ink-2 tabular-nums">{chunk.chars}</span>
           </div>
           <p className="px-3 pt-2 pb-1 text-label-sm leading-relaxed text-ink-2">{chunk.body}</p>
           <div className="px-3 pb-3">

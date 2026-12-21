@@ -171,7 +171,7 @@ function FileRow({
         <strong className="truncate text-sm leading-body font-medium" title={item.file.name}>
           {item.file.name}
         </strong>
-        <span className="flex min-w-0 text-xs leading-body whitespace-nowrap text-ink-3 tabular-nums">
+        <span className="flex min-w-0 text-xs leading-body whitespace-nowrap text-ink-2 tabular-nums">
           {formatSize(item.file.size)}
           {shownStatus ? (
             <>
@@ -524,7 +524,7 @@ export function FileUpload({
         transition={height}
       >
         <p
-          className="relative m-0 min-h-4 pt-2 text-xs leading-body text-ink-3"
+          className="relative m-0 min-h-4 pt-2 text-xs leading-body text-ink-2"
           aria-live="polite"
           aria-atomic="true"
         >

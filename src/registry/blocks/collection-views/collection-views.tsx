@@ -190,7 +190,7 @@ export function CollectionViews({
       <span className="text-sm text-ink-3">—</span>
     )
   }
-  const typeChip = (record: CollectionRecord, size = 'text-xs text-ink-3') => {
+  const typeChip = (record: CollectionRecord, size = 'text-xs text-ink-2') => {
     const type = typeOf.get(record.type)
     return (
       <span className={cn('inline-flex items-center gap-1.5', size)}>
@@ -291,7 +291,7 @@ export function CollectionViews({
             value={filter}
             onValueChange={setFilter}
           />
-          <p role="status" className="m-0 ml-auto text-sm text-ink-3 tabular-nums">
+          <p role="status" className="m-0 ml-auto text-sm text-ink-2 tabular-nums">
             {count === total ? `${total} ${word}` : `${count} of ${total} ${word}`}
           </p>
         </div>
@@ -359,7 +359,7 @@ export function CollectionViews({
                       </span>
                       {record.owner && <Avatar name={record.owner} size="sm" className="size-6" />}
                       {pill(record)}
-                      <span className="w-24 flex-none text-right text-xs text-ink-3 tabular-nums">
+                      <span className="w-24 flex-none text-right text-xs text-ink-2 tabular-nums">
                         {formatDay(record.date) || 'No date'}
                       </span>
                     </div>
@@ -385,7 +385,7 @@ export function CollectionViews({
                     <GalleryCard key={record.id} reduced={reduced}>
                       <span className="flex items-center justify-between gap-2">
                         {typeChip(record)}
-                        <span className="text-xs text-ink-3 tabular-nums">
+                        <span className="text-xs text-ink-2 tabular-nums">
                           {formatDay(record.date)}
                         </span>
                       </span>

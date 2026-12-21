@@ -102,8 +102,8 @@ const valueTone: Record<JsonValueType, string> = {
   string: 'text-syntax-string',
   number: 'text-syntax-number tabular-nums',
   boolean: 'text-syntax-keyword',
-  null: 'text-ink-3',
-  other: 'text-ink-3',
+  null: 'text-ink-2',
+  other: 'text-ink-2',
   object: '',
   array: '',
 }
@@ -801,7 +801,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                     }}
                   >
                     <span
-                      className="min-w-[3.5ch] px-1 text-right text-(length:--text-xs) text-ink-3 tabular-nums"
+                      className="min-w-[3.5ch] px-1 text-right text-(length:--text-xs) text-ink-2 tabular-nums"
                       aria-live="polite"
                     >
                       {matchCount
@@ -947,7 +947,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                         <span className="font-medium text-ink">
                           Show {Math.min(pageSize, row.hidden ?? 0)} more
                         </span>
-                        <span className="text-(length:--text-xs) text-ink-3 tabular-nums">
+                        <span className="text-(length:--text-xs) text-ink-2 tabular-nums">
                           {row.hidden} hidden
                         </span>
                       </span>
@@ -996,7 +996,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                                       .join(', ')}${row.count > 3 ? ', …' : ''} }`}
                               </span>
                             ) : null}
-                            <span className="flex-none font-body text-(length:--text-xs) text-ink-3 tabular-nums">
+                            <span className="flex-none font-body text-(length:--text-xs) text-ink-2 tabular-nums">
                               {countLabel(row)}
                             </span>
                           </span>
@@ -1073,7 +1073,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
           >
             {activeRow.kind === 'node' ? activeRow.id : activeRow.parent}
           </code>
-          <span className="flex-none text-(length:--text-xs) text-ink-3 max-[420px]:hidden">
+          <span className="flex-none text-(length:--text-xs) text-ink-2 max-[420px]:hidden">
             {activeRow.kind === 'node'
               ? isBranch(activeRow.type)
                 ? `${activeRow.type}, ${countLabel(activeRow)}`

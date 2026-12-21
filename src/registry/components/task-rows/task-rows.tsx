@@ -388,7 +388,7 @@ export default function TaskRows({
                           </span>
                         )}
                         {d.meta ? (
-                          <span className="flex-none pl-3 font-code text-caption text-ink-3 tabular-nums">
+                          <span className="flex-none pl-3 font-code text-caption text-ink-2 tabular-nums">
                             {d.meta}
                           </span>
                         ) : null}

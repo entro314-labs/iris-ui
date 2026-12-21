@@ -855,7 +855,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
               <>
                 <header className="flex min-w-0 items-baseline gap-2">
                   <span className="truncate font-medium">{comment.author.name}</span>
-                  <span className="flex-none text-(length:--text-xs) text-ink-3">
+                  <span className="flex-none text-(length:--text-xs) text-ink-2">
                     {comment.createdAt}
                     {comment.edited && ` · ${t.edited}`}
                   </span>
@@ -1227,7 +1227,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                     </>
                   ) : null}
                 </span>
-                <span className="text-(length:--text-xs) text-ink-3 tabular-nums">
+                <span className="text-(length:--text-xs) text-ink-2 tabular-nums">
                   {t.commentCount(total)} · {t.peopleCount(participants.length)}
                 </span>
               </span>
@@ -1255,7 +1255,7 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
                   {title && (
                     <h3 className="m-0 truncate text-(length:--text-sm) font-medium">{title}</h3>
                   )}
-                  <span className="text-(length:--text-xs) text-ink-3 tabular-nums">
+                  <span className="text-(length:--text-xs) text-ink-2 tabular-nums">
                     {t.commentCount(total)}
                   </span>
                 </div>

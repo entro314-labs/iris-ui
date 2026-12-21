@@ -279,7 +279,7 @@ const icon = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const
 /* Breakpoints follow the frame width (the `page-header` container), not the viewport: below 560 px the gutters
  * tighten and secondary columns drop, below 460 px the create button shows only its icon. */
 const srOnly = 'absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
-const note = 'text-xs/[inherit] whitespace-nowrap text-ink-3 tabular-nums'
+const note = 'text-xs/[inherit] whitespace-nowrap text-ink-2 tabular-nums'
 const sectionTitle = 'm-0 mb-2 text-sm/[inherit] font-medium'
 const list = 'm-0 list-none p-0'
 /** List rows split by a hairline; the last row drops it. */
@@ -622,7 +622,7 @@ function IssuesPanel({
                     </AnimatePresence>
                   </button>
                   <span className="flex min-w-0 items-baseline gap-3 @max-[559px]/page-header:grid @max-[559px]/page-header:gap-0.5">
-                    <span className="min-w-[60px] flex-none text-xs/[inherit] text-ink-3">
+                    <span className="min-w-[60px] flex-none text-xs/[inherit] text-ink-2">
                       {issue.id}
                     </span>
                     <span
@@ -634,7 +634,7 @@ function IssuesPanel({
                       {issue.title}
                     </span>
                   </span>
-                  <span className="text-xs/[inherit] text-ink-3 @max-[559px]/page-header:hidden">
+                  <span className="text-xs/[inherit] text-ink-2 @max-[559px]/page-header:hidden">
                     {issue.label}
                   </span>
                   <Avatar name={owner.name} src={owner.src} size="sm" />
@@ -734,7 +734,7 @@ function FilesPanel() {
               </span>
             </span>
             <Avatar name={owner.name} src={owner.src} size="sm" />
-            <span className="text-right text-xs/[inherit] whitespace-nowrap text-ink-3 @max-[559px]/page-header:hidden">
+            <span className="text-right text-xs/[inherit] whitespace-nowrap text-ink-2 @max-[559px]/page-header:hidden">
               {file.date}
             </span>
           </li>
@@ -1209,7 +1209,7 @@ function PageHeaderView({
                 <div className="w-full min-w-0">{lead}</div>
               ) : null}
               {meta ? (
-                <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-xs/[inherit] text-ink-3">
+                <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-xs/[inherit] text-ink-2">
                   {meta}
                 </div>
               ) : null}
@@ -1235,7 +1235,7 @@ function PageHeaderView({
                 <span className="relative">{item.label}</span>
                 {/* The shared counter renders at display size by default; here it takes the tab's type. */}
                 {item.count !== undefined && (
-                  <span className="relative text-ink-3 tabular-nums group-data-active/tab:text-ink-2 [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:[font-weight:inherit] [&>span]:tracking-[inherit] [&>span]:text-inherit">
+                  <span className="relative text-ink-2 tabular-nums group-data-active/tab:text-ink-2 [&>span]:font-[inherit] [&>span]:[font-size:inherit] [&>span]:leading-[inherit] [&>span]:[font-weight:inherit] [&>span]:tracking-[inherit] [&>span]:text-inherit">
                     <AnimatedCounter value={item.count} />
                   </span>
                 )}

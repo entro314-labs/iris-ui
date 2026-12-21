@@ -464,7 +464,7 @@ export function HoverCardProfile({
       )}
       {meta && (
         <motion.div
-          className="flex items-center gap-1.5 text-xs leading-body text-ink-3 [&_svg]:flex-none"
+          className="flex items-center gap-1.5 text-xs leading-body text-ink-2 [&_svg]:flex-none"
           {...settle(3)}
         >
           {meta}

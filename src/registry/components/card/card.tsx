@@ -120,7 +120,7 @@ const wordMotion: Variants = {
 function Status({ text, reduced }: { text: string; reduced: boolean }) {
   return (
     <span
-      className="relative overflow-x-clip overflow-y-visible whitespace-nowrap text-ink-3 tabular-nums"
+      className="relative overflow-x-clip overflow-y-visible whitespace-nowrap text-ink-2 tabular-nums"
       role="status"
     >
       <span className="sr-only">{text}</span>

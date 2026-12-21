@@ -332,7 +332,7 @@ export function CompatibilityScore({
               <li key={factor.id} className="grid min-w-0 gap-1.5">
                 <div className="flex min-w-0 items-baseline gap-2 text-sm leading-body">
                   <span className="truncate text-ink">{factor.label}</span>
-                  <span className="flex-none text-xs text-ink-3 tabular-nums">{weight} %</span>
+                  <span className="flex-none text-xs text-ink-2 tabular-nums">{weight} %</span>
                   <span className="ml-auto flex-none text-ink-2 tabular-nums">{value}</span>
                 </div>
                 <span

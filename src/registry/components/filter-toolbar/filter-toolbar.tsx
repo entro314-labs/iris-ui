@@ -580,7 +580,7 @@ function MenuList({
           ) : null}
           <span className="min-w-0 flex-1 truncate">{row.label}</span>
           {row.meta ? (
-            <span className="inline-flex max-w-[50%] min-w-0 flex-none items-center gap-1.5 text-(length:--text-xs) text-ink-3 tabular-nums">
+            <span className="inline-flex max-w-[50%] min-w-0 flex-none items-center gap-1.5 text-(length:--text-xs) text-ink-2 tabular-nums">
               {row.meta}
             </span>
           ) : null}
@@ -743,7 +743,7 @@ function SearchList({
             ) : null}
             <span className="min-w-0 flex-1 truncate">{row.label}</span>
             {row.meta ? (
-              <span className="inline-flex max-w-[50%] min-w-0 flex-none items-center gap-1.5 text-(length:--text-xs) text-ink-3 tabular-nums">
+              <span className="inline-flex max-w-[50%] min-w-0 flex-none items-center gap-1.5 text-(length:--text-xs) text-ink-2 tabular-nums">
                 {row.meta}
               </span>
             ) : null}

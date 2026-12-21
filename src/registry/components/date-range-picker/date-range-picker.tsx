@@ -1273,7 +1273,7 @@ export function DateRangePicker({
                     <Rolling text={shownText} direction={shownDirection} reduced={reduced} />
                   </motion.span>
                   <motion.span
-                    className="inline-flex min-h-[1.4em] text-(length:--text-xs) text-ink-3 tabular-nums"
+                    className="inline-flex min-h-[1.4em] text-(length:--text-xs) text-ink-2 tabular-nums"
                     variants={reduced ? faceFade : faceIn}
                     initial="hidden"
                     animate="shown"

@@ -136,7 +136,7 @@ function Rank({ move, reduced }: { move: number; reduced: boolean }) {
     <span
       className={cn(
         'inline-flex min-w-[30px] items-center gap-0.5 text-(length:--text-xs) tabular-nums',
-        move > 0 ? 'text-ink-2' : 'text-ink-3',
+        move > 0 ? 'text-ink-2' : 'text-ink-2',
       )}
       data-move={move > 0 ? 'up' : move < 0 ? 'down' : 'level'}
       aria-hidden="true"

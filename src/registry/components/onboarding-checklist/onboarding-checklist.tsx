@@ -945,7 +945,7 @@ export function OnboardingChecklist({
               reduced={reduced}
             />
           </h3>
-          <p className="m-0 text-(length:--text-sm) leading-body text-ink-3">
+          <p className="m-0 text-(length:--text-sm) leading-body text-ink-2">
             <span className={srOnly}>
               {doneCount} of {total} done
             </span>

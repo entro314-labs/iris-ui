@@ -510,7 +510,7 @@ export function EventCalendar<T extends EventCalendarItem = EventCalendarItem>({
           </table>
         </div>
       )}
-      {undated > 0 && <p className="m-0 mt-2 text-xs text-ink-3">{undated} without a date</p>}
+      {undated > 0 && <p className="m-0 mt-2 text-xs text-ink-2">{undated} without a date</p>}
     </section>
   )
 }

@@ -147,7 +147,7 @@ export function EvalScorecard({ versions, cases, label = 'Evals', className }: E
                           {statusInfo[result.status].word}
                         </button>
                       ) : (
-                        <span className="text-xs text-ink-3">Not run</span>
+                        <span className="text-xs text-ink-2">Not run</span>
                       )}
                     </td>
                   )

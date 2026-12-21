@@ -84,7 +84,7 @@ export default function FilterTable({
               {f.dot && <span className="size-1.5 rounded-full" style={{ background: f.dot }} />}
               {f.label}
               <span
-                className={`rounded-chip px-1 text-micro tabular-nums ${active ? 'bg-field text-ink-2' : 'text-ink-3'}`}
+                className={`rounded-chip px-1 text-micro tabular-nums ${active ? 'bg-field text-ink-2' : 'text-ink-2'}`}
               >
                 {f.count}
               </span>

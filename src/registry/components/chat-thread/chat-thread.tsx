@@ -691,7 +691,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
                         <span className="truncate text-(length:--text-xs) font-medium">
                           {entry.file.name}
                         </span>
-                        <span className="text-(length:--text-xs) text-ink-3 tabular-nums">
+                        <span className="text-(length:--text-xs) text-ink-2 tabular-nums">
                           {formatBytes(entry.file.size)}
                         </span>
                       </span>
@@ -1126,7 +1126,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                       return (
                         <li
                           key={row.key}
-                          className="flex items-center gap-3 px-1 pt-5 pb-1 text-(length:--text-xs) font-medium text-ink-3 before:h-px before:flex-1 before:bg-line-soft before:content-[''] after:h-px after:flex-1 after:bg-line-soft after:content-[''] first:pt-1"
+                          className="flex items-center gap-3 px-1 pt-5 pb-1 text-(length:--text-xs) font-medium text-ink-2 before:h-px before:flex-1 before:bg-line-soft before:content-[''] after:h-px after:flex-1 after:bg-line-soft after:content-[''] first:pt-1"
                           data-day=""
                         >
                           <span suppressHydrationWarning>{row.label || '\u00A0'}</span>
@@ -1190,7 +1190,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                         {!mine && <div className="w-7 flex-none self-end" />}
                         <div className={cn(stackClass, mine ? 'items-end' : 'items-start')}>
                           {first && (
-                            <p className="m-0 mb-0.5 flex items-baseline gap-1.5 px-3 text-(length:--text-xs) text-ink-3 tabular-nums">
+                            <p className="m-0 mb-0.5 flex items-baseline gap-1.5 px-3 text-(length:--text-xs) text-ink-2 tabular-nums">
                               {!mine && (
                                 <span className="font-medium text-ink-2">{author.name}</span>
                               )}
@@ -1299,7 +1299,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                                   <span className="grid min-w-0">
                                     <span className="truncate font-medium">{file.name}</span>
                                     {file.size !== undefined && (
-                                      <span className="text-(length:--text-xs) text-ink-3 tabular-nums">
+                                      <span className="text-(length:--text-xs) text-ink-2 tabular-nums">
                                         {formatBytes(file.size)}
                                       </span>
                                     )}
@@ -1435,7 +1435,7 @@ export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function
                             )}
                           </AnimatePresence>
                           {(showStatus || seenBy.length > 0) && (
-                            <div className="flex min-h-4 items-center gap-1.5 px-1.5 pt-px pb-0 text-(length:--text-xs) text-ink-3">
+                            <div className="flex min-h-4 items-center gap-1.5 px-1.5 pt-px pb-0 text-(length:--text-xs) text-ink-2">
                               {showStatus && (
                                 <span
                                   className={cn(

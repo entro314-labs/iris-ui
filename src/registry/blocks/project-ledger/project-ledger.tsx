@@ -74,7 +74,7 @@ export function ProjectLedger({
     .map(({ value, label, total }) => ({
       value,
       label,
-      accessory: <span className="text-xs font-normal text-ink-3 tabular-nums">{total}</span>,
+      accessory: <span className="text-xs font-normal text-ink-2 tabular-nums">{total}</span>,
     }))
   const visible = stage === ALL ? projects : projects.filter((project) => project.stage === stage)
   const spotlit = visible.filter((project) => project.spotlight)
@@ -190,7 +190,7 @@ export function ProjectLedger({
                       {project.meta && (
                         <p
                           className={cn(
-                            'm-0 mt-auto font-code text-xs text-ink-3',
+                            'm-0 mt-auto font-code text-xs text-ink-2',
                             featured ? 'pt-8' : 'pt-6',
                           )}
                         >
@@ -248,7 +248,7 @@ export function ProjectLedger({
                             {project.tagline}
                           </span>
                           {project.meta && (
-                            <span className="flex-none font-code text-xs text-ink-3 @max-[760px]/ledger:hidden">
+                            <span className="flex-none font-code text-xs text-ink-2 @max-[760px]/ledger:hidden">
                               {project.meta}
                             </span>
                           )}

@@ -218,7 +218,7 @@ export function BarList({
                   )}
                 </span>
                 {showPercentage && (
-                  <span className="w-12 text-right text-xs text-ink-3">
+                  <span className="w-12 text-right text-xs text-ink-2">
                     {percent.format(percentBase > 0 ? item.value / percentBase : 0)}
                   </span>
                 )}

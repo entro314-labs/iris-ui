@@ -519,7 +519,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
                         />
                       )}
                       <span>{entry}</span>
-                      <span className="text-xs/[inherit] text-ink-3 tabular-nums">{count}</span>
+                      <span className="text-xs/[inherit] text-ink-2 tabular-nums">{count}</span>
                     </button>
                   )
                 })}
@@ -580,7 +580,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
               value={query}
               onValueChange={setQuery}
             />
-            <p className="m-0 text-sm/[inherit] text-ink-3 tabular-nums" aria-live="polite">
+            <p className="m-0 text-sm/[inherit] text-ink-2 tabular-nums" aria-live="polite">
               {needle
                 ? `${results.length} ${results.length === 1 ? 'answer' : 'answers'}`
                 : `${items.length} questions`}

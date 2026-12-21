@@ -230,7 +230,7 @@ export function CompositionBars({
             >
               {entry.row.label}
               {entry.total < smallSample && (
-                <span className="ml-1.5 text-xs text-ink-3 tabular-nums">
+                <span className="ml-1.5 text-xs text-ink-2 tabular-nums">
                   {labels.size(grouped.format(entry.total))}
                 </span>
               )}
@@ -292,7 +292,7 @@ export function CompositionBars({
                 )
               })}
             </div>
-            <span className="text-right text-xs whitespace-nowrap text-ink-3 tabular-nums">
+            <span className="text-right text-xs whitespace-nowrap text-ink-2 tabular-nums">
               {entry.row.detail}
             </span>
           </div>

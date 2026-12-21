@@ -216,7 +216,7 @@ function AgentBlock({ entry, reduced }: { entry: AgentEntry; reduced: boolean })
                 </motion.span>
               </AnimatePresence>
             </span>
-            <span className="flex-none text-ink-3 tabular-nums">
+            <span className="flex-none text-ink-2 tabular-nums">
               {entry.step + 1}/{entry.steps.length} · {entry.seconds}s
             </span>
           </>
@@ -564,7 +564,7 @@ export function MessageQueue({
     >
       <header className="flex items-center gap-2 border-b border-line px-4 py-3">
         <h3 className="m-0 min-w-0 flex-1 truncate text-label font-medium text-ink">{title}</h3>
-        <span className={cn('text-xs tabular-nums', running ? 'text-ink-2' : 'text-ink-3')}>
+        <span className={cn('text-xs tabular-nums', running ? 'text-ink-2' : 'text-ink-2')}>
           {running ? t.working : t.idle}
         </span>
       </header>

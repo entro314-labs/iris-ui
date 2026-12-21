@@ -980,7 +980,7 @@ export function ChangelogFeed({
                   </motion.span>
                 </motion.span>
                 <span>{kind.label}</span>
-                <span className="text-xs/[inherit] text-ink-3 tabular-nums transition-[color] duration-standard ease-standard group-aria-pressed/chip:text-[color-mix(in_srgb,var(--page)_62%,transparent)]">
+                <span className="text-xs/[inherit] text-ink-2 tabular-nums transition-[color] duration-standard ease-standard group-aria-pressed/chip:text-[color-mix(in_srgb,var(--page)_62%,transparent)]">
                   {kindCounts[kind.id]}
                 </span>
               </button>
@@ -1009,7 +1009,7 @@ export function ChangelogFeed({
           </AnimatePresence>
         </fieldset>
         <p
-          className="m-0 inline-flex items-baseline gap-1 text-sm/[inherit] whitespace-nowrap text-ink-3 tabular-nums max-[480px]:hidden [&>span:last-child]:inline-block"
+          className="m-0 inline-flex items-baseline gap-1 text-sm/[inherit] whitespace-nowrap text-ink-2 tabular-nums max-[480px]:hidden [&>span:last-child]:inline-block"
           aria-hidden="true"
         >
           <motion.span className="inline-flex" layout="position" transition={layout}>
@@ -1058,7 +1058,7 @@ export function ChangelogFeed({
             </AnimatePresence>
           </span>
           <motion.span
-            className="inline-flex items-baseline gap-1 text-sm/[inherit] whitespace-nowrap text-ink-3 tabular-nums max-[480px]:hidden"
+            className="inline-flex items-baseline gap-1 text-sm/[inherit] whitespace-nowrap text-ink-2 tabular-nums max-[480px]:hidden"
             layout="position"
             transition={layout}
           >

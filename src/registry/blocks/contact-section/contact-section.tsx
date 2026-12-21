@@ -864,7 +864,7 @@ function Channels({
                 </span>
                 <span className="grid min-w-0 gap-px">
                   <span className="text-sm/[inherit] font-medium">{channel.label}</span>
-                  <span className="overflow-hidden text-xs/[inherit] text-ellipsis whitespace-nowrap text-ink-3 @max-[820px]/contact:hidden">
+                  <span className="overflow-hidden text-xs/[inherit] text-ellipsis whitespace-nowrap text-ink-2 @max-[820px]/contact:hidden">
                     {channel.meta}
                   </span>
                 </span>

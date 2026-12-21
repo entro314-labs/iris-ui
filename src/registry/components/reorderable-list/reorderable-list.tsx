@@ -234,7 +234,7 @@ function Row({
             {item.title}
           </strong>
           {meta ? (
-            <span className="flex-none text-xs/[inherit] text-ink-3 tabular-nums">{meta}</span>
+            <span className="flex-none text-xs/[inherit] text-ink-2 tabular-nums">{meta}</span>
           ) : null}
         </span>
         {item.detail && (

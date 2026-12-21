@@ -42,7 +42,7 @@ function Change({ value }: { value: number | null }) {
     <span
       className={cn(
         'flex flex-none items-center gap-0.5 text-xs/4 tabular-nums',
-        percent > 0 ? 'text-green' : percent < 0 ? 'text-red' : 'text-ink-3',
+        percent > 0 ? 'text-green' : percent < 0 ? 'text-red' : 'text-ink-2',
       )}
     >
       {percent !== 0 && (
@@ -84,7 +84,7 @@ export function MetricsSection({
           <h2 className="m-0 border-b border-line px-5 py-4 font-display text-2xl leading-display font-medium tracking-display">
             {title}
             {range && (
-              <sup className="top-[-0.75em] ml-1.5 font-body text-xs font-medium tracking-body text-ink-3 tabular-nums">
+              <sup className="top-[-0.75em] ml-1.5 font-body text-xs font-medium tracking-body text-ink-2 tabular-nums">
                 {range.start} – {range.end}
               </sup>
             )}

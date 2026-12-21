@@ -124,7 +124,7 @@ export function Progress({
             <span />
           )}
           {showValue && !indeterminate ? (
-            <span className="inline-flex flex-none items-center gap-1 text-ink-3 tabular-nums">
+            <span className="inline-flex flex-none items-center gap-1 text-ink-2 tabular-nums">
               {/* A hidden "100%" row in the count reserves the widest value, so the check never shifts as the number gains a digit. */}
               {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
               <AnimatePresence initial={false}>

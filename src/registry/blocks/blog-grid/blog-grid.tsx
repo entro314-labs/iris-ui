@@ -79,7 +79,7 @@ const image =
   'block size-full object-cover transition-transform duration-considered ease-standard motion-safe:group-hover/card:transform-[scale(1.03)] motion-reduce:transition-none'
 const avatar = 'size-6 flex-none rounded-full bg-hover object-cover'
 const meta =
-  'm-0 flex flex-wrap gap-1.5 text-xs/[inherit] text-ink-3 [&>span:first-child]:font-medium [&>span:first-child]:text-ink'
+  'm-0 flex flex-wrap gap-1.5 text-xs/[inherit] text-ink-2 [&>span:first-child]:font-medium [&>span:first-child]:text-ink'
 const pageButton = cn(
   pill,
   'inline-flex h-9 min-w-9 items-center justify-center gap-1.5 tabular-nums [transition:color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)]',
@@ -188,7 +188,7 @@ function Byline({ post }: { post: BlogPost }) {
         <span className={avatar} aria-hidden="true" />
       )}
       <span className="min-w-0 truncate">{post.author.name}</span>
-      <span className="flex-none text-ink-3 before:mr-2 before:content-['·']">
+      <span className="flex-none text-ink-2 before:mr-2 before:content-['·']">
         {post.readTime} min read
       </span>
     </div>

@@ -706,7 +706,7 @@ export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthPro
             return (
               <li
                 key={rule.id}
-                className="group/rule flex min-h-5 items-center gap-2.5 text-sm leading-body text-ink-3 transition-[color] duration-standard ease-standard data-met:text-ink motion-reduce:transition-none"
+                className="group/rule flex min-h-5 items-center gap-2.5 text-sm leading-body text-ink-2 transition-[color] duration-standard ease-standard data-met:text-ink motion-reduce:transition-none"
                 data-met={ok || undefined}
               >
                 <RuleMark met={ok} delay={order > 0 ? order * 0.05 : 0} reduced={reduced} />
