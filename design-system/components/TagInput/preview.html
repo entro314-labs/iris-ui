@@ -68,10 +68,14 @@
           h(
             'div',
             { className: 'ax-cell' },
-            h('span', { className: 'ax-label' }, 'Error, with validate'),
+            h('span', { className: 'ax-label' }, 'Error, with normalize and validate'),
             h(A.TagInput, {
               label: 'Topics for notdocs',
-              placeholder: 'Lowercase, such as api-keys',
+              placeholder: 'Such as API keys',
+              // "API keys" becomes api-keys before the duplicate check and validate see it.
+              normalize: function (tag) {
+                return tag.toLowerCase().replace(/\s+/g, '-')
+              },
               validate: function (tag) {
                 return /^[a-z0-9-]+$/.test(tag) ? null : 'Use lowercase letters, digits and dashes.'
               },

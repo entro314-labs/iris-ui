@@ -25,6 +25,7 @@
 
 ### Added
 
+- `TagInput` takes `normalize`: it rewrites each tag (lower-casing a domain, dropping a leading "@") on Enter, comma, paste and blur, after trimming and before the duplicate check and `validate`, so two spellings of one tag count as the same. A tag it empties is dropped.
 - `SiteHeader` takes `controls`: small controls at the end of the bar, before the actions, such as a theme switch or a search button. They stay in the bar at every width, beside the menu button on a phone.
 - `PlanComparison` plans take `unavailable` (`true` or their own words) for a plan not for sale yet. "Not for sale yet" stands in for the price, the plan gets no select toggle (its `action` can be a contact button), and features it leaves out read as blank, not "Not included". Plans also take `points`, their own lines listed under the control, and a feature value can be `null` for an empty cell. `labels` gains `unavailable` and `plans`.
 - `ItemDescription` takes `lines`: how many lines show before the ellipsis (2 by default), or `false` for all of them.

@@ -22,6 +22,13 @@ export interface TagInputProps {
    * paste or blur; a rejected tag stays in the field with the message under it.
    */
   validate?: (tag: string) => string | null
+  /**
+   * Rewrites a tag before it is checked and added, such as lower-casing a domain or dropping a
+   * leading "@". Runs on Enter, comma, paste and blur, after trimming and before the duplicate
+   * check and `validate`, so two spellings of one tag count as the same; a tag it empties is
+   * dropped.
+   */
+  normalize?: (tag: string) => string
   disabled?: boolean
   id?: string
 }
@@ -207,6 +214,7 @@ export function TagInput({
   description,
   error,
   validate,
+  normalize,
   disabled = false,
   id,
 }: TagInputProps) {
@@ -319,7 +327,9 @@ export function TagInput({
     const next = [...tags]
     const added: string[] = []
     let rejected: { tag: string; problem: string } | null = null
-    for (const tag of candidates) {
+    // Order: trim, normalize, then the duplicate check against the tags so far (this paste's included), then validate.
+    for (const typed of candidates) {
+      const tag = normalize ? normalize(typed.trim()).trim() : typed.trim()
       if (!tag) continue
       const existing = next.find((item) => item.toLowerCase() === tag.toLowerCase())
       if (existing) {
@@ -328,7 +338,8 @@ export function TagInput({
       }
       const wrong = validate?.(tag) ?? null
       if (wrong) {
-        rejected ??= { tag, problem: wrong }
+        // The field keeps what was typed, so it can be corrected as written.
+        rejected ??= { tag: typed, problem: wrong }
         continue
       }
       next.push(tag)

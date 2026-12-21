@@ -33,6 +33,7 @@ function NoteTags() {
 | `description`          | `string`                          | –           | Helper copy under the field.                                                                                                                        |
 | `error`                | `string`                          | –           | What is wrong with the tags, such as "Add at least one topic". Shown under the field in `red`, announced, and marks the input `aria-invalid`.       |
 | `validate`             | `(tag: string) => string \| null` | –           | What is wrong with a tag, or `null`. Runs before a tag is added by Enter, comma, paste or blur; a rejected tag stays in the field with the message. |
+| `normalize`            | `(tag: string) => string`         | –           | Rewrites a tag before it is checked and added, such as lower-casing a domain or dropping a leading "@". A tag it empties is dropped.                |
 | `disabled`             | `boolean`                         | `false`     | Turns the field and the remove buttons off.                                                                                                         |
 | `id`                   | `string`                          | –           | Input id; generated when omitted.                                                                                                                   |
 
@@ -40,6 +41,7 @@ function NoteTags() {
 
 - Enter or comma adds; blur also commits the draft. Duplicates (case-insensitive) are ignored and the existing tag pulses.
 - A paste of several tags (separated by commas or new lines; spaces stay inside a tag) adds each valid new one, and the first one `validate` rejects stays in the field with its message. A single pasted value is typed in as usual.
+- On Enter, comma, paste and blur each tag goes through the same steps, in this order: trimmed, then `normalize`, then the duplicate check (case-insensitive, against the tags so far and earlier tags in the same paste), then `validate`. So `@Capydb.com` and `capydb.com` count as one tag, and `validate` sees the normalized tag. A rejected tag stays in the field as it was typed.
 - A `validate` message shows in place of `error` until the text in the field changes. Both are linked to the input with `aria-describedby`, like `Input`'s `error`.
 - Backspace at the start picks the last tag, the next Backspace removes it; ArrowLeft/Right move the pick, Escape clears it. Each remove button is labelled "Remove <tag>". Changes are announced in a polite live region.
 - The shell grows with wrapped rows on a spring. The text input needs about 100px on the last row, otherwise it wraps to a new line.

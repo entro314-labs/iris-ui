@@ -733,7 +733,7 @@
         "export": "TagInput",
         "tags": ["field", "tags"],
         "status": "updated",
-        "changes": "Takes error, validate and disabled. validate runs before a tag is added by Enter, comma, paste or blur, and a paste of several tags adds each one."
+        "changes": "Takes normalize, which rewrites a tag before the duplicate check and validate. Takes error, validate and disabled; validate runs before a tag is added by Enter, comma, paste or blur, and a paste of several tags adds each one."
       },
       "dir": "src/registry/components/tag-input"
     },
