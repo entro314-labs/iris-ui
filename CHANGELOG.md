@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `PlanComparison` never breaks a plan name inside a word on a phone, and "Current plan" stays on one line. Columns no longer shrink below their longest word; when the plans cannot fit, the matrix scrolls sideways with the feature names pinned, as tables do, and controls that cannot sit side by side move to the list under the matrix instead of overlapping.
 - A `Card` with `href` opens from a press on its badges and pills too; positioned content in `children` sat above the card's link. Links, buttons and fields in it keep their own presses. The `Card` and `Item` docs say which to use for a list of linked results (`Item`) and which for a card in a grid (`Card`).
 - `PlanComparison` keeps every plan's action on a phone. Below 120 px per plan (or with `condensed`), the notes and controls used to disappear, upgrade button included; they now move into a list under the matrix, one plan per row.
 - `CommandPalette` in a `Dialog`: Escape clears the search first and closes the dialog only once the search is empty. The dialog used to close on the first Escape and throw the search away. The docs show the ⌘K dialog composition.

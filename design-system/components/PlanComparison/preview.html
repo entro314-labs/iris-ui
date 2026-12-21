@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" width=1200 height=2307 -->
+<!-- @dsCard group="Blocks" width=1200 height=2351 -->
 <!doctype html>
 <html>
   <head>
@@ -97,6 +97,12 @@
                   note: 'For a small team',
                   price: '€12',
                   period: 'per month',
+                  // The plan the account is on offers to manage it, not to buy it again.
+                  action: h(
+                    A.Button,
+                    { variant: 'secondary', size: 'sm', className: 'w-full' },
+                    'Manage plan',
+                  ),
                 },
                 {
                   id: 'team',

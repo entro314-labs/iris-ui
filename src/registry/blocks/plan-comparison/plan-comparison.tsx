@@ -320,12 +320,30 @@ export function PlanComparison({
   const narrow = width * 31 <= (count * 10 + 11) * NARROW_AT
   const xs = width <= 170 * count
   const tight = width / count < TIGHT_COLUMN
-  const condense = tight || (condensed && narrow)
+  /* Controls that cannot fit their columns side by side (a long "Upgrade to Professional") move to the list under the
+   * matrix too, rather than overlap or make the matrix scroll. The width they needed is kept, so they come back once the
+   * matrix is that wide again. */
+  const tableRef = useRef<HTMLDivElement>(null)
+  const [controlsOut, setControlsOut] = useState(false)
+  const neededWidth = useRef(0)
+  const condenseBase = tight || (condensed && narrow)
+  const condense = condenseBase || controlsOut
+  useLayoutEffect(() => {
+    const table = tableRef.current
+    if (!table) return
+    if (!condense && table.scrollWidth > table.clientWidth + 1) {
+      neededWidth.current = table.scrollWidth
+      setControlsOut(true)
+    } else if (controlsOut && (condenseBase || table.clientWidth >= neededWidth.current))
+      setControlsOut(false)
+  })
   const size = !compact ? 'lg' : !narrow ? 'md' : !xs ? 'sm' : 'xs'
+  /* No column narrows past its longest word, so a plan name never breaks inside one. When the plans cannot all fit,
+   * the matrix scrolls sideways with the feature names pinned, as Iris tables do. */
   const columns: CSSProperties = {
     gridTemplateColumns: narrow
-      ? `repeat(${count}, minmax(0, 1fr))`
-      : `minmax(0, 1.1fr) repeat(${count}, minmax(0, 1fr))`,
+      ? `repeat(${count}, minmax(min-content, 1fr))`
+      : `minmax(min-content, 1.1fr) repeat(${count}, minmax(min-content, 1fr))`,
   }
 
   const firstPlan = plans[0]?.id ?? ''
@@ -466,25 +484,27 @@ export function PlanComparison({
         />
       </div>
 
+      {/* One grid for the whole matrix: the rows are subgrids of its columns, so every row keeps the same column widths. */}
       <div
-        className="border-t border-line"
+        ref={tableRef}
+        className="grid overflow-x-auto overscroll-x-contain border-t border-line"
+        style={columns}
         role="table"
         aria-label={labels.table(plans.map((plan) => plan.name))}
       >
         {/* Plan cells share three row tracks (name, price, control), so a note that wraps in one column keeps prices and controls level. */}
         <div
           className={cn(
-            'grid',
+            'col-span-full grid grid-cols-subgrid',
             hasPoints && !condense
               ? 'grid-rows-[auto_auto_auto_auto]'
               : 'grid-rows-[auto_auto_auto]',
           )}
-          style={columns}
           role="row"
         >
           <div
             className={cn(
-              'flex items-end',
+              'sticky left-0 z-1 flex items-end bg-surface',
               hasPoints && !condense ? 'row-[1/span_4]' : 'row-[1/span_3]',
               'pt-0 pr-4 pb-5 pl-8 text-xs/[inherit] text-ink-3',
               compact && 'pl-5',
@@ -502,7 +522,7 @@ export function PlanComparison({
               <div
                 key={plan.id}
                 className={cn(
-                  'relative grid min-w-0 grid-rows-subgrid content-start border-l border-line p-5 transition-[background-color] duration-standard ease-standard motion-reduce:transition-none',
+                  'relative grid grid-rows-subgrid content-start border-l border-line p-5 transition-[background-color] duration-standard ease-standard motion-reduce:transition-none',
                   compact && 'px-3.5 py-4',
                   narrow && index === 0 && 'border-l-0 pl-5',
                   xs && (index === 0 ? 'pr-3 pl-4' : 'px-3'),
@@ -517,11 +537,11 @@ export function PlanComparison({
                     : labels.plan(plan.name)
                 }
               >
-                <div className={cn(tight && 'min-w-0')}>
+                <div>
                   <h3
                     className={cn(
                       'm-0 text-base/[inherit] font-medium tracking-body',
-                      tight && 'text-sm/[inherit] wrap-anywhere',
+                      tight && 'text-sm/[inherit]',
                     )}
                   >
                     {plan.name}
@@ -530,7 +550,7 @@ export function PlanComparison({
                     <span className="mt-0.5 block text-xs/[inherit] text-ink-3">{plan.note}</span>
                   )}
                   {isCurrent && (
-                    <span className="mt-0.5 block text-xs/[inherit] text-accent-ink">
+                    <span className="mt-0.5 block text-xs/[inherit] whitespace-nowrap text-accent-ink">
                       {labels.current}
                     </span>
                   )}
@@ -578,7 +598,7 @@ export function PlanComparison({
                     </>
                   )}
                 </div>
-                {!condense && control !== null ? <div className="min-w-0">{control}</div> : null}
+                {!condense && control !== null ? <div>{control}</div> : null}
                 {hasPoints && !condense ? (
                   <div className={cn('min-w-0', control !== null && 'mt-4')}>
                     {plan.points?.length ? pointList(plan.points) : null}
@@ -603,13 +623,12 @@ export function PlanComparison({
           })}
         </div>
 
-        <div className="border-t border-line" role="rowgroup">
+        <div className="col-span-full grid grid-cols-subgrid border-t border-line" role="rowgroup">
           <AnimatePresence initial={false}>
             {visibleFeatures.map((feature) => (
               <motion.div
                 key={feature.label}
-                className="grid overflow-hidden border-b border-line-soft last:border-b-0"
-                style={columns}
+                className="col-span-full grid grid-cols-subgrid overflow-clip border-b border-line-soft last:border-b-0"
                 role="row"
                 initial={reduce ? false : { height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -638,23 +657,29 @@ export function PlanComparison({
                       }
                 }
               >
+                {/* The feature name stays in view while the plans scroll sideways: the column is pinned, and above a row the name is. */}
                 <div
                   className={cn(
-                    'flex min-h-11 min-w-0 items-center py-2.5 pr-5 pl-8 text-ink',
-                    compact && 'pl-5',
-                    narrow && 'col-span-full min-h-0 px-5 pt-2.5 pb-0 text-xs/[inherit] text-ink-2',
-                    xs && 'px-4',
-                    tight && 'px-2.5',
+                    'flex min-h-11 min-w-0 items-center py-2.5 text-ink',
+                    narrow
+                      ? 'col-span-full min-h-0 pt-2.5 pb-0 text-xs/[inherit] text-ink-2'
+                      : cn('sticky left-0 z-1 bg-surface pr-5 pl-8', compact && 'pl-5'),
                   )}
                   role="rowheader"
                 >
-                  {feature.label}
+                  {narrow ? (
+                    <span className={cn('sticky left-0 px-5', xs && 'px-4', tight && 'px-2.5')}>
+                      {feature.label}
+                    </span>
+                  ) : (
+                    feature.label
+                  )}
                 </div>
                 {plans.map((plan, index) => (
                   <div
                     key={plan.id}
                     className={cn(
-                      'flex min-h-11 min-w-0 items-center border-l border-line px-5 py-2.5 text-ink-2 transition-[background-color,color] duration-standard ease-standard motion-reduce:transition-none',
+                      'flex min-h-11 items-center border-l border-line px-5 py-2.5 text-ink-2 transition-[background-color,color] duration-standard ease-standard motion-reduce:transition-none',
                       compact && 'px-3.5',
                       narrow && 'min-h-0 border-l-0 pt-1 pb-2.5',
                       narrow && (index === 0 ? 'pl-5' : 'border-l border-line-soft'),
