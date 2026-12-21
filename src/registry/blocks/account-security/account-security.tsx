@@ -31,7 +31,11 @@ import {
 import { OtpInput } from '@/registry/components/otp-input/otp-input'
 import { PasswordField } from '@/registry/components/password-field/password-field'
 import { PasswordStrength } from '@/registry/components/password-strength/password-strength'
-import type { PasswordStrengthResult } from '@/registry/components/password-strength/password-strength'
+import type {
+  PasswordRule,
+  PasswordStrengthMessagesInput,
+  PasswordStrengthResult,
+} from '@/registry/components/password-strength/password-strength'
 import { QrCode } from '@/registry/components/qr-code/qr-code'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
@@ -281,6 +285,13 @@ export interface AccountSecurityProps {
   onChangePassword?: (current: string, next: string) => Promise<void>
   /** The shortest new password the form accepts. */
   minLength?: number
+  /**
+   * The strength meter's rules: other requirements, or the built-in ones with translated labels
+   * (`createPasswordRules`).
+   */
+  strengthRules?: PasswordRule[]
+  /** The strength meter's words, translated or reworded. */
+  strengthMessages?: PasswordStrengthMessagesInput
   /** Whether two-factor is on. Shows the two-factor section. */
   twoFactor?: boolean
   /** The second steps that can be turned on. More than one shows a choice. */
@@ -587,10 +598,14 @@ function IdentityForm({
 function PasswordSection({
   labels,
   minLength,
+  strengthRules,
+  strengthMessages,
   onChangePassword,
 }: {
   labels: AccountSecurityLabels
   minLength: number
+  strengthRules: PasswordRule[] | undefined
+  strengthMessages: PasswordStrengthMessagesInput | undefined
   onChangePassword: (current: string, next: string) => Promise<void>
 }) {
   const task = useTask(labels.failed)
@@ -671,6 +686,8 @@ function PasswordSection({
             autoComplete="new-password"
             value={next}
             shortLength={minLength}
+            rules={strengthRules}
+            messages={strengthMessages}
             readOnly={!!task.busy}
             onValueChange={(value, result) => {
               setNext(value)
@@ -1001,6 +1018,8 @@ function DeleteAccountSection({
 export function AccountSecurity({
   onChangePassword: changePassword,
   minLength = 8,
+  strengthRules,
+  strengthMessages,
   twoFactor,
   twoFactorMethods = appOnly,
   onEnableTwoFactor: enableTwoFactor,
@@ -1055,6 +1074,8 @@ export function AccountSecurity({
         <PasswordSection
           labels={labels}
           minLength={minLength}
+          strengthRules={strengthRules}
+          strengthMessages={strengthMessages}
           onChangePassword={onChangePassword}
         />
       )}

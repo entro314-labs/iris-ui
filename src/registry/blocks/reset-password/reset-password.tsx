@@ -8,7 +8,11 @@ import { authErrorMessage } from '@/lib/auth-flow'
 import { motionTokens } from '@/lib/motion-tokens'
 import { Button } from '@/registry/components/button/button'
 import { PasswordStrength } from '@/registry/components/password-strength/password-strength'
-import type { PasswordStrengthResult } from '@/registry/components/password-strength/password-strength'
+import type {
+  PasswordRule,
+  PasswordStrengthMessagesInput,
+  PasswordStrengthResult,
+} from '@/registry/components/password-strength/password-strength'
 
 /** Every word the block draws or announces. */
 export interface ResetPasswordLabels {
@@ -66,6 +70,13 @@ export interface ResetPasswordProps {
   onSignIn?: () => void
   /** The shortest password the form accepts. */
   minLength?: number
+  /**
+   * The strength meter's rules: other requirements, or the built-in ones with translated labels
+   * (`createPasswordRules`).
+   */
+  strengthRules?: PasswordRule[]
+  /** The strength meter's words, translated or reworded. */
+  strengthMessages?: PasswordStrengthMessagesInput
   /** Replace any of the block's words. */
   labels?: Partial<ResetPasswordLabels>
 }
@@ -80,6 +91,8 @@ export function ResetPassword({
   expired = false,
   onSignIn,
   minLength = 8,
+  strengthRules,
+  strengthMessages,
   labels: labelOverrides,
 }: ResetPasswordProps) {
   const labels = { ...defaultResetPasswordLabels, ...labelOverrides }
@@ -166,6 +179,8 @@ export function ResetPassword({
                   autoComplete="new-password"
                   value={password}
                   shortLength={minLength}
+                  rules={strengthRules}
+                  messages={strengthMessages}
                   error={error}
                   readOnly={busy}
                   onValueChange={(value, next) => {
