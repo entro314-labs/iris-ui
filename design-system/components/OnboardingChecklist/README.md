@@ -47,28 +47,28 @@ h(OnboardingChecklist, {
 
 ## Props
 
-| Prop                | Type                            | Default            | Description                                                                                                                                    |
-| ------------------- | ------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`             | `string`                        | —                  | Required. Heading while steps remain.                                                                                                          |
-| `doneTitle`         | `string`                        | `"You’re all set"` | Heading once every step is done.                                                                                                               |
-| `steps`             | `OnboardingStep[]`              | —                  | Required. `{ id, title, description?, manual?, actionLabel?, onAction? }`, or `{ …, actionLabel, href }` for a step done elsewhere. See below. |
-| `completed`         | `string[]`                      | —                  | Controlled done ids, for completion that comes from your data. Steps are then not ticked by hand unless they set `manual`.                     |
-| `defaultCompleted`  | `string[]`                      | `[]`               | Step ids already done (uncontrolled).                                                                                                          |
-| `onCompletedChange` | `(completed: string[]) => void` | —                  | Uncontrolled: called with the done ids after every change. Controlled: called with the ids a tick or a finished action asks for.               |
-| `defaultHidden`     | `boolean`                       | `false`            | Start with the list folded under its header.                                                                                                   |
-| `onHiddenChange`    | `(hidden: boolean) => void`     | —                  | Called when Hide / Show is toggled.                                                                                                            |
-| `className`         | `string`                        | —                  | Extra class.                                                                                                                                   |
+| Prop                | Type                            | Default            | Description                                                                                                                      |
+| ------------------- | ------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `title`             | `string`                        | —                  | Required. Heading while steps remain.                                                                                            |
+| `doneTitle`         | `string`                        | `"You’re all set"` | Heading once every step is done.                                                                                                 |
+| `steps`             | `OnboardingStep[]`              | —                  | Required. `{ id, title, description?, actionLabel?, onAction?, href?, manual? }`. See below.                                     |
+| `completed`         | `string[]`                      | —                  | Controlled done ids, for completion that comes from your data. Steps are then not ticked by hand unless they set `manual`.       |
+| `defaultCompleted`  | `string[]`                      | `[]`               | Step ids already done (uncontrolled).                                                                                            |
+| `onCompletedChange` | `(completed: string[]) => void` | —                  | Uncontrolled: called with the done ids after every change. Controlled: called with the ids a tick or a finished action asks for. |
+| `defaultHidden`     | `boolean`                       | `false`            | Start with the list folded under its header.                                                                                     |
+| `onHiddenChange`    | `(hidden: boolean) => void`     | —                  | Called when Hide / Show is toggled.                                                                                              |
+| `className`         | `string`                        | —                  | Extra class.                                                                                                                     |
 
 `OnboardingStep`:
 
-| Field         | Type                          | Description                                                                                                                                                   |
-| ------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`, `title` | `string`                      | Required.                                                                                                                                                     |
-| `description` | `string`                      | Shown when the step is open.                                                                                                                                  |
-| `actionLabel` | `string`                      | The step's button. Required with `href`.                                                                                                                      |
-| `onAction`    | `() => void \| Promise<void>` | Runs the step. Resolve to check it off, or throw an `Error` to keep it open and show its message. Not with `href`.                                            |
-| `href`        | `string`                      | Makes the button a link to where the step is done, rendered with the app's link component (`IrisProvider`), so client-side routers work. Not with `onAction`. |
-| `manual`      | `boolean`                     | Whether the check ticks the step by hand. Defaults to `true`, or `false` when `completed` is passed.                                                          |
+| Field         | Type                          | Description                                                                                                                                                                                                  |
+| ------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`, `title` | `string`                      | Required.                                                                                                                                                                                                    |
+| `description` | `string`                      | Shown when the step is open.                                                                                                                                                                                 |
+| `actionLabel` | `string`                      | The step's button, or the text of its link with `href`. A step without it has no button.                                                                                                                     |
+| `onAction`    | `() => void \| Promise<void>` | Runs the step. Resolve to check it off, or throw an `Error` to keep it open and show its message. Not used when the step has an `href`.                                                                      |
+| `href`        | `string`                      | Makes the button a link to where the step is done, rendered with the app's link component (`IrisProvider`), so client-side routers work. Needs `actionLabel` for its text; takes precedence over `onAction`. |
+| `manual`      | `boolean`                     | Whether the check ticks the step by hand. Defaults to `true`, or `false` when `completed` is passed.                                                                                                         |
 
 ## Notes
 

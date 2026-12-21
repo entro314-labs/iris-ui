@@ -10,39 +10,29 @@ import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 
-interface OnboardingStepBase {
+export interface OnboardingStep {
   id: string
   title: string
   description?: string
+  /** Label of the button that does the step, or of its link with `href`. */
+  actionLabel?: string
+  /**
+   * Runs the step. Resolve to check it off; throw an Error to keep it open and show the error's
+   * message. In a controlled checklist, resolving asks for the step through `onCompletedChange`.
+   * Not used when the step has an `href`.
+   */
+  onAction?: () => void | Promise<void>
+  /**
+   * Where the step is done: the button becomes a link there, rendered with the app's link component
+   * (IrisProvider), with `actionLabel` as its text.
+   */
+  href?: string
   /**
    * Whether the person can tick the step by hand with its check. Defaults to true, or to false when
    * the checklist is controlled with `completed`, where completion comes from your data.
    */
   manual?: boolean
 }
-
-/** A step done in place: its button runs `onAction`, or there is no button at all. */
-interface OnboardingActionStep extends OnboardingStepBase {
-  /** Label of the button that does the step. */
-  actionLabel?: string
-  /**
-   * Runs the step. Resolve to check it off; throw an Error to keep it open and show the error's
-   * message. In a controlled checklist, resolving asks for the step through `onCompletedChange`.
-   */
-  onAction?: () => void | Promise<void>
-  href?: never
-}
-
-/** A step done elsewhere in the app: its button is a link there. */
-interface OnboardingLinkStep extends OnboardingStepBase {
-  /** Label of the link, such as "Open billing". */
-  actionLabel: string
-  /** Where the step is done. Rendered with the app's link component (IrisProvider). */
-  href: string
-  onAction?: never
-}
-
-export type OnboardingStep = OnboardingActionStep | OnboardingLinkStep
 
 /**
  * A getting started checklist for a new account or workspace. The ring and count follow every
@@ -674,7 +664,7 @@ function StepItem({
                       </motion.div>
                     ) : null}
                   </AnimatePresence>
-                  {step.href !== undefined ? (
+                  {step.href !== undefined && step.actionLabel ? (
                     <Button href={step.href} size="sm" className="mt-3 pr-3 pl-4" data-primary="">
                       {step.actionLabel}
                       <ActionIcon state={done ? 'done' : 'idle'} reduced={reduced} />
@@ -858,7 +848,13 @@ export function OnboardingChecklist({
   }
 
   async function run(step: OnboardingStep) {
-    if (!step.onAction || state.pending.includes(step.id) || state.done.includes(step.id)) return
+    if (
+      !step.onAction ||
+      step.href !== undefined ||
+      state.pending.includes(step.id) ||
+      state.done.includes(step.id)
+    )
+      return
     dispatch({ type: 'start', id: step.id, steps })
     try {
       await step.onAction()
