@@ -42,9 +42,10 @@ h(
 | `href`    | `string`                          | –         | Makes the whole row a link named by its `ItemTitle`; actions stay pressable. |
 | `as`      | `"div" \| "li" \| "article"`      | `"div"`   | Element rendered; `li` inside an `ItemGroup`.                                |
 
-**ItemMedia** takes `variant` `"plain"`, `"icon"` (a tile on `shadow-btn`) or `"image"`. **ItemContent** holds **ItemTitle** (one line, put the text in a `span` to truncate) and **ItemDescription** (two lines). **ItemActions** sits at the end, **ItemHeader** and **ItemFooter** take full rows. **ItemGroup** is a list; `divided` draws hairlines between rows.
+**ItemMedia** takes `variant` `"plain"`, `"icon"` (a tile on `shadow-btn`) or `"image"`. **ItemContent** holds **ItemTitle** (one line, put the text in a `span` to truncate) and **ItemDescription**, which shows two lines by default; `lines` sets another number, and `lines={false}` shows all of it. **ItemActions** sits at the end, **ItemHeader** and **ItemFooter** take full rows. **ItemGroup** is a list; `divided` draws hairlines between rows.
 
 ## Notes
 
-- With `href` the row link covers the row and is named by the title through `aria-labelledby`; its keyboard focus outline wraps the whole row. Links and buttons in `ItemActions` and `ItemFooter` sit above it.
+- With `href` the row link covers the row and is named by the title through `aria-labelledby`; its keyboard focus outline wraps the whole row. A press anywhere on the row opens it, including its media, header, footer text and status pills; only real controls inside `ItemMedia`, `ItemActions` and `ItemFooter` (links, buttons, fields, and elements with a `tabindex` or a button, checkbox, switch or menu item role) keep their own presses, and they stay in the tab order after the row link.
+- For a whole result row as a link (a title, a host or path in `ItemHeader`, a description, pills, and meta in `ItemFooter`), use `Item` with `href`. `Card` with `href` is for a card in a grid: media on top, a title and a byline.
 - Radii and edges follow the system: `card` radius, `line` hairlines, the icon tile on `shadow-btn` without a border. Only colours transition.

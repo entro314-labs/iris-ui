@@ -1,5 +1,5 @@
 import { createContext, createElement, useContext, useId } from 'react'
-import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 import { ProvidedLink } from '@/lib/provider'
 import { cn } from '@/lib/utils'
@@ -30,6 +30,14 @@ const sizes: Record<ItemSize, string> = { sm: 'gap-3 px-3 py-2.5', md: 'gap-4 px
 const TitleId = createContext<string | undefined>(undefined)
 
 /**
+ * In a linked row, every part (media, content, header, actions, footer) lets a press through to the
+ * stretched link, a badge or pill positioned above it included, and only real controls inside them
+ * take it back, so the whole row opens the record except its own buttons, links and fields.
+ */
+const passThrough =
+  'group-data-link/item:pointer-events-none group-data-link/item:[&_:is(a,button,input,select,textarea,summary,label,[tabindex],[role=button],[role=checkbox],[role=switch],[role=menuitem])]:pointer-events-auto'
+
+/**
  * A row in a list of things: media, a title and description, and actions, with optional header and
  * footer rows. With `href` the whole row is a link.
  */
@@ -53,13 +61,14 @@ export function Item({
     className,
   )
   if (!href) return createElement(as, { ...props, className: classes }, children)
+  // data-link lets the media, actions and footer hand presses through to the link.
   // The row keeps its own element (a list item inside ItemGroup), and the link covers it through a
   // stretched anchor, so buttons inside stay valid and keep their presses above it.
   return (
     <TitleId.Provider value={titleId}>
       {createElement(
         as,
-        { ...props, className: classes },
+        { ...props, className: classes, 'data-link': '' },
         <>
           {/* The keyboard focus outline is the link's own, drawn around the whole row. */}
           <ProvidedLink
@@ -87,6 +96,7 @@ export function ItemMedia({
       {...props}
       className={cn(
         'relative flex flex-none items-center justify-center self-start',
+        passThrough,
         variant === 'icon' &&
           'size-9 rounded-control bg-surface text-ink-2 shadow-btn [&_svg]:size-4',
         variant === 'image' &&
@@ -99,7 +109,7 @@ export function ItemMedia({
 
 /** The title and description, taking the free space. */
 export function ItemContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div {...props} className={cn('grid min-w-0 flex-1 gap-0.5', className)} />
+  return <div {...props} className={cn('grid min-w-0 flex-1 gap-0.5', passThrough, className)} />
 }
 
 export function ItemTitle({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -116,19 +126,36 @@ export function ItemTitle({ className, ...props }: HTMLAttributes<HTMLDivElement
   )
 }
 
-export function ItemDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
+export interface ItemDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
+  /** Lines shown before the text ends in an ellipsis; `false` shows all of it. */
+  lines?: number | false
+}
+
+export function ItemDescription({ lines = 2, className, style, ...props }: ItemDescriptionProps) {
   return (
     <p
       {...props}
-      className={cn('m-0 line-clamp-2 text-label leading-body text-pretty text-ink-2', className)}
+      className={cn(
+        'm-0 text-label leading-body text-pretty text-ink-2',
+        lines === 2 ? 'line-clamp-2' : lines !== false && 'line-clamp-(--item-lines)',
+        className,
+      )}
+      style={
+        lines === false || lines === 2
+          ? style
+          : ({ '--item-lines': lines, ...style } as CSSProperties)
+      }
     />
   )
 }
 
-/** Buttons and menus at the end of the row; they sit above a row link. */
+/** Buttons and menus at the end of the row; they sit above a row link and keep their presses. */
 export function ItemActions({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...props} className={cn('relative z-1 flex flex-none items-center gap-2', className)} />
+    <div
+      {...props}
+      className={cn('relative z-1 flex flex-none items-center gap-2', passThrough, className)}
+    />
   )
 }
 
@@ -139,6 +166,7 @@ export function ItemHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
       {...props}
       className={cn(
         'flex basis-full items-center justify-between gap-2 text-xs text-ink-2',
+        passThrough,
         className,
       )}
     />
@@ -150,7 +178,11 @@ export function ItemFooter({ className, ...props }: HTMLAttributes<HTMLDivElemen
   return (
     <div
       {...props}
-      className={cn('relative z-1 flex basis-full items-center justify-between gap-2', className)}
+      className={cn(
+        'relative z-1 flex basis-full items-center justify-between gap-2',
+        passThrough,
+        className,
+      )}
     />
   )
 }

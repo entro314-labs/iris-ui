@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=320 -->
+<!-- @dsCard group="Data display" height=478 -->
 <!doctype html>
 <html>
   <head>
@@ -14,6 +14,10 @@
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 24px 32px;
         align-items: start;
+      }
+      .ax-meta {
+        font: 400 var(--text-xs)/1.5 var(--font-body);
+        color: var(--ink-3);
       }
       .ax-label {
         font: 500 var(--text-caption)/1.4 var(--font-body);
@@ -83,6 +87,43 @@
               cell('capy-eu-1', 'EU North · 3 nodes', 'Healthy', 'green'),
               cell('capy-eu-2', 'EU North · 3 nodes', 'Healthy', 'green'),
               cell('capy-eu-3', 'EU West · 2 nodes', 'Degraded', 'orange'),
+            ),
+            h(
+              'div',
+              { className: 'ax-label', style: { marginTop: 20 } },
+              'A search result: the whole row links, the footer button stays its own',
+            ),
+            h(
+              A.Item,
+              { variant: 'outline', href: '#docs/webhooks/retries', size: 'sm' },
+              h(
+                A.ItemHeader,
+                null,
+                h('span', null, 'notdocs.dev › docs › webhooks'),
+                h(A.Badge, { size: 'sm' }, 'Guide'),
+              ),
+              h(
+                A.ItemContent,
+                null,
+                h(A.ItemTitle, null, h('span', null, 'Retries and backoff for webhooks')),
+                h(
+                  A.ItemDescription,
+                  { lines: false },
+                  'A delivery that fails is retried 8 times over 26 hours, doubling the wait each time. Every attempt carries the same event ID, so a handler can drop duplicates.',
+                ),
+              ),
+              h(
+                A.ItemFooter,
+                null,
+                h('span', { className: 'ax-meta' }, 'Updated 22 Oct 2026 · 4 min read'),
+                h(A.CopyButton, {
+                  value: 'https://notdocs.dev/docs/webhooks/retries',
+                  label: 'Copy link',
+                  iconOnly: true,
+                  variant: 'plain',
+                  tooltip: true,
+                }),
+              ),
             ),
           ),
           h(

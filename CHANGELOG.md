@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- An `Item` with `href` opens from a press anywhere on the row. Its media, header, badges and pills, and the text in `ItemActions` and `ItemFooter` sat above the row link and swallowed the press; now only real controls inside them (links, buttons, fields, and elements with a `tabindex` or a control role) keep their own presses, and they stay in the tab order.
 - `PasswordField` and `PasswordStrength` keep the red border of an invalid field on hover; pointing at it turned the border back to the neutral hover colour.
 - `SignIn`, `SignupForm` and `LoginCentered` draw neutral default words once they run your auth. The sample product copy ("Sign in to CapyDB", "CapyDB member", "Create a MyRoomie account", Polaris and Launch desk) and the fixed lengths ("Remembered for 30 days", a code that "expires in 10 minutes") now show only in the simulation; with a sign-in handler the defaults read "Sign in", "Member", "Create an account", "Welcome" and "You are signed in as", the top bar of `LoginCentered` shows no brand, and the remembered row stays out unless `labels.remembered` is set. An app that overrode only some labels no longer ships the rest of the sample copy. The exported `default…Labels` hold the neutral words.
 - Account changes consume identity proof once. Live authentication and signup expose only configured actions, preserve password input and report failed sign-out. Invitations use available roles.
@@ -17,6 +18,7 @@
 
 ### Added
 
+- `ItemDescription` takes `lines`: how many lines show before the ellipsis (2 by default), or `false` for all of them.
 - Icon-only controls can take a tooltip. `CopyButton`, `DropdownMenu`, `ShareMenu`, `BellButton`, `ThemeSwitch`, `NotificationCenter` and `UserMenu` pass other button attributes, handlers and `ref` on to their trigger, so the library `Tooltip` (or any Base UI trigger) can wrap them; before, it never opened around them. All but `UserMenu` also take `tooltip` to show their own label on hover and keyboard focus (`CopyButton` then says "Copied", `BellButton` its subscribed label, and `NotificationCenter` keeps it closed while the panel is open). Handlers you pass run before the control's own.
 - `PasswordField` takes `error`, shown and wired like `Input`'s: a red border, `aria-invalid`, and a message linked with `aria-describedby` and announced. The reveal toggle keeps working beside it. Until now an `error` passed to it landed on the input as a stray HTML attribute.
 - `OnboardingChecklist` can follow your data. With `completed`, the done steps are the ids you pass, and a step done elsewhere strikes through and folds away like a ticked one; steps are no longer ticked by hand unless they set `manual`, so a check never claims what the server has not recorded. A tick on a `manual` step and a resolved `onAction` call `onCompletedChange` with the ids they ask for. A step with `href` (and `actionLabel`) is a link to the page where it is done, rendered with the app's link component from `IrisProvider`. A check that cannot be ticked is a plain indicator, and the title says "(done)" or "(to do)" to screen readers.
