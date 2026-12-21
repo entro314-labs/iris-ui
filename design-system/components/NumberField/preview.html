@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=210 -->
+<!-- @dsCard group="Inputs" height=317 -->
 <!doctype html>
 <html>
   <head>
@@ -120,6 +120,18 @@
               defaultValue: 3,
               max: 3,
               disabled: true,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-cell ax-md' },
+            h('span', { className: 'ax-label' }, 'Error'),
+            h(A.NumberField, {
+              label: 'Team seats',
+              defaultValue: 12,
+              min: 1,
+              max: 50,
+              error: 'Team includes up to 10 seats.',
             }),
           ),
         )

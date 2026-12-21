@@ -674,7 +674,14 @@
       "description": "Enter a bounded number with clear increment controls.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "NumberField", "tags": ["field", "numeric"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "NumberField",
+        "tags": ["field", "numeric"],
+        "status": "updated",
+        "changes": "Takes error: a message under the field that marks it invalid and outranks the out-of-range tint."
+      },
       "dir": "src/registry/components/number-field"
     },
     {

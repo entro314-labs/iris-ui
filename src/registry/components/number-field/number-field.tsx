@@ -33,6 +33,11 @@ export interface NumberFieldProps {
   /** PageUp, PageDown, and Shift with an arrow move this far. Defaults to ten steps. */
   largeStep?: number
   description?: string
+  /**
+   * What is wrong with the value, such as "Your plan includes up to 20 seats". Marks the field
+   * invalid and outranks the out-of-range tint.
+   */
+  error?: string
   disabled?: boolean
   id?: string
   /** Text before the number, such as "$". */
@@ -459,11 +464,23 @@ function MotionText({ text }: { text: string }) {
   )
 }
 
-/** Helper copy: the row opens its height on a spring, then the words settle in. */
-function FieldMessage({ id, text, className }: { id?: string; text?: string; className?: string }) {
+/** Helper and error copy: the row opens its height on a spring, then the words settle in. */
+function FieldMessage({
+  id,
+  text,
+  className,
+  alert,
+}: {
+  id?: string
+  text?: string
+  className?: string
+  alert?: boolean
+}) {
   return (
     <AnimatePresence initial={false}>
-      {text ? <MessageRow key="message" id={id} text={text} className={className} /> : null}
+      {text ? (
+        <MessageRow key="message" id={id} text={text} className={className} alert={alert} />
+      ) : null}
     </AnimatePresence>
   )
 }
@@ -472,7 +489,17 @@ function FieldMessage({ id, text, className }: { id?: string; text?: string; cla
  * The row tracks the measured copy, so a longer message that wraps opens its next line instead of
  * snapping.
  */
-function MessageRow({ id, text, className }: { id?: string; text: string; className?: string }) {
+function MessageRow({
+  id,
+  text,
+  className,
+  alert,
+}: {
+  id?: string
+  text: string
+  className?: string
+  alert?: boolean
+}) {
   const reduced = useReducedMotion()
   const copyRef = useRef<HTMLSpanElement>(null)
   const [height, setHeight] = useState<number | 'auto'>('auto')
@@ -505,6 +532,7 @@ function MessageRow({ id, text, className }: { id?: string; text: string; classN
         ref={copyRef}
         id={id}
         className={className}
+        role={alert ? 'alert' : undefined}
         initial={reduced ? false : { y: '0.35em', filter: `blur(${blur.soft}px)` }}
         animate={{ y: 0, filter: 'blur(0px)' }}
         transition={{ duration: reduced ? 0 : duration.standard, ease: enterEase }}
@@ -651,6 +679,7 @@ export function NumberField({
   step: stepProp = 1,
   largeStep,
   description,
+  error,
   disabled,
   id,
   prefix,
@@ -665,6 +694,7 @@ export function NumberField({
   const generatedId = useId()
   const inputId = id ?? generatedId
   const hintId = description ? `${inputId}-description` : undefined
+  const errorId = error ? `${inputId}-error` : undefined
   const limitId = `${inputId}-limit`
   const step = stepProp > 0 ? stepProp : 1
   const [internal, setInternal] = useState(defaultValue)
@@ -1016,7 +1046,8 @@ export function NumberField({
       ? limitHint(noteEdge > 0 ? 'max' : 'min', noteLimit)
       : `${noteEdge > 0 ? 'Max' : 'Min'} ${spoken(noteLimit)}`
   const describedBy =
-    [hintId, outside && limitHint ? limitId : undefined].filter(Boolean).join(' ') || undefined
+    [hintId, errorId, outside && limitHint ? limitId : undefined].filter(Boolean).join(' ') ||
+    undefined
 
   return (
     <div
@@ -1058,17 +1089,20 @@ export function NumberField({
         className={cn(
           // A hairline shell. Focus darkens the border only; a typed value past a limit tints it with the warning role instead, calm rather than alarming.
           'group/control flex min-h-(--nf-height) w-[min(100%,var(--nf-width))] items-center gap-0.5 rounded-control border border-line bg-surface p-(--nf-inset) [transition:border-color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-standard)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:[transition:opacity_var(--duration-instant)_linear,border-color_var(--duration-instant)_linear,background-color_var(--duration-instant)_linear]',
-          outside
-            ? 'border-[color-mix(in_oklab,var(--orange)_55%,var(--line))] bg-[color-mix(in_oklab,var(--orange)_5%,var(--surface))] has-[input:focus]:border-[color-mix(in_oklab,var(--orange)_80%,var(--line))]'
-            : cn(
-                'group-has-[[data-scrub]:hover]/field:border-line-strong hover:border-line-strong has-[input:focus]:border-ink',
-                scrubbing && 'border-ink',
-              ),
+          error
+            ? 'border-red'
+            : outside
+              ? 'border-[color-mix(in_oklab,var(--orange)_55%,var(--line))] bg-[color-mix(in_oklab,var(--orange)_5%,var(--surface))] has-[input:focus]:border-[color-mix(in_oklab,var(--orange)_80%,var(--line))]'
+              : cn(
+                  'group-has-[[data-scrub]:hover]/field:border-line-strong hover:border-line-strong has-[input:focus]:border-ink',
+                  scrubbing && 'border-ink',
+                ),
           disabled && 'bg-hover opacity-50',
         )}
         data-scrubbing={scrubbing || undefined}
         data-disabled={disabled || undefined}
         data-warn={outside ? (outside > 0 ? 'max' : 'min') : undefined}
+        data-invalid={error ? '' : undefined}
       >
         <StepButton
           {...stepper(-1)}
@@ -1131,7 +1165,7 @@ export function NumberField({
                 value={editing ? draft : format.format(current)}
                 disabled={disabled}
                 aria-describedby={describedBy}
-                aria-invalid={outside ? true : undefined}
+                aria-invalid={error || outside ? true : undefined}
                 aria-valuenow={current}
                 aria-valuetext={spoken(current)}
                 aria-valuemin={Number.isFinite(min) ? min : undefined}
@@ -1169,6 +1203,12 @@ export function NumberField({
         id={hintId}
         text={description}
         className="block pt-2 text-xs leading-body tracking-body text-ink-3 tabular-nums"
+      />
+      <FieldMessage
+        id={errorId}
+        text={error}
+        className="block pt-2 text-xs leading-body tracking-body text-red tabular-nums"
+        alert
       />
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
