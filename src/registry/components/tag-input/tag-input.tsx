@@ -29,7 +29,7 @@ export interface TagInputProps {
 const srOnly = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 /* The shell animates its height to the content box, which carries the wrapping rows. The border darkens on focus. */
 const controlClass =
-  'box-content overflow-hidden rounded-control border border-line bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard)] focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:border-line-strong has-[input[aria-invalid=true]]:border-red has-[input:disabled]:bg-hover has-[input:disabled]:opacity-50 motion-reduce:transition-none'
+  'box-content overflow-hidden rounded-control border border-line bg-surface [transition:border-color_var(--duration-fast)_var(--ease-standard)] focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent hover:not-focus-within:not-has-[input[aria-invalid=true]]:not-has-[input:disabled]:border-line-strong has-[input[aria-invalid=true]]:border-red has-[input:disabled]:bg-hover has-[input:disabled]:opacity-50 motion-reduce:transition-none'
 const tagClass =
   'relative box-border inline-flex min-h-7 cursor-default items-center gap-[3px] rounded-full border border-line bg-hover py-0 pr-1 pl-[9px] text-(length:--text-sm) whitespace-nowrap text-ink'
 /* A resting tag is not a stacking context (its filter ends at none), so its label and button sit above the ring while its fill

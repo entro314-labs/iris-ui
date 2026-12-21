@@ -57,7 +57,7 @@ function splitUrls(text: string) {
 }
 
 const field =
-  'h-control-sm w-full min-w-0 rounded-control border border-line bg-surface px-2.5 font-mono text-label text-ink outline-none placeholder:text-ink-3 hover:not-disabled:border-line-strong focus-visible:border-line-strong disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-60 aria-invalid:border-red'
+  'h-control-sm w-full min-w-0 rounded-control border border-line bg-surface px-2.5 font-mono text-label text-ink outline-none placeholder:text-ink-3 hover:not-disabled:not-aria-invalid:border-line-strong focus-visible:not-aria-invalid:border-line-strong disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-60 aria-invalid:border-red'
 
 /**
  * An editable list of URLs, such as OAuth redirect URIs, allowed origins or webhook endpoints: each
