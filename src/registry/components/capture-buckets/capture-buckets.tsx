@@ -47,6 +47,8 @@ export interface CaptureBucketsProps {
   addLabel?: string
   /** Shown in a column with no notes. */
   emptyText?: string
+  /** Shows each note menu's name ("Actions for …") in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
   className?: string
 }
 
@@ -85,6 +87,7 @@ export function CaptureBuckets({
   placeholder = 'Write a note',
   addLabel = 'Add',
   emptyText = 'No notes here',
+  tooltip = false,
   className,
 }: CaptureBucketsProps) {
   const reduceMotion = !!useReducedMotion()
@@ -272,6 +275,7 @@ export function CaptureBuckets({
                           label={`Actions for ${note.text}`}
                           icon={<Ellipsis size={16} strokeWidth={1.8} />}
                           items={actions}
+                          tooltip={tooltip}
                         />
                       </motion.li>
                     )

@@ -42,7 +42,12 @@
         return h(
           'div',
           { className: 'ax-wide' },
-          h(A.CaptureBuckets, { buckets: buckets, notes: state[0], onNotesChange: state[1] }),
+          h(A.CaptureBuckets, {
+            buckets: buckets,
+            notes: state[0],
+            onNotesChange: state[1],
+            tooltip: true,
+          }),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

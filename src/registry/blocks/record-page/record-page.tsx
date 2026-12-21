@@ -232,6 +232,8 @@ export interface RecordFactProps {
   failedLabel?: string
   /** Sets the value in the code face, for identifiers. */
   code?: boolean
+  /** Shows the copy button's name in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
 }
 
 /** One label and value of `RecordFacts`. Values wrap; none is cut. */
@@ -244,6 +246,7 @@ export function RecordFact({
   copiedLabel,
   failedLabel,
   code,
+  tooltip = false,
 }: RecordFactProps) {
   return (
     <div className="grid content-start gap-1 bg-surface px-5 py-3.5 @max-[640px]/record:px-4">
@@ -259,6 +262,7 @@ export function RecordFact({
               failedLabel={failedLabel}
               iconOnly
               variant="plain"
+              tooltip={tooltip}
             />
           ) : null}
         </span>
@@ -436,7 +440,7 @@ function RecordDemo() {
         storage and backs up every night at 02:00.
       </RecordLead>
       <RecordFacts>
-        <RecordFact label="Project ID" copy="prj_4c9e21a7" copyLabel="Copy project ID" code>
+        <RecordFact label="Project ID" copy="prj_4c9e21a7" copyLabel="Copy project ID" code tooltip>
           prj_4c9e21a7
         </RecordFact>
         <RecordFact label="Created" detail="7 weeks ago">

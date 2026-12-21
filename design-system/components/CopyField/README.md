@@ -18,16 +18,17 @@ h(CopyField, { label: 'Project token', value: token, masked: true, description: 
 
 ## Props
 
-| Prop          | Type           | Default | Description                                                        |
-| ------------- | -------------- | ------- | ------------------------------------------------------------------ |
-| `value`       | `string`       | –       | The value shown and copied.                                        |
-| `label`       | `string`       | –       | Names the field and its copy button.                               |
-| `description` | `string`       | –       | A line under the field, linked with `aria-describedby`.            |
-| `masked`      | `boolean`      | `false` | Dots with a Show/Hide button; copying still copies the real value. |
-| `revealFor`   | `number`       | `20`    | Seconds a revealed value stays visible; `0` keeps it shown.        |
-| `copiedLabel` | `string`       | –       | Confirmation text after a copy.                                    |
-| `size`        | `"sm" \| "md"` | `"md"`  | Field height.                                                      |
-| `onCopied`    | `() => void`   | –       | Called after a successful copy.                                    |
+| Prop          | Type           | Default | Description                                                                       |
+| ------------- | -------------- | ------- | --------------------------------------------------------------------------------- |
+| `value`       | `string`       | –       | The value shown and copied.                                                       |
+| `label`       | `string`       | –       | Names the field and its copy button.                                              |
+| `description` | `string`       | –       | A line under the field, linked with `aria-describedby`.                           |
+| `masked`      | `boolean`      | `false` | Dots with a Show/Hide button; copying still copies the real value.                |
+| `revealFor`   | `number`       | `20`    | Seconds a revealed value stays visible; `0` keeps it shown.                       |
+| `copiedLabel` | `string`       | –       | Confirmation text after a copy.                                                   |
+| `size`        | `"sm" \| "md"` | `"md"`  | Field height.                                                                     |
+| `onCopied`    | `() => void`   | –       | Called after a successful copy.                                                   |
+| `tooltip`     | `boolean`      | `false` | Shows the copy and reveal buttons' names in tooltips on hover and keyboard focus. |
 
 ## Notes
 

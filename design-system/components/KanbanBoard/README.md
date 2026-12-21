@@ -57,6 +57,7 @@ function Tasks() {
 | `onOpen`      | `(item) => void`                                                   | —         | Called when a card is clicked, tapped or opened with Enter, for boards whose cards lead somewhere. A drag is not a click, and neither is a click in the card's menu. |
 | `maxOpen`     | `number`                                                           | —         | The most columns open at once. Opening one more folds the one that has been open longest. It may change with the screen; the first column folds last.                |
 | `label`       | `string`                                                           | `"Board"` | The board's accessible name.                                                                                                                                         |
+| `tooltip`     | `boolean`                                                          | `false`   | Shows each card menu's name ("Actions for …") in a tooltip on hover and keyboard focus.                                                                              |
 | `className`   | `string`                                                           | —         | Extra classes on the board.                                                                                                                                          |
 
 ## Notes

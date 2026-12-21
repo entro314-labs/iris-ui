@@ -126,6 +126,8 @@ export interface KanbanBoardProps<T extends KanbanItem = KanbanItem> {
   maxVisible?: number
   /** Accessible name of the board, such as “Tasks”. */
   label?: string
+  /** Shows each card menu's name ("Actions for …") in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
   className?: string
 }
 
@@ -217,6 +219,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
   maxOpen,
   maxVisible,
   label = 'Board',
+  tooltip = false,
   className,
 }: KanbanBoardProps<T>) {
   const uid = useId()
@@ -653,6 +656,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>({
                         item={item}
                         busy={pending.has(item.id)}
                         actions={actionsFor(item)}
+                        tooltip={tooltip}
                         fresh={!state.known.has(item.id)}
                         hintId={`${uid}-hint`}
                         transition={transition}
@@ -749,6 +753,7 @@ function Card({
   item,
   busy,
   actions,
+  tooltip,
   fresh,
   hintId,
   transition,
@@ -764,6 +769,7 @@ function Card({
   busy: boolean
   /** The card's quick actions; without them the card has no menu. */
   actions?: DropdownItem[]
+  tooltip: boolean
   /** New to the board, so it fades in; a moved card glides from where it was instead. */
   fresh: boolean
   hintId: string
@@ -859,6 +865,7 @@ function Card({
             label={`Actions for ${item.title}`}
             icon={<Ellipsis size={16} strokeWidth={1.8} />}
             items={actions}
+            tooltip={tooltip}
           />
         </span>
       )}

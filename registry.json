@@ -3415,7 +3415,14 @@
       "description": "A collapsible JSON tree with search, paging for long arrays, and copy value or path.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "JsonViewer", "tags": ["data", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "JsonViewer",
+        "tags": ["data", "new"],
+        "changes": "Takes tooltip, which names its icon buttons in the library tooltips instead of browser titles.",
+        "status": "updated"
+      },
       "dir": "src/registry/components/json-viewer"
     },
     {
@@ -3896,7 +3903,7 @@
         "group": "Blocks",
         "export": "PageHeader",
         "status": "updated",
-        "changes": "Takes its content as props: title, status, breadcrumbs, lead, meta, actions that fold, a menu, tabs with counts and the body. Without a title it renders the demo as before."
+        "changes": "Takes tooltip, which names the overflow button in a tooltip. Takes its content as props: title, status, breadcrumbs, lead, meta, actions that fold, a menu, tabs with counts and the body. Without a title it renders the demo as before."
       },
       "dir": "src/registry/blocks/page-header"
     },

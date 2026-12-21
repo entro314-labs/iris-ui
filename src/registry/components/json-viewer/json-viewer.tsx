@@ -15,10 +15,16 @@ import {
 import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from 'motion/react'
 import type { AnimationPlaybackControls, Transition } from 'motion/react'
 import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
+import type {
+  CSSProperties,
+  KeyboardEvent as ReactKeyboardEvent,
+  ReactElement,
+  ReactNode,
+} from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
 export type JsonValueType = 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null' | 'other'
 
@@ -66,6 +72,11 @@ export interface JsonViewerProps {
   maxHeight?: number | string
   /** Accessible name of the tree. */
   label?: string
+  /**
+   * Names the icon buttons (copy value and path, previous and next match, expand and collapse all)
+   * in the library's tooltips on hover and keyboard focus, in place of the browser's own titles.
+   */
+  tooltip?: boolean
   className?: string
 }
 
@@ -263,6 +274,7 @@ function CopyButton({
   reduced,
   className,
   focusable = false,
+  tooltip = false,
 }: {
   label: string
   icon: ReactNode
@@ -270,6 +282,7 @@ function CopyButton({
   reduced: boolean
   className?: string
   focusable?: boolean
+  tooltip?: boolean
 }) {
   const [state, setState] = useState<CopyState>('idle')
   const timer = useRef(0)
@@ -292,14 +305,14 @@ function CopyButton({
     ) : (
       icon
     )
-  return (
+  const button = (
     <button
       type="button"
       tabIndex={focusable ? undefined : -1}
       className={cn(actionClass, actionTone[state], className)}
       data-state={state}
       aria-label={state === 'done' ? 'Copied' : state === 'error' ? 'Copy failed' : label}
-      title={label}
+      title={tooltip ? undefined : label}
       onClick={(event) => {
         event.stopPropagation()
         void run()
@@ -335,6 +348,7 @@ function CopyButton({
       </AnimatePresence>
     </button>
   )
+  return tooltip ? <Tooltip content={label}>{button}</Tooltip> : button
 }
 
 async function writeClipboard(text: string) {
@@ -365,10 +379,14 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
     showPath = true,
     maxHeight = 420,
     label = 'JSON',
+    tooltip = false,
     className,
   },
   ref,
 ) {
+  /** With `tooltip`, an icon button's name shows in the library's tooltip. */
+  const tip = (name: string, element: ReactElement) =>
+    tooltip ? <Tooltip content={name}>{element}</Tooltip> : element
   const reduced = !!useReducedMotion()
   const uid = useId()
   const treeRef = useRef<HTMLDivElement>(null)
@@ -790,24 +808,30 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                         ? `${Math.min(matchIndex, matchCount - 1) + 1}/${matchCount}`
                         : '0/0'}
                     </span>
-                    <button
-                      type="button"
-                      className={searchTool}
-                      aria-label="Previous match"
-                      disabled={!matchCount}
-                      onClick={() => stepMatch(-1)}
-                    >
-                      <ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className={searchTool}
-                      aria-label="Next match"
-                      disabled={!matchCount}
-                      onClick={() => stepMatch(1)}
-                    >
-                      <ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" />
-                    </button>
+                    {tip(
+                      'Previous match',
+                      <button
+                        type="button"
+                        className={searchTool}
+                        aria-label="Previous match"
+                        disabled={!matchCount}
+                        onClick={() => stepMatch(-1)}
+                      >
+                        <ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" />
+                      </button>,
+                    )}
+                    {tip(
+                      'Next match',
+                      <button
+                        type="button"
+                        className={searchTool}
+                        aria-label="Next match"
+                        disabled={!matchCount}
+                        onClick={() => stepMatch(1)}
+                      >
+                        <ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" />
+                      </button>,
+                    )}
                   </motion.span>
                 ) : null}
               </AnimatePresence>
@@ -816,24 +840,30 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
             <span className="flex-1" />
           )}
           <span className="mx-1 h-[18px] w-px bg-line-soft" aria-hidden="true" />
-          <button
-            type="button"
-            className={toolbarTool}
-            aria-label="Expand all"
-            title="Expand all"
-            onClick={expandAll}
-          >
-            <ChevronsUpDown size={15} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={toolbarTool}
-            aria-label="Collapse all"
-            title="Collapse all"
-            onClick={collapseAll}
-          >
-            <ChevronsDownUp size={15} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          {tip(
+            'Expand all',
+            <button
+              type="button"
+              className={toolbarTool}
+              aria-label="Expand all"
+              title={tooltip ? undefined : 'Expand all'}
+              onClick={expandAll}
+            >
+              <ChevronsUpDown size={15} strokeWidth={1.75} aria-hidden="true" />
+            </button>,
+          )}
+          {tip(
+            'Collapse all',
+            <button
+              type="button"
+              className={toolbarTool}
+              aria-label="Collapse all"
+              title={tooltip ? undefined : 'Collapse all'}
+              onClick={collapseAll}
+            >
+              <ChevronsDownUp size={15} strokeWidth={1.75} aria-hidden="true" />
+            </button>,
+          )}
         </div>
       ) : null}
 
@@ -1012,12 +1042,14 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                               label="Copy value"
                               icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />}
                               reduced={reduced}
+                              tooltip={tooltip}
                               onCopy={async () => copy(row, 'value')}
                             />
                             <CopyButton
                               label="Copy path"
                               icon={<Link2 size={14} strokeWidth={1.75} aria-hidden="true" />}
                               reduced={reduced}
+                              tooltip={tooltip}
                               onCopy={async () => copy(row, 'path')}
                             />
                           </span>
@@ -1056,6 +1088,7 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
               label="Copy path"
               icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />}
               reduced={reduced}
+              tooltip={tooltip}
               onCopy={async () => copy(activeRow, 'path')}
             />
           ) : null}

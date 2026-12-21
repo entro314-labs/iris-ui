@@ -41,6 +41,7 @@ import { Avatar } from '@/registry/components/avatar/avatar'
 import { Badge } from '@/registry/components/badge/badge'
 import { Button } from '@/registry/components/button/button'
 import { Progress } from '@/registry/components/progress/progress'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
 /**
  * The header condenses past CONDENSE_AT and only opens again near the top, so it never flickers at
@@ -353,10 +354,12 @@ function OverflowMenu({
   actions,
   reduce,
   label,
+  tooltip,
 }: {
   actions: MenuAction[]
   reduce: boolean
   label: string
+  tooltip: boolean
 }) {
   const [highlight, setHighlight] = useState<{
     top: number
@@ -394,14 +397,24 @@ function OverflowMenu({
         }
       }}
     >
-      <MenuPrimitive.Trigger
-        ref={trigger}
-        render={
-          <Button variant="secondary" size="sm" className="w-control-sm px-0" aria-label={label} />
-        }
-      >
-        <Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" />
-      </MenuPrimitive.Trigger>
+      {(() => {
+        const button = (
+          <MenuPrimitive.Trigger
+            ref={trigger}
+            render={
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-control-sm px-0"
+                aria-label={label}
+              />
+            }
+          >
+            <Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" />
+          </MenuPrimitive.Trigger>
+        )
+        return tooltip ? <Tooltip content={label}>{button}</Tooltip> : button
+      })()}
       <MenuPrimitive.Portal>
         <MenuPrimitive.Positioner
           className="isolate z-60 outline-none"
@@ -824,6 +837,8 @@ export interface PageHeaderProps {
    */
   headingLevel?: 1 | 2
   labels?: Partial<PageHeaderLabels>
+  /** Shows the overflow button's name (`labels.more`) in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
   /** Sizes the frame. It needs a height: the header holds still and the body scrolls inside it. */
   className?: string
   bodyClassName?: string
@@ -861,6 +876,7 @@ function PageHeaderView({
   children,
   headingLevel = 2,
   labels: givenLabels,
+  tooltip = false,
   className,
   bodyClassName,
 }: PageHeaderProps & { title: string }) {
@@ -1134,7 +1150,12 @@ function PageHeaderView({
           <div ref={trailing} className="flex flex-none items-center gap-2">
             {menuActions.length > 0 || folds ? (
               <span className={menuActions.length > 0 ? 'contents' : 'invisible'}>
-                <OverflowMenu actions={menuActions} reduce={reduce} label={labels.more} />
+                <OverflowMenu
+                  actions={menuActions}
+                  reduce={reduce}
+                  label={labels.more}
+                  tooltip={tooltip}
+                />
               </span>
             ) : null}
             {primary}
@@ -1471,6 +1492,7 @@ function PageHeaderDemo() {
   return (
     <div ref={frame} className="relative mx-auto w-[min(100%,980px)] min-w-0">
       <PageHeaderView
+        tooltip
         // The frame is the page. On a phone it is the screen, so it takes most of it rather than stopping short with the body cut mid list.
         className="h-[640px] rounded-card border border-line bg-surface max-[560px]:h-[clamp(560px,calc(100svh-48px),760px)]"
         bodyClassName="pb-[84px]"

@@ -3,10 +3,12 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useId, useState } from 'react'
+import type { ReactElement } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { CopyButton } from '@/registry/components/copy-button/copy-button'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
 export interface CopyFieldProps {
   /** The value shown and copied: a token, an ID, a URL, a connection string. */
@@ -21,6 +23,8 @@ export interface CopyFieldProps {
   copiedLabel?: string
   size?: 'sm' | 'md'
   onCopied?: () => void
+  /** Shows the copy and reveal buttons' names in tooltips on hover and keyboard focus. */
+  tooltip?: boolean
   className?: string
 }
 
@@ -40,12 +44,16 @@ export function CopyField({
   copiedLabel,
   size = 'md',
   onCopied,
+  tooltip = false,
   className,
 }: CopyFieldProps) {
   const id = useId()
   const reduced = useReducedMotion() ?? false
   const [revealed, setRevealed] = useState(false)
   const hidden = masked && !revealed
+  const revealLabel = revealed ? 'Hide value' : 'Show value'
+  const wrapTooltip = (element: ReactElement) =>
+    tooltip ? <Tooltip content={revealLabel}>{element}</Tooltip> : element
 
   useEffect(() => {
     if (!revealed || revealFor <= 0) return
@@ -96,23 +104,25 @@ export function CopyField({
           </AnimatePresence>
           {hidden ? <span className="sr-only">Value hidden</span> : null}
         </span>
-        {masked ? (
-          <button
-            type="button"
-            aria-pressed={revealed}
-            aria-label={revealed ? 'Hide value' : 'Show value'}
-            onClick={() => {
-              setRevealed((current) => !current)
-            }}
-            className="grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none"
-          >
-            {revealed ? (
-              <EyeOff size={16} strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-            )}
-          </button>
-        ) : null}
+        {masked
+          ? wrapTooltip(
+              <button
+                type="button"
+                aria-pressed={revealed}
+                aria-label={revealLabel}
+                onClick={() => {
+                  setRevealed((current) => !current)
+                }}
+                className="grid size-7 flex-none cursor-pointer place-items-center rounded-button border-0 bg-transparent text-ink-2 transition-[background-color,color] duration-fast ease-standard hover:bg-hover hover:text-ink motion-reduce:transition-none"
+              >
+                {revealed ? (
+                  <EyeOff size={16} strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
+                )}
+              </button>,
+            )
+          : null}
         <CopyButton
           value={value}
           iconOnly
@@ -120,6 +130,7 @@ export function CopyField({
           label={label ? `Copy ${label.toLowerCase()}` : 'Copy value'}
           copiedLabel={copiedLabel}
           onCopied={onCopied}
+          tooltip={tooltip}
         />
       </div>
       {description ? (

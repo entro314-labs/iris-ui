@@ -23,12 +23,13 @@ h(PackageCommand, { command: 'npm install motion' })
 
 ## Props
 
-| Prop       | Type                                                          | Default             | Description                                                         |
-| ---------- | ------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------- |
-| `command`  | `string`                                                      | –                   | The command as npm writes it; the others are converted from it.     |
-| `commands` | `Partial<Record<'pnpm' \| 'npm' \| 'yarn' \| 'bun', string>>` | –                   | Exact commands for managers whose form differs from the conversion. |
-| `managers` | `('pnpm' \| 'npm' \| 'yarn' \| 'bun')[]`                      | all four            | Managers offered, in order.                                         |
-| `label`    | `string`                                                      | `"Package manager"` | Accessible name of the switch.                                      |
+| Prop       | Type                                                          | Default             | Description                                                                             |
+| ---------- | ------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------- |
+| `command`  | `string`                                                      | –                   | The command as npm writes it; the others are converted from it.                         |
+| `commands` | `Partial<Record<'pnpm' \| 'npm' \| 'yarn' \| 'bun', string>>` | –                   | Exact commands for managers whose form differs from the conversion.                     |
+| `managers` | `('pnpm' \| 'npm' \| 'yarn' \| 'bun')[]`                      | all four            | Managers offered, in order.                                                             |
+| `label`    | `string`                                                      | `"Package manager"` | Accessible name of the switch.                                                          |
+| `tooltip`  | `boolean`                                                     | `false`             | Shows the copy button's name ("Copy command") in a tooltip on hover and keyboard focus. |
 
 ## Notes
 

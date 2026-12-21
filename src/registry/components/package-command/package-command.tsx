@@ -19,6 +19,8 @@ export interface PackageCommandProps {
   managers?: readonly PackageManager[]
   /** Accessible name of the manager switch. */
   label?: string
+  /** Shows the copy button's name in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
   className?: string
 }
 
@@ -124,6 +126,7 @@ export function PackageCommand({
   commands,
   managers = packageManagers,
   label = 'Package manager',
+  tooltip = false,
   className,
 }: PackageCommandProps) {
   const id = useId()
@@ -191,7 +194,7 @@ export function PackageCommand({
             })}
           </div>
         </LayoutGroup>
-        <CopyButton value={shown} iconOnly label="Copy command" />
+        <CopyButton value={shown} iconOnly label="Copy command" tooltip={tooltip} />
       </div>
       <pre className="m-0 overflow-x-auto px-4 py-3 font-code text-label leading-6">
         <span className="text-ink-3 select-none" aria-hidden="true">

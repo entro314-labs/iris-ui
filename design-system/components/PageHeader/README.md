@@ -58,6 +58,7 @@ Without `title` the block renders its demo: an mpath project (North ridge team /
 | `children`                               | `ReactNode \| (tab) => ReactNode`                                               | The body. It scrolls; the header does not.                                                                                            |
 | `headingLevel`                           | `1 \| 2`                                                                        | 2 by default, for a block inside a page; 1 when it is the page.                                                                       |
 | `labels`                                 |                                                                                 | The header's own words, for another language.                                                                                         |
+| `tooltip`                                | `boolean`                                                                       | Shows the overflow button's name (`labels.more`, "More actions") in a tooltip on hover and keyboard focus.                            |
 | `className`, `bodyClassName`             | `string`                                                                        | Size the frame (it needs a height) and pad the body. `--page-header-pad` and `--page-header-pad-narrow` set the gutter.               |
 
 ## Notes

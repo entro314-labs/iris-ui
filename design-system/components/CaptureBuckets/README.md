@@ -30,19 +30,20 @@ h(CaptureBuckets, {
 
 ## Props
 
-| Prop            | Type                            | Default                        | Description                                                             |
-| --------------- | ------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| `buckets`       | `{ id, label, description? }[]` | Not started · In motion · Done | The columns, in order.                                                  |
-| `notes`         | `{ id, text, bucket }[]`        | —                              | Controlled notes; `bucket` is a bucket `id`. Pair with `onNotesChange`. |
-| `defaultNotes`  | `{ id, text, bucket }[]`        | Seven sample notes             | Starting notes when uncontrolled.                                       |
-| `onNotesChange` | `(notes) => void`               | —                              | Called with the full list after a note is added, moved or removed.      |
-| `label`         | `string`                        | `"Notes"`                      | The accessible name of the board.                                       |
-| `inputLabel`    | `string`                        | `"Note"`                       | The label above the text field.                                         |
-| `bucketLabel`   | `string`                        | `"Bucket"`                     | The label above the bucket choice.                                      |
-| `placeholder`   | `string`                        | `"Write a note"`               | Placeholder of the text field.                                          |
-| `addLabel`      | `string`                        | `"Add"`                        | The add button's label.                                                 |
-| `emptyText`     | `string`                        | `"No notes here"`              | Shown in a column with no notes.                                        |
-| `className`     | `string`                        | —                              | Extra classes on the board.                                             |
+| Prop            | Type                            | Default                        | Description                                                                             |
+| --------------- | ------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
+| `buckets`       | `{ id, label, description? }[]` | Not started · In motion · Done | The columns, in order.                                                                  |
+| `notes`         | `{ id, text, bucket }[]`        | —                              | Controlled notes; `bucket` is a bucket `id`. Pair with `onNotesChange`.                 |
+| `defaultNotes`  | `{ id, text, bucket }[]`        | Seven sample notes             | Starting notes when uncontrolled.                                                       |
+| `onNotesChange` | `(notes) => void`               | —                              | Called with the full list after a note is added, moved or removed.                      |
+| `label`         | `string`                        | `"Notes"`                      | The accessible name of the board.                                                       |
+| `tooltip`       | `boolean`                       | `false`                        | Shows each note menu's name ("Actions for …") in a tooltip on hover and keyboard focus. |
+| `inputLabel`    | `string`                        | `"Note"`                       | The label above the text field.                                                         |
+| `bucketLabel`   | `string`                        | `"Bucket"`                     | The label above the bucket choice.                                                      |
+| `placeholder`   | `string`                        | `"Write a note"`               | Placeholder of the text field.                                                          |
+| `addLabel`      | `string`                        | `"Add"`                        | The add button's label.                                                                 |
+| `emptyText`     | `string`                        | `"No notes here"`              | Shown in a column with no notes.                                                        |
+| `className`     | `string`                        | —                              | Extra classes on the board.                                                             |
 
 ## Notes
 
