@@ -33,7 +33,7 @@ h(CommandPalette, {
 As a ⌘K dialog: the dialog owns the keys and the open state, the palette fills a bare dialog. Escape clears the search first and closes the dialog once the search is empty.
 
 ```js
-const { CommandPalette, Dialog, DialogContent } = window.Iris
+const { Dialog, DialogContent } = window.Iris
 
 function Launcher() {
   const [open, setOpen] = React.useState(false)
