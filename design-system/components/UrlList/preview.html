@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=220 -->
+<!-- @dsCard group="Inputs" height=382 -->
 <!doctype html>
 <html>
   <head>
@@ -29,7 +29,8 @@
           'https://notdocs.app/auth/callback',
           'https://staging.notdocs.app/auth/callback',
         ])
-        var origins = useState(['https://capydb.com', 'http://capydb.com'])
+        var origins = useState(['https://capydb.com', 'https://*.capydb.com', 'http://capydb.com'])
+        var hooks = useState([])
         return h(
           React.Fragment,
           null,
@@ -46,6 +47,19 @@
             onChange: origins[1],
             placeholder: 'https://app.example.com',
             addLabel: 'Add origin',
+            description: 'Subdomains as https://*.capydb.com.',
+            // Wildcard origins are not URLs new URL can read, so validate accepts them before the default check.
+            validate: function (url) {
+              return /^https:\/\/\*\.[a-z0-9.-]+$/.test(url) ? null : A.httpsUrlProblem(url)
+            },
+          }),
+          h(A.UrlList, {
+            label: 'Webhook endpoints',
+            value: hooks[0],
+            onChange: hooks[1],
+            placeholder: 'https://hooks.capydb.com/backups',
+            addLabel: 'Add endpoint',
+            error: hooks[0].length ? undefined : 'Add at least one endpoint.',
           }),
         )
       }

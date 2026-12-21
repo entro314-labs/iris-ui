@@ -16,8 +16,17 @@ export interface UrlListProps {
   description?: string
   /** Placeholder of the field that adds a URL. */
   placeholder?: string
-  /** What is wrong with a URL, or null when it is fine. The default asks for an absolute https URL. */
+  /**
+   * What is wrong with a URL, or null when it is fine. Replaces the default check, which asks for
+   * an absolute https URL, so it can accept entries `new URL` cannot parse, such as
+   * `https://*.example.com`; call `httpsUrlProblem` inside it to keep the default for the rest.
+   */
   validate?: (url: string) => string | null
+  /**
+   * What is wrong with the list as a whole, such as "Add at least one redirect URI". Shown under
+   * the list and announced; the add field is marked invalid.
+   */
+  error?: string
   /** Most URLs the list takes; the add field hides at the limit. */
   max?: number
   /** Text of the add button. */
@@ -62,6 +71,7 @@ export function UrlList({
   description,
   placeholder = 'https://app.example.com/callback',
   validate = httpsUrlProblem,
+  error,
   max,
   addLabel = 'Add',
   disabled = false,
@@ -111,7 +121,9 @@ export function UrlList({
     add(pasted)
   }
 
-  const describedBy = description ? `${uid}-description` : undefined
+  const descriptionId = description ? `${uid}-description` : undefined
+  const errorId = error ? `${uid}-error` : undefined
+  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined
 
   return (
     <div className={cn('grid min-w-0 gap-2 font-body text-ink', className)}>
@@ -174,7 +186,7 @@ export function UrlList({
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
             <input
               aria-label={`Add to ${label.toLowerCase()}`}
-              aria-invalid={draftProblem ? true : undefined}
+              aria-invalid={draftProblem || error ? true : undefined}
               aria-describedby={draftProblem ? `${uid}-draft-problem` : describedBy}
               value={draft}
               placeholder={placeholder}
@@ -213,8 +225,13 @@ export function UrlList({
           ) : null}
         </div>
       )}
+      {error ? (
+        <span id={errorId} role="alert" className="px-0.5 text-xs leading-body text-red">
+          {error}
+        </span>
+      ) : null}
       {description ? (
-        <span id={describedBy} className="block text-xs leading-body text-ink-3">
+        <span id={descriptionId} className="block text-xs leading-body text-ink-3">
           {description}
         </span>
       ) : null}
