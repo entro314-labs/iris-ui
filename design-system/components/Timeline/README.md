@@ -66,6 +66,6 @@ h(Timeline, {
 - Arrow keys move between rows; Enter or Space expands a row with `detail`. Rows without detail are not interactive.
 - `actor` is shown first in the foreground colour and `title` completes the sentence ("Stelios created …").
 - The marker shows `avatar` (an image URL) or else `icon`; there is no initials fallback, so give person events an icon or a portrait. `tone` tints system-event markers; always state the outcome in the title too.
-- Paged-in rows are older than every row shown, so they join the end of the feed without the new-update slide and are announced as "N older updates loaded". When the last page arrives while the button has focus, focus moves to the end line.
+- Paged-in rows are older than every row shown, so they join the end of the feed without the new-update slide (a day that was not shown yet opens beneath the others) and are announced as "N older updates loaded". When the last page arrives while the button has focus, focus moves to the end line.
 - With `maxHeight`, the button sits at the end of the scrolling area.
 - The connecting line draws itself as rows come into view; under reduced motion everything appears at once.
