@@ -10,18 +10,39 @@ import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 
-export interface OnboardingStep {
+interface OnboardingStepBase {
   id: string
   title: string
   description?: string
-  /** Label of the button that does the step. Without it, the step is checked off by hand. */
+  /**
+   * Whether the person can tick the step by hand with its check. Defaults to true, or to false when
+   * the checklist is controlled with `completed`, where completion comes from your data.
+   */
+  manual?: boolean
+}
+
+/** A step done in place: its button runs `onAction`, or there is no button at all. */
+interface OnboardingActionStep extends OnboardingStepBase {
+  /** Label of the button that does the step. */
   actionLabel?: string
   /**
    * Runs the step. Resolve to check it off; throw an Error to keep it open and show the error's
-   * message.
+   * message. In a controlled checklist, resolving asks for the step through `onCompletedChange`.
    */
   onAction?: () => void | Promise<void>
+  href?: never
 }
+
+/** A step done elsewhere in the app: its button is a link there. */
+interface OnboardingLinkStep extends OnboardingStepBase {
+  /** Label of the link, such as "Open billing". */
+  actionLabel: string
+  /** Where the step is done. Rendered with the app's link component (IrisProvider). */
+  href: string
+  onAction?: never
+}
+
+export type OnboardingStep = OnboardingActionStep | OnboardingLinkStep
 
 /**
  * A getting started checklist for a new account or workspace. The ring and count follow every
@@ -34,7 +55,14 @@ export interface OnboardingChecklistProps {
   /** Title once every step is done. */
   doneTitle?: string
   steps: OnboardingStep[]
+  /**
+   * The ids of the steps that are done, for completion that comes from your data. Steps are then
+   * not ticked by hand unless they set `manual`; a tick or a finished action asks through
+   * `onCompletedChange`, and the list changes when `completed` does.
+   */
+  completed?: string[]
   defaultCompleted?: string[]
+  /** Called with the done ids after every change, or with the requested ids when controlled. */
   onCompletedChange?: (completed: string[]) => void
   defaultHidden?: boolean
   onHiddenChange?: (hidden: boolean) => void
@@ -58,6 +86,7 @@ type Action =
       steps: OnboardingStep[]
     }
   | { type: 'fail'; id: string; message: string }
+  | { type: 'finish'; id: string }
   | { type: 'group' | 'hide' }
 
 /** How long a checked step stays in place, struck through, before it folds into the completed row. */
@@ -171,6 +200,8 @@ function reducer(state: State, action: Action): State {
         pending: [...without(state.pending, action.id), action.id],
         errors: omit(state.errors, action.id),
       }
+    case 'finish':
+      return { ...state, pending: without(state.pending, action.id) }
     case 'fail':
       return {
         ...state,
@@ -443,10 +474,67 @@ function CheckButton({
 }: {
   checked: boolean
   labelledBy: string
-  onToggle: () => void
+  /** Without it the check only shows the state: the step's title carries it for assistive tech. */
+  onToggle?: () => void
   reduced: boolean
 }) {
   const quick: Transition = { duration: motionTokens.duration.fast, ease: standard }
+  const mark = (
+    <span
+      className={cn(
+        'relative block size-[22px] rounded-full border-[1.5px] bg-surface transition-[border-color,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] group-active/check:scale-92 group-active/check:duration-[var(--duration-fast),var(--duration-instant)] group-active/check:ease-standard motion-reduce:transition-none motion-reduce:group-active/check:scale-100',
+        checked ? 'border-accent' : 'border-line-strong group-hover/check:border-ink-3',
+      )}
+      aria-hidden="true"
+    >
+      <motion.span
+        className="absolute inset-[-1.5px] rounded-[inherit] bg-accent"
+        initial={false}
+        animate={{ scale: checked ? 1 : 0.6, opacity: checked ? 1 : 0 }}
+        transition={
+          reduced
+            ? { duration: 0 }
+            : {
+                scale: motionTokens.spring.snappy,
+                opacity: {
+                  duration: checked ? motionTokens.duration.instant : motionTokens.duration.fast,
+                },
+              }
+        }
+      />
+      <svg className="absolute inset-[-1.5px] size-[22px]" viewBox="0 0 22 22" fill="none">
+        <motion.path
+          d="M6.75 11.25 9.75 14.25 15.25 8.25"
+          stroke="currentColor"
+          strokeWidth={1.75}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={false}
+          animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+          transition={
+            reduced
+              ? { duration: 0 }
+              : checked
+                ? {
+                    pathLength: {
+                      duration: motionTokens.duration.standard,
+                      ease: enter,
+                      delay: 0.05,
+                    },
+                    opacity: { duration: 0.05, delay: 0.05 },
+                  }
+                : { pathLength: quick, opacity: quick }
+          }
+        />
+      </svg>
+    </span>
+  )
+  if (!onToggle)
+    return (
+      <span className="grid size-10 place-items-center text-on-accent" data-check-state="">
+        {mark}
+      </span>
+    )
   return (
     <button
       type="button"
@@ -457,54 +545,7 @@ function CheckButton({
       data-check=""
       onClick={onToggle}
     >
-      <span
-        className={cn(
-          'relative block size-[22px] rounded-full border-[1.5px] bg-surface transition-[border-color,scale] duration-[var(--duration-fast),var(--duration-spring)] ease-[var(--ease-standard),var(--ease-spring)] group-active/check:scale-92 group-active/check:duration-[var(--duration-fast),var(--duration-instant)] group-active/check:ease-standard motion-reduce:transition-none motion-reduce:group-active/check:scale-100',
-          checked ? 'border-accent' : 'border-line-strong group-hover/check:border-ink-3',
-        )}
-        aria-hidden="true"
-      >
-        <motion.span
-          className="absolute inset-[-1.5px] rounded-[inherit] bg-accent"
-          initial={false}
-          animate={{ scale: checked ? 1 : 0.6, opacity: checked ? 1 : 0 }}
-          transition={
-            reduced
-              ? { duration: 0 }
-              : {
-                  scale: motionTokens.spring.snappy,
-                  opacity: {
-                    duration: checked ? motionTokens.duration.instant : motionTokens.duration.fast,
-                  },
-                }
-          }
-        />
-        <svg className="absolute inset-[-1.5px] size-[22px]" viewBox="0 0 22 22" fill="none">
-          <motion.path
-            d="M6.75 11.25 9.75 14.25 15.25 8.25"
-            stroke="currentColor"
-            strokeWidth={1.75}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={false}
-            animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : checked
-                  ? {
-                      pathLength: {
-                        duration: motionTokens.duration.standard,
-                        ease: enter,
-                        delay: 0.05,
-                      },
-                      opacity: { duration: 0.05, delay: 0.05 },
-                    }
-                  : { pathLength: quick, opacity: quick }
-            }
-          />
-        </svg>
-      </span>
+      {mark}
     </button>
   )
 }
@@ -557,7 +598,8 @@ interface StepItemProps {
   pending: boolean
   error?: string
   reduced: boolean
-  onToggle: () => void
+  /** Left out when the step is not ticked by hand. */
+  onToggle?: () => void
   onExpand: () => void
   onRun: () => void
 }
@@ -603,6 +645,7 @@ function StepItem({
             <span id={titleId} className={titleText(done)}>
               {step.title}
             </span>
+            {onToggle ? null : <span className={srOnly}>{done ? '(done)' : '(to do)'}</span>}
           </button>
           <AnimatePresence initial={false}>
             {expanded ? (
@@ -631,7 +674,12 @@ function StepItem({
                       </motion.div>
                     ) : null}
                   </AnimatePresence>
-                  {step.actionLabel ? (
+                  {step.href !== undefined ? (
+                    <Button href={step.href} size="sm" className="mt-3 pr-3 pl-4" data-primary="">
+                      {step.actionLabel}
+                      <ActionIcon state={done ? 'done' : 'idle'} reduced={reduced} />
+                    </Button>
+                  ) : step.actionLabel ? (
                     <Button
                       type="button"
                       size="sm"
@@ -664,7 +712,7 @@ function CompletedItem({
   step: OnboardingStep
   baseId: string
   reduced: boolean
-  onToggle: () => void
+  onToggle?: () => void
 }) {
   const present = useIsPresent()
   const titleId = `${baseId}-${step.id}-done`
@@ -682,6 +730,7 @@ function CompletedItem({
           <span id={titleId} className={titleText(true)}>
             {step.title}
           </span>
+          {onToggle ? null : <span className={srOnly}>(done)</span>}
         </span>
       </div>
     </motion.li>
@@ -694,6 +743,7 @@ export function OnboardingChecklist({
   title,
   doneTitle = 'You’re all set',
   steps,
+  completed: completedProp,
   defaultCompleted = DEFAULT_DEFAULT_COMPLETED,
   onCompletedChange,
   defaultHidden = false,
@@ -706,23 +756,30 @@ export function OnboardingChecklist({
   const reduced = hydrated && !!prefersReduced
   const [state, dispatch] = useReducer(
     reducer,
-    { steps, completed: defaultCompleted, hidden: defaultHidden },
+    { steps, completed: completedProp ?? defaultCompleted, hidden: defaultHidden },
     init,
   )
+  const controlled = completedProp !== undefined
   const root = useRef<HTMLElement>(null)
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const focusRequest = useRef<'next' | { id: string } | null>(null)
   const reportCompleted = useRef(onCompletedChange)
   const reported = useRef(state.done)
+  /** The latest done ids, for an action that resolves after later renders. */
+  const latestDone = useRef(state.done)
+  /** A step reopened from the completed row while controlled, which takes focus once the app agrees. */
+  const reopening = useRef<string | null>(null)
 
   useEffect(() => {
     reportCompleted.current = onCompletedChange
+    latestDone.current = state.done
   })
+  // Uncontrolled, every change is reported. Controlled, the app already knows: only requests are reported, from the handlers.
   useEffect(() => {
     if (reported.current === state.done) return
     reported.current = state.done
-    reportCompleted.current?.(state.done)
-  }, [state.done])
+    if (!controlled) reportCompleted.current?.(state.done)
+  }, [state.done, controlled])
   useEffect(() => {
     const pending = timers.current
     return () => pending.forEach(clearTimeout)
@@ -770,12 +827,47 @@ export function OnboardingChecklist({
     dispatch({ type: 'uncheck', id, steps })
   }
 
+  // Controlled, the list follows `completed` through the same check and uncheck as a tick, so a step done elsewhere still strikes
+  // through and folds away.
+  const completedKey = completedProp ? ordered(completedProp, steps).join('\n') : null
+  useEffect(() => {
+    if (completedKey === null) return
+    const next = completedKey ? completedKey.split('\n') : []
+    for (const id of next) if (!latestDone.current.includes(id)) check(id)
+    for (const id of latestDone.current)
+      if (!next.includes(id)) uncheck(id, reopening.current === id)
+    reopening.current = null
+    // check and uncheck read the latest steps through the reducer; the effect runs when the completed ids change.
+  }, [completedKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Whether a step's check toggles it. */
+  const manual = (step: OnboardingStep) => step.manual ?? !controlled
+
+  /** A tick by hand: applied at once, or asked of the app when controlled. */
+  function toggle(id: string, fromGroup: boolean) {
+    const isDone = state.done.includes(id)
+    if (!controlled) {
+      if (isDone) uncheck(id, fromGroup)
+      else check(id)
+      return
+    }
+    if (isDone && fromGroup) reopening.current = id
+    reportCompleted.current?.(
+      isDone ? without(state.done, id) : ordered([...state.done, id], steps),
+    )
+  }
+
   async function run(step: OnboardingStep) {
     if (!step.onAction || state.pending.includes(step.id) || state.done.includes(step.id)) return
     dispatch({ type: 'start', id: step.id, steps })
     try {
       await step.onAction()
-      check(step.id)
+      if (!controlled) check(step.id)
+      else {
+        dispatch({ type: 'finish', id: step.id })
+        const done = latestDone.current
+        if (!done.includes(step.id)) reportCompleted.current?.(ordered([...done, step.id], steps))
+      }
     } catch (err) {
       dispatch({
         type: 'fail',
@@ -920,9 +1012,7 @@ export function OnboardingChecklist({
                   pending={state.pending.includes(step.id)}
                   error={state.errors[step.id]}
                   reduced={reduced}
-                  onToggle={() =>
-                    state.done.includes(step.id) ? uncheck(step.id, false) : check(step.id)
-                  }
+                  onToggle={manual(step) ? () => toggle(step.id, false) : undefined}
                   onExpand={() => dispatch({ type: 'expand', id: step.id, steps })}
                   onRun={async () => run(step)}
                 />
@@ -971,7 +1061,7 @@ export function OnboardingChecklist({
                               step={step}
                               baseId={baseId}
                               reduced={reduced}
-                              onToggle={() => uncheck(step.id, true)}
+                              onToggle={manual(step) ? () => toggle(step.id, true) : undefined}
                             />
                           ))}
                         </AnimatePresence>

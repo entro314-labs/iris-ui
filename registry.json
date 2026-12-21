@@ -2434,7 +2434,9 @@
         "kind": "component",
         "group": "Feedback",
         "export": "OnboardingChecklist",
-        "tags": ["onboarding", "checklist", "getting started"]
+        "tags": ["onboarding", "checklist", "getting started"],
+        "status": "updated",
+        "changes": "Can be controlled with completed, so completion comes from your data and steps are not ticked by hand unless they set manual. A step with href links to where it is done."
       },
       "dir": "src/registry/components/onboarding-checklist"
     },
