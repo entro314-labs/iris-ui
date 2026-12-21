@@ -18,6 +18,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
+import { Button } from '@/registry/components/button/button'
 
 export interface TimelineEvent {
   id: string
@@ -69,6 +70,26 @@ export interface TimelineProps {
   defaultExpanded?: string[]
   /** Heading level for the day labels. */
   headingLevel?: 2 | 3 | 4 | 5 | 6
+  /**
+   * How row times read. `"minutes"` shows clock times such as 9:41 AM, `"seconds"` adds the seconds
+   * (9:41:07 AM), both formatted with `Intl` in `locale` and `timeZone`; updates from the last 12
+   * hours today read relative ("9m") either way. A function writes every row's label itself, recent
+   * ones included. The full date and time stays in the tooltip and for assistive tech.
+   */
+  timeFormat?: 'minutes' | 'seconds' | ((at: Date, now: number) => string)
+  /**
+   * Pages in older updates: a button at the end of the feed calls it, showing a spinner while the
+   * returned promise is pending. Throw an Error to show its message under the button. Older rows
+   * join the feed without the new-update slide and announcement.
+   */
+  onLoadMore?: () => void | Promise<unknown>
+  /** Whether older updates remain. Once false, the button gives way to `endLabel`. */
+  hasMore?: boolean
+  /** Shows the button's spinner, for loading you track yourself. */
+  loadingMore?: boolean
+  loadMoreLabel?: string
+  /** Shown at the end of the feed once `hasMore` is false. */
+  endLabel?: string
   className?: string
 }
 
@@ -470,6 +491,12 @@ export function Timeline({
   scrollToNew = true,
   defaultExpanded = DEFAULT_DEFAULT_EXPANDED,
   headingLevel = 3,
+  timeFormat = 'minutes',
+  onLoadMore,
+  hasMore = true,
+  loadingMore,
+  loadMoreLabel = 'Show older updates',
+  endLabel = 'No older updates',
   className,
 }: TimelineProps) {
   const reduced = useReducedMotionSafe()
@@ -478,25 +505,64 @@ export function Timeline({
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(() => new Set(defaultExpanded))
 
-  // Rows added after the first render are fresh: they slide in and the rest glide down. Their titles are announced.
+  // Rows added after the first render are fresh: they slide in and the rest glide down. Their titles are announced. Rows older
+  // than everything already shown were paged in at the end: they reveal like the first rows and are only counted.
   const ids = events.map((event) => event.id).join('|')
+  const oldestOf = (list: TimelineEvent[]) =>
+    Math.min(...list.map((event) => new Date(event.at).getTime()))
   const [known, setKnown] = useState(() => ({
     ids,
     set: new Set(events.map((event) => event.id)),
+    oldest: oldestOf(events),
     fresh: new Set<string>(),
     announcement: '',
   }))
   if (known.ids !== ids) {
     const added = events.filter((event) => !known.set.has(event.id))
+    // An empty feed has nothing to be older than: its first rows are new, as before.
+    const older = known.set.size
+      ? added.filter((event) => new Date(event.at).getTime() < known.oldest)
+      : []
+    const newer = added.filter((event) => !older.includes(event))
     setKnown({
       ids,
       set: new Set(events.map((event) => event.id)),
-      fresh: new Set([...known.fresh, ...added.map((event) => event.id)]),
-      announcement: added.length
-        ? `New update: ${added.map((event) => [event.actor, event.title].filter(Boolean).join(' ')).join('. ')}`
-        : known.announcement,
+      oldest: Math.min(known.oldest, oldestOf(events)),
+      fresh: new Set([...known.fresh, ...newer.map((event) => event.id)]),
+      announcement: newer.length
+        ? `New update: ${newer.map((event) => [event.actor, event.title].filter(Boolean).join(' ')).join('. ')}`
+        : older.length
+          ? `${older.length} older ${older.length === 1 ? 'update' : 'updates'} loaded`
+          : known.announcement,
     })
   }
+  const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const busy = loadingMore ?? loading
+  async function loadMore() {
+    if (!onLoadMore || busy) return
+    setLoading(true)
+    setLoadError(null)
+    try {
+      await onLoadMore()
+    } catch (err) {
+      setLoadError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Couldn’t load older updates. Try again.',
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+  // When the last page arrives while the button has focus, focus moves to the end line that replaces it.
+  const moreFocused = useRef(false)
+  const endRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (hasMore || !moreFocused.current) return
+    moreFocused.current = false
+    endRef.current?.focus({ preventScroll: true })
+  }, [hasMore])
   // The bottom edge feathers while more updates wait below, and clears once the end is in view.
   const trackRef = useRef<HTMLDivElement>(null)
   const scrolls = maxHeight !== undefined
@@ -562,20 +628,27 @@ export function Timeline({
             : heading.format(new Date(rows[0]!.time)),
     }))
   }, [events, now, timeZone, locale])
-  const formats = useMemo(
-    () => ({
-      clock: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }),
+  const withSeconds = timeFormat === 'seconds'
+  const formats = useMemo(() => {
+    const second = withSeconds ? ({ second: '2-digit' } as const) : {}
+    return {
+      clock: new Intl.DateTimeFormat(locale, {
+        hour: 'numeric',
+        minute: '2-digit',
+        ...second,
+        timeZone,
+      }),
       full: new Intl.DateTimeFormat(locale, {
         weekday: 'long',
         month: 'long',
         day: 'numeric',
         hour: 'numeric',
         minute: '2-digit',
+        ...second,
         timeZone,
       }),
-    }),
-    [locale, timeZone],
-  )
+    }
+  }, [locale, timeZone, withSeconds])
 
   // Rows that come into view together are spaced a beat apart, so the line reads as drawing down the feed.
   const nextReveal = useRef(0)
@@ -676,9 +749,12 @@ export function Timeline({
                     <AnimatePresence>
                       {group.rows.map((row, index) => {
                         const today = group.label === 'Today' && now - row.time < 12 * HOUR
-                        const time = today
-                          ? relative(row.time, now)
-                          : { short: formats.clock.format(new Date(row.time)), long: '' }
+                        const time =
+                          typeof timeFormat === 'function'
+                            ? { short: timeFormat(new Date(row.time), now), long: '' }
+                            : today
+                              ? relative(row.time, now)
+                              : { short: formats.clock.format(new Date(row.time)), long: '' }
                         return (
                           <TimelineRow
                             key={row.id}
@@ -688,7 +764,7 @@ export function Timeline({
                             onToggle={() => toggle(row.id)}
                             timeLabel={time.short}
                             timeFull={
-                              today
+                              time.long
                                 ? `${time.long}, ${formats.full.format(new Date(row.time))}`
                                 : formats.full.format(new Date(row.time))
                             }
@@ -701,6 +777,35 @@ export function Timeline({
               ))}
             </AnimatePresence>
           </div>
+          {onLoadMore ? (
+            <div className="grid justify-items-center gap-2 pt-1 pb-3">
+              {hasMore ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={busy}
+                  onClick={loadMore}
+                  onFocus={() => (moreFocused.current = true)}
+                  onBlur={() => (moreFocused.current = false)}
+                >
+                  {loadMoreLabel}
+                </Button>
+              ) : (
+                <p
+                  ref={endRef}
+                  tabIndex={-1}
+                  className="m-0 py-1.5 text-(length:--text-xs) leading-body text-ink-3"
+                >
+                  {endLabel}
+                </p>
+              )}
+              {loadError ? (
+                <p className="m-0 text-(length:--text-xs) leading-body text-red" role="alert">
+                  {loadError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         <span className="sr-only" role="status">
           {known.announcement}

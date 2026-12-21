@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=580 -->
+<!-- @dsCard group="Data display" height=630 -->
 <!doctype html>
 <html>
   <head>
@@ -18,6 +18,18 @@
       .ax-col {
         width: 560px;
         max-width: 100%;
+        display: grid;
+        gap: 10px;
+      }
+      .ax-side {
+        width: 320px;
+        max-width: 100%;
+        display: grid;
+        gap: 10px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
       .ax-detail {
         margin: 0;
@@ -131,17 +143,107 @@
           icon: card,
         },
       ]
+      // Older pages the feed loads on request, oldest last.
+      var pages = [
+        [
+          {
+            id: 'p1',
+            at: NOW - 30 * hr,
+            actor: 'Stelios Antoniou',
+            title: 'created preview database pr-138 from shop',
+            meta: 'Clone · Postgres 17 · 0.9 GiB',
+            icon: branch,
+          },
+          {
+            id: 'p2',
+            at: NOW - 33 * hr,
+            title: 'Backup verified for notdocs',
+            meta: 'Nightly · 3.0 GiB',
+            tone: 'success',
+            icon: check,
+          },
+        ],
+        [
+          {
+            id: 'p3',
+            at: NOW - 50 * hr,
+            actor: 'Katerina Vlachou',
+            title: 'resumed blog',
+            meta: 'Vibe · 2 of 15 connections',
+            icon: pause,
+          },
+        ],
+      ]
+      var sec = 1000
+      var deploys = [
+        {
+          id: 'd1',
+          at: NOW - 24 * hr + 7 * sec,
+          title: 'Pooler restarted on node 2',
+          meta: 'eu-north-1',
+          icon: key,
+        },
+        {
+          id: 'd2',
+          at: NOW - 24 * hr - 2 * min + 41 * sec,
+          title: 'Failover finished for api',
+          meta: '4.2 s of read-only time',
+          tone: 'success',
+          icon: check,
+        },
+        {
+          id: 'd3',
+          at: NOW - 24 * hr - 3 * min + 12 * sec,
+          title: 'Primary unreachable for api',
+          meta: 'Health check · 3 misses',
+          tone: 'danger',
+          icon: cross,
+        },
+      ]
       function Demo() {
+        var feed = React.useState(events),
+          page = React.useState(0)
+        function loadMore() {
+          return new Promise(function (resolve) {
+            setTimeout(function () {
+              feed[1](function (current) {
+                return current.concat(pages[page[0]])
+              })
+              page[1](page[0] + 1)
+              resolve()
+            }, 900)
+          })
+        }
         return h(
-          'div',
-          { className: 'ax-col' },
-          h(A.Timeline, {
-            events: events,
-            now: NOW,
-            label: 'CapyDB project activity',
-            locale: 'en-GB',
-            defaultExpanded: ['e1'],
-          }),
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'Load older updates'),
+            h(A.Timeline, {
+              events: feed[0],
+              now: NOW,
+              label: 'CapyDB project activity',
+              locale: 'en-GB',
+              defaultExpanded: ['e1'],
+              maxHeight: 560,
+              onLoadMore: loadMore,
+              hasMore: page[0] < pages.length,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-side' },
+            h('span', { className: 'ax-label' }, 'Times with seconds'),
+            h(A.Timeline, {
+              events: deploys,
+              now: NOW,
+              label: 'api cell events',
+              locale: 'en-GB',
+              timeFormat: 'seconds',
+            }),
+          ),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

@@ -3001,7 +3001,9 @@
         "kind": "component",
         "group": "Data display",
         "export": "Timeline",
-        "tags": ["data", "feed", "activity"]
+        "tags": ["data", "feed", "activity"],
+        "status": "updated",
+        "changes": "Takes timeFormat (seconds or your own formatter) and onLoadMore with hasMore and loadingMore, which page older updates in under a button with a loading and an end state."
       },
       "dir": "src/registry/components/timeline"
     },
