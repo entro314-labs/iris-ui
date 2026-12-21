@@ -549,37 +549,50 @@ function MessageRow({
  */
 function LimitNote({ id, edge, text }: { id: string; edge: 1 | -1 | 0; text: string }) {
   const reduced = useReducedMotion()
+  // Under the field like the other messages: the row opens its height, and the words rise in from the limit's side.
   return (
     <AnimatePresence initial={false}>
       {edge !== 0 && (
         <motion.span
-          key="limit"
-          id={id}
-          className="flex-none text-xs leading-body font-medium tracking-body whitespace-nowrap text-(--nf-limit) tabular-nums"
-          initial={
-            reduced
-              ? { opacity: 0 }
-              : { opacity: 0, y: `${edge * 0.45}em`, filter: `blur(${blur.subtle}px)` }
-          }
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+          key="limit-row"
+          className="block overflow-hidden"
+          initial={reduced ? false : { height: 0 }}
+          animate={{ height: 'auto' }}
           exit={{
-            opacity: 0,
-            transition: {
-              duration: reduced ? duration.instant : duration.standard,
-              ease: exitEase,
-            },
+            height: 0,
+            transition: reduced ? { duration: 0 } : spring.smooth,
           }}
-          transition={
-            reduced
-              ? { duration: duration.instant }
-              : {
-                  y: spring.snappy,
-                  opacity: { duration: duration.fast },
-                  filter: { duration: duration.fast },
-                }
-          }
+          transition={reduced ? { duration: 0 } : spring.smooth}
         >
-          {text}
+          <motion.span
+            key="limit"
+            id={id}
+            className="block pt-2 text-xs leading-body font-medium tracking-body text-(--nf-limit) tabular-nums"
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: `${edge * 0.45}em`, filter: `blur(${blur.subtle}px)` }
+            }
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+            exit={{
+              opacity: 0,
+              transition: {
+                duration: reduced ? duration.instant : duration.standard,
+                ease: exitEase,
+              },
+            }}
+            transition={
+              reduced
+                ? { duration: duration.instant }
+                : {
+                    y: spring.snappy,
+                    opacity: { duration: duration.fast },
+                    filter: { duration: duration.fast },
+                  }
+            }
+          >
+            {text}
+          </motion.span>
         </motion.span>
       )}
     </AnimatePresence>
@@ -1057,33 +1070,30 @@ export function NumberField({
       )}
       data-size={size}
     >
-      {/* The label row matches the control's width, so the limit note sits over the stepper it answers. */}
-      <div className="mb-2 flex w-[min(100%,var(--nf-width))] items-baseline justify-between gap-3">
-        {/* The label doubles as the scrub handle (a drag sideways changes the value); keyboard users step with the arrows on the spinbutton. */}
-        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the click handler only swallows the click that ends a drag */}
-        <label
-          htmlFor={inputId}
-          className={cn(
-            'min-w-0',
-            size === 'sm' ? 'text-xs' : 'text-sm',
-            'leading-body font-medium tracking-body text-ink data-scrub:cursor-ew-resize data-scrub:touch-pan-y data-scrub:select-none',
-          )}
-          data-scrub={(scrub && !disabled) || undefined}
-          onPointerDown={onScrubStart}
-          onPointerMove={onScrubMove}
-          onPointerUp={onScrubEnd}
-          onPointerCancel={onScrubEnd}
-          onClick={(event) => {
-            if (suppressClick.current) {
-              event.preventDefault()
-              suppressClick.current = false
-            }
-          }}
-        >
-          {label}
-        </label>
-        <LimitNote id={limitId} edge={noteEdge} text={noteText} />
-      </div>
+      {/* The label takes the field's full width, as Input's does, whatever the stepper's width. */}
+      {/* The label doubles as the scrub handle (a drag sideways changes the value); keyboard users step with the arrows on the spinbutton. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the click handler only swallows the click that ends a drag */}
+      <label
+        htmlFor={inputId}
+        className={cn(
+          'mb-2 min-w-0',
+          size === 'sm' ? 'text-xs' : 'text-sm',
+          'leading-body font-medium tracking-body text-ink data-scrub:cursor-ew-resize data-scrub:touch-pan-y data-scrub:select-none',
+        )}
+        data-scrub={(scrub && !disabled) || undefined}
+        onPointerDown={onScrubStart}
+        onPointerMove={onScrubMove}
+        onPointerUp={onScrubEnd}
+        onPointerCancel={onScrubEnd}
+        onClick={(event) => {
+          if (suppressClick.current) {
+            event.preventDefault()
+            suppressClick.current = false
+          }
+        }}
+      >
+        {label}
+      </label>
       <div
         ref={controlRef}
         className={cn(
@@ -1199,6 +1209,7 @@ export function NumberField({
           }}
         />
       </div>
+      <LimitNote id={limitId} edge={noteEdge} text={noteText} />
       <FieldMessage
         id={hintId}
         text={description}
