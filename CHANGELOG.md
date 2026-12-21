@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `CommandPalette` in a `Dialog`: Escape clears the search first and closes the dialog only once the search is empty. The dialog used to close on the first Escape and throw the search away. The docs show the ⌘K dialog composition.
 - `MiddleTruncation` holds its text in a container that sizes to its content (an `inline-flex` chip, a table cell with automatic layout, a grid `auto` track): it is as wide as the full text when there is room and never narrower than a few characters either side of the ellipsis, where it used to shrink to "invoice….pdf" or "….pdf". It also measures with the element's letter spacing and unrounded width, so text that fits is no longer cut a character early. `truncateMiddle` takes `letterSpacing` in its options.
 - An `Item` with `href` opens from a press anywhere on the row. Its media, header, badges and pills, and the text in `ItemActions` and `ItemFooter` sat above the row link and swallowed the press; now only real controls inside them (links, buttons, fields, and elements with a `tabindex` or a control role) keep their own presses, and they stay in the tab order.
 - `PasswordField` and `PasswordStrength` keep the red border of an invalid field on hover; pointing at it turned the border back to the neutral hover colour.

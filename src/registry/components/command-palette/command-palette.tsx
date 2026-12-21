@@ -245,9 +245,12 @@ export function CommandPalette({
       event.preventDefault()
       choose(target)
     }
+    // Escape with text clears it and goes no further, so a dialog around the palette stays open; with nothing to clear it
+    // closes, and reaches the dialog too.
     if (event.key === 'Escape') {
       event.preventDefault()
       if (query) {
+        event.stopPropagation()
         setQuery('')
         setActiveIndex(null)
       } else onClose?.()

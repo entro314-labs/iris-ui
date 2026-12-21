@@ -30,6 +30,44 @@ h(CommandPalette, {
 })
 ```
 
+As a ⌘K dialog: the dialog owns the keys and the open state, the palette fills a bare dialog. Escape clears the search first and closes the dialog once the search is empty.
+
+```js
+const { CommandPalette, Dialog, DialogContent } = window.Iris
+
+function Launcher() {
+  const [open, setOpen] = React.useState(false)
+  React.useEffect(() => {
+    const onKey = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setOpen((current) => !current)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+  return h(
+    Dialog,
+    { open, onOpenChange: setOpen },
+    h(
+      DialogContent,
+      { bare: true, title: 'Search' },
+      h(CommandPalette, {
+        items,
+        shortcut: false,
+        autoFocus: true,
+        onSelect: (item) => {
+          setOpen(false)
+          run(item.id)
+        },
+        onClose: () => setOpen(false),
+      }),
+    ),
+  )
+}
+```
+
 ## Props
 
 | Prop            | Type                            | Default             | Description                                                                                                                                                                                             |
@@ -49,7 +87,7 @@ h(CommandPalette, {
 ## Notes
 
 - The palette renders inline; wrap it in a `Dialog` (or your own layer) for a modal ⌘K experience. It has no open state of its own.
-- Search matches label, description, group, and keywords. Up/Down/Home/End move the highlight, Enter runs it (or the top match after typing), Escape clears the query and then calls `onClose`. The input uses `aria-activedescendant` over a `listbox`.
+- Search matches label, description, group, and keywords. Up/Down/Home/End move the highlight, Enter runs it (or the top match after typing), Escape clears the query and then calls `onClose`. While it clears the query, the key stops at the palette, so a `Dialog` (or any layer that closes on Escape) around it stays open until the search is empty. The input uses `aria-activedescendant` over a `listbox`.
 - It listens for ⌘K / Ctrl+K on the document and focuses its search field, so mount only one palette at a time, or pass `shortcut={false}` and handle the keys yourself. The ⌘ K hint stays drawn either way.
 - For server search, pass `query`, `onQueryChange` and `filter={false}`, and replace `items` as results arrive; set `labels.emptyTitle` to say whether it is still searching or found nothing. Enter still runs the highlighted row, or the first one after typing.
 - Filtering glides rows into place when they move a short distance and snaps for long jumps; the frame height morphs. Reduced motion removes the glide.
