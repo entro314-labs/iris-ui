@@ -3938,7 +3938,7 @@
         "group": "Blocks",
         "export": "SiteHeader",
         "status": "updated",
-        "changes": "Its desktop navigation is now NavigationMenu; items and destinations use the NavigationMenuItem and NavigationDestination types."
+        "changes": "Takes controls, a slot at the end of the bar for small controls such as a theme switch. Its desktop navigation is now NavigationMenu; items and destinations use the NavigationMenuItem and NavigationDestination types."
       },
       "dir": "src/registry/blocks/site-header"
     },

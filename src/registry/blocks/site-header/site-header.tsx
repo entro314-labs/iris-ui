@@ -62,6 +62,12 @@ export interface SiteHeaderProps {
   secondaryAction?: SiteHeaderAction | null
   /** The one primary action at the end of the bar. Pass null to hide it. */
   primaryAction?: SiteHeaderAction | null
+  /**
+   * Small controls at the end of the bar, before the actions, such as a theme switch or a search
+   * button. They stay in the bar at every width, beside the menu button on a phone, so keep them to
+   * one or two icon buttons.
+   */
+  controls?: ReactNode
   /** Sticks to the top of its scroll container. Defaults to true. */
   sticky?: boolean
   /** The element that scrolls, when it is not the window. The header turns solid once it scrolls. */
@@ -200,6 +206,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     onNavigate,
     secondaryAction = DEFAULT_SECONDARY_ACTION,
     primaryAction = DEFAULT_PRIMARY_ACTION,
+    controls,
     sticky = true,
     scrollContainer,
     scrollThreshold = 8,
@@ -381,6 +388,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
             panelClassName="right-6 left-6"
           />
           <div className={cn('ml-auto flex items-center gap-2', centered && 'justify-self-end')}>
+            {controls}
             {secondaryAction &&
               actionNode(secondaryAction, 'secondary', '@max-[760px]/site-header:hidden')}
             {primaryAction && actionNode(primaryAction, 'primary')}

@@ -89,6 +89,20 @@
           ),
         )
       }
+      // A theme switch in the controls slot; in an app onThemeChange applies the theme.
+      function ThemeControl() {
+        var s = useState(
+          document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+        )
+        return h(A.ThemeSwitch, {
+          theme: s[0],
+          iconOnly: true,
+          tooltip: true,
+          onThemeChange: function (next) {
+            s[1](next)
+          },
+        })
+      }
       function MegaOpen() {
         var ref = useRef(null)
         // Open the Library panel once so the mega menu is visible in the preview.
@@ -109,8 +123,12 @@
           null,
           h('div', { className: 'ax-label' }, 'variant="mega" · Library panel open'),
           h(MegaOpen),
-          h('div', { className: 'ax-label' }, 'variant="simple"'),
-          h('div', { className: 'ax-frame' }, h(Header, { variant: 'simple' })),
+          h('div', { className: 'ax-label' }, 'variant="simple" · a theme switch in controls'),
+          h(
+            'div',
+            { className: 'ax-frame' },
+            h(Header, { variant: 'simple', controls: h(ThemeControl) }),
+          ),
           h('div', { className: 'ax-label' }, 'variant="centered"'),
           h('div', { className: 'ax-frame' }, h(Header, { variant: 'centered' })),
         )

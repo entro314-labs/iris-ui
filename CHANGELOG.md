@@ -21,6 +21,7 @@
 
 ### Added
 
+- `SiteHeader` takes `controls`: small controls at the end of the bar, before the actions, such as a theme switch or a search button. They stay in the bar at every width, beside the menu button on a phone.
 - `PlanComparison` plans take `unavailable` (`true` or their own words) for a plan not for sale yet. "Not for sale yet" stands in for the price, the plan gets no select toggle (its `action` can be a contact button), and features it leaves out read as blank, not "Not included". Plans also take `points`, their own lines listed under the control, and a feature value can be `null` for an empty cell. `labels` gains `unavailable` and `plans`.
 - `ItemDescription` takes `lines`: how many lines show before the ellipsis (2 by default), or `false` for all of them.
 - Icon-only controls can take a tooltip. `CopyButton`, `DropdownMenu`, `ShareMenu`, `BellButton`, `ThemeSwitch`, `NotificationCenter` and `UserMenu` pass other button attributes, handlers and `ref` on to their trigger, so the library `Tooltip` (or any Base UI trigger) can wrap them; before, it never opened around them. All but `UserMenu` also take `tooltip` to show their own label on hover and keyboard focus (`CopyButton` then says "Copied", `BellButton` its subscribed label, and `NotificationCenter` keeps it closed while the panel is open). Handlers you pass run before the control's own.
