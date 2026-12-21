@@ -11,6 +11,8 @@ export interface TooltipProps {
   content: ReactNode
   children: ReactElement
   side?: 'top' | 'bottom' | 'left' | 'right'
+  /** Keeps the bubble closed while the trigger renders as usual, for a label only some states need. */
+  disabled?: boolean
 }
 
 const DELAY = 250
@@ -134,11 +136,13 @@ const bubble = [
   'motion-reduce:transform-none motion-reduce:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:data-ending-style:transform-none motion-reduce:data-ending-style:[transition:opacity_var(--duration-instant)_var(--ease-standard)] motion-reduce:data-warm:transform-none motion-reduce:data-warm:[transition:opacity_var(--duration-instant)_var(--ease-standard)]',
 ].join(' ')
 
-export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
+export function Tooltip({ content, children, side = 'top', disabled = false }: TooltipProps) {
   const isWarm = useSyncExternalStore(warmth.subscribe, warmth.get, () => false)
   // Controlled so the warm flag lands in the same render that mounts the bubble.
   const [open, setOpen] = useState(false)
   const [instant, setInstant] = useState(false)
+  // Base UI reports no close when the tooltip turns disabled while open, so it is closed here.
+  if (disabled && open) setOpen(false)
   useEffect(() => {
     if (!open) return
     warmth.opened()
@@ -147,6 +151,7 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
   return (
     <TooltipPrimitive.Root
       open={open}
+      disabled={disabled}
       onOpenChange={(next) => {
         if (next) setInstant(warmth.get())
         setOpen(next)

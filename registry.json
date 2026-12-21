@@ -3835,6 +3835,22 @@
       "dir": "src/registry/blocks/organization-members"
     },
     {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App shell",
+      "description": "The frame of an application: a sidebar of navigation that collapses to an icon rail, beside a content area that scrolls, with a drawer below 1024px.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "AppShell",
+        "tags": ["layout", "sidebar", "navigation", "dashboard"],
+        "status": "new"
+      },
+      "dir": "src/registry/blocks/app-shell"
+    },
+    {
       "name": "page-header",
       "type": "registry:block",
       "title": "Page header",

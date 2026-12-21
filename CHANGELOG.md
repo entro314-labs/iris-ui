@@ -16,6 +16,8 @@
 
 ### Added
 
+- `AppShell` block: the frame of an application. A sidebar of navigation groups beside the page, with `brand`, a `switcher` and a `footer` (usually `UserMenu`), that collapses to a 56px icon rail whose rows name themselves in a tooltip; below 1024px a compact bar whose menu button opens the navigation in a `Drawer` from the left. Rows are links through `IrisProvider` (`href`) or actions (`onSelect`), the current one marked with `activeKey`; `topbar` adds a bar above the content, which scrolls in a `<main>` behind a skip link. `collapsed` and `onCollapsedChange` hold the rail, and `labels` every word.
+- `Tooltip` takes `disabled`: the bubble stays closed while the trigger renders as usual, so a label that only one state needs (an icon rail) does not swap the trigger's element.
 - `FilterToolbar` fields can take several values. With `multiple` on a field, each value is a toggle and the menu stays open; a value turned on is a chip of its own (`id` `"{field}:{value}"`, with `field` and `option`) and one turned off goes to `onDeselect`, which the toolbar's Add filter wires to `onRemove`. In a searchable field the highlighted row no longer jumps to the top when only a check changes.
 - `BreakdownCard` takes `labels` (the view switch, the "N more" row, the header sentences and the group name), `locale` for its numbers and percentages, and `onItemAction`: a press on a row calls it with the item, and the "N more" row never acts.
 - `LineChart` takes `locale`, which the default value format, the default axis format and the baseline percentage follow (`el-GR`: 1.234,5).

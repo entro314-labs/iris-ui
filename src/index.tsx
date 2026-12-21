@@ -299,6 +299,8 @@ export { defaultAccountSecurityLabels } from "./registry/blocks/account-security
 export { AccountSecurity } from "./registry/blocks/account-security/account-security";
 export { defaultOrganizationMembersLabels } from "./registry/blocks/organization-members/organization-members";
 export { OrganizationMembers } from "./registry/blocks/organization-members/organization-members";
+export { defaultAppShellLabels } from "./registry/blocks/app-shell/app-shell";
+export { AppShell } from "./registry/blocks/app-shell/app-shell";
 export { PageHeader } from "./registry/blocks/page-header/page-header";
 export { EmptyScene } from "./registry/blocks/empty-states/empty-scene";
 export { EmptyStates } from "./registry/blocks/empty-states/empty-states";

@@ -27,6 +27,7 @@ h(
 | `content`  | `ReactNode`                              | —       | Required. String or number content cross-fades and the bubble resizes when it changes while open. |
 | `children` | `ReactElement`                           | —       | Required. A single focusable element that accepts a ref; it becomes the trigger (`render`).       |
 | `side`     | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | Preferred side; flips on collision.                                                               |
+| `disabled` | `boolean`                                | `false` | Keeps the bubble closed; the trigger renders as usual. For a label only some states need.         |
 
 ## Notes
 
