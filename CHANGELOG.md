@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `PasswordField` and `PasswordStrength` keep the red border of an invalid field on hover; pointing at it turned the border back to the neutral hover colour.
 - `SignIn`, `SignupForm` and `LoginCentered` draw neutral default words once they run your auth. The sample product copy ("Sign in to CapyDB", "CapyDB member", "Create a MyRoomie account", Polaris and Launch desk) and the fixed lengths ("Remembered for 30 days", a code that "expires in 10 minutes") now show only in the simulation; with a sign-in handler the defaults read "Sign in", "Member", "Create an account", "Welcome" and "You are signed in as", the top bar of `LoginCentered` shows no brand, and the remembered row stays out unless `labels.remembered` is set. An app that overrode only some labels no longer ships the rest of the sample copy. The exported `default…Labels` hold the neutral words.
 - Account changes consume identity proof once. Live authentication and signup expose only configured actions, preserve password input and report failed sign-out. Invitations use available roles.
 - Collection IDs survive parent updates. Older move failures cannot reorder a replacement board. Held updates remain in the inbox after release. Typed dates expose disabled-day errors.
@@ -16,6 +17,7 @@
 
 ### Added
 
+- `PasswordField` takes `error`, shown and wired like `Input`'s: a red border, `aria-invalid`, and a message linked with `aria-describedby` and announced. The reveal toggle keeps working beside it. Until now an `error` passed to it landed on the input as a stray HTML attribute.
 - `OnboardingChecklist` can follow your data. With `completed`, the done steps are the ids you pass, and a step done elsewhere strikes through and folds away like a ticked one; steps are no longer ticked by hand unless they set `manual`, so a check never claims what the server has not recorded. A tick on a `manual` step and a resolved `onAction` call `onCompletedChange` with the ids they ask for. A step with `href` (and `actionLabel`) is a link to the page where it is done, rendered with the app's link component from `IrisProvider`. A check that cannot be ticked is a plain indicator, and the title says "(done)" or "(to do)" to screen readers.
 - `Card` takes `href` (with `target` and `rel`): the whole card is a link named by its title, through `IrisProvider`'s link, and keyboard focus outlines the card. `action` keeps its own press above it. With `details`, the quick look wins.
 - `TagInput` takes `error`, `validate` and `disabled`. `error` is shown and wired like `Input`'s; `validate` checks a tag before it is added by Enter, comma, paste or blur and keeps a rejected one in the field with its message. A paste of several tags, separated by commas or new lines, now adds each one.

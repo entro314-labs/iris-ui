@@ -595,7 +595,7 @@ export const PasswordStrength = forwardRef<HTMLInputElement, PasswordStrengthPro
         </label>
         {/* The shell only transitions color; its sideways shake is a spring on transform, so the two never fight. */}
         <motion.div
-          className="flex min-h-control-md items-center gap-1 rounded-control border border-line-strong bg-surface pr-[5px] pl-4 transition-[border-color] duration-fast ease-standard focus-within:border-ink hover:not-focus-within:border-ink-3 has-[input[aria-invalid=true]]:border-red motion-reduce:transition-none"
+          className="flex min-h-control-md items-center gap-1 rounded-control border border-line-strong bg-surface pr-[5px] pl-4 transition-[border-color] duration-fast ease-standard focus-within:border-ink hover:not-focus-within:not-has-[input[aria-invalid=true]]:border-ink-3 has-[input[aria-invalid=true]]:border-red motion-reduce:transition-none"
           style={{ x: shake }}
         >
           <input

@@ -17,6 +17,8 @@ export const defaultPasswordFieldMessages: PasswordFieldMessages = {
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label: string
   description?: string
+  /** What is wrong with the password. Marks the field invalid and is announced, like Input's. */
+  error?: string
   /** Translated or reworded toggle names. */
   messages?: Partial<PasswordFieldMessages>
 }
@@ -209,7 +211,7 @@ function MessageRow({
 
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField(
-    { label, description, messages: messagesProp, id, className, ...props },
+    { label, description, error, messages: messagesProp, id, className, ...props },
     ref,
   ) {
     const messages = { ...defaultPasswordFieldMessages, ...messagesProp }
@@ -218,6 +220,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     const [visible, setVisible] = useState(false)
     const [toggled, setToggled] = useState(false)
     const hintId = description ? `${controlId}-description` : undefined
+    const errorId = error ? `${controlId}-error` : undefined
     // data-reveal only appears after the first toggle, so the value resolves on each change but never on mount.
     return (
       <div className="grid min-w-0">
@@ -225,7 +228,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           {label}
         </label>
         {/* Focus shows as a darker border only; the shell never changes size. The toggle sits with an even inset on top, bottom and right. */}
-        <div className="flex min-h-control-md items-center rounded-control border border-line-strong bg-surface pr-[calc((var(--control-height-md)-2px-30px)/2)] pl-3 transition-[border-color] duration-fast ease-standard focus-within:border-ink hover:not-focus-within:border-ink has-[input[aria-invalid=true]]:border-red motion-reduce:transition-none">
+        <div className="flex min-h-control-md items-center rounded-control border border-line-strong bg-surface pr-[calc((var(--control-height-md)-2px-30px)/2)] pl-3 transition-[border-color] duration-fast ease-standard focus-within:border-ink hover:not-focus-within:not-has-[input[aria-invalid=true]]:border-ink has-[input[aria-invalid=true]]:border-red motion-reduce:transition-none">
           {/* Switching between dots and characters resolves in place instead of snapping. Swapping the animation name restarts it. */}
           <input
             {...props}
@@ -233,8 +236,9 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             id={controlId}
             type={visible ? 'text' : 'password'}
             data-reveal={toggled ? (visible ? 'shown' : 'hidden') : undefined}
+            aria-invalid={error ? true : props['aria-invalid']}
             aria-describedby={
-              [props['aria-describedby'], hintId].filter(Boolean).join(' ') || undefined
+              [props['aria-describedby'], hintId, errorId].filter(Boolean).join(' ') || undefined
             }
             className={cn(
               'w-full min-w-0 border-0 bg-transparent text-sm leading-body text-ink outline-0 placeholder:text-ink-3 data-[reveal=hidden]:animate-password-field-resolve-hidden data-[reveal=shown]:animate-password-field-resolve-shown motion-reduce:animate-none',
@@ -258,6 +262,12 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           id={hintId}
           text={description}
           className="block pt-2 text-xs leading-body text-ink-3"
+        />
+        <FieldMessage
+          id={errorId}
+          text={error}
+          className="block pt-2 text-xs leading-body text-red"
+          alert
         />
       </div>
     )

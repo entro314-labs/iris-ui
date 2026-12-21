@@ -691,7 +691,14 @@
       "description": "Capture sensitive text with a visible reveal control.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "PasswordField", "tags": ["field", "security"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "PasswordField",
+        "tags": ["field", "security"],
+        "status": "updated",
+        "changes": "Takes error, shown and wired like Input's, and keeps its red border on hover."
+      },
       "dir": "src/registry/components/password-field"
     },
     {
