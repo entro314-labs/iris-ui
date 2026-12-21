@@ -5,9 +5,10 @@ import { X } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import type { HTMLMotionProps, MotionProps, Transition, Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { ProvidedLink } from '@/lib/provider'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 
@@ -27,12 +28,22 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   status?: string
   /**
    * Content for a quick look. When set, the whole card opens and grows into a larger view; Escape
-   * or the close control morphs it back.
+   * or the close control morphs it back. A card either opens or links: with both, `details` wins
+   * and `href` is not used.
    */
   details?: ReactNode
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * Makes the whole card a link, named by its title and rendered with the app's link component
+   * (IrisProvider). The `action` stays its own control above it; give other interactive content in
+   * `children` `relative z-1` to keep it pressable.
+   */
+  href?: string
+  target?: AnchorHTMLAttributes<HTMLAnchorElement>['target']
+  /** Defaults to `noreferrer` for `target="_blank"`. */
+  rel?: string
 }
 
 /**
@@ -161,6 +172,9 @@ export function Card({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  href,
+  target,
+  rel,
   children,
   className,
   style,
@@ -183,6 +197,7 @@ export function Card({
    */
   const [landing, setLanding] = useState<Landing | null>(null)
   const open = details ? (openProp ?? uncontrolled) : false
+  const link = details ? undefined : href
   const morph = Boolean(details) && !reduced
   const returning = !open && landing !== null
   const hasDescription = Boolean(description)
@@ -300,6 +315,9 @@ export function Card({
       ref={cardRef}
       className={cn(
         'relative isolate min-w-0 overflow-hidden rounded-panel border border-line bg-surface text-ink [transition:border-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-standard)_var(--ease-standard)] has-[h3>button:focus-visible]:border-line-strong data-hover:border-line-strong data-hover:shadow-raised motion-reduce:duration-instant',
+        // A linked card draws the keyboard focus outline around itself: the link's own would be clipped to the title.
+        link &&
+          'has-[h3>a:focus-visible]:border-line-strong has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-offset-2 has-[h3>a:focus-visible]:outline-(--focus-outline)',
         className,
       )}
       style={{ ...style, borderRadius: geometry.card ?? style?.borderRadius }}
@@ -337,6 +355,16 @@ export function Card({
             >
               {title}
             </DialogPrimitive.Trigger>
+          ) : link ? (
+            // The link is the title, stretched over the whole card; the action sits above it at z-1.
+            <ProvidedLink
+              href={link}
+              target={target}
+              rel={rel ?? (target === '_blank' ? 'noreferrer' : undefined)}
+              className="text-inherit no-underline [--focus-outline:transparent] [-webkit-tap-highlight-color:transparent] after:absolute after:inset-0 after:content-['']"
+            >
+              {title}
+            </ProvidedLink>
           ) : (
             title
           )}

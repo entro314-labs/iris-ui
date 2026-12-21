@@ -1371,7 +1371,14 @@
       "description": "A contained group of related content and actions.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Data display", "export": "Card", "tags": ["surface", "layout"] },
+      "meta": {
+        "kind": "component",
+        "group": "Data display",
+        "export": "Card",
+        "tags": ["surface", "layout"],
+        "status": "updated",
+        "changes": "Takes href: the whole card becomes a link named by its title, with the focus outline around the card and the action still its own control."
+      },
       "dir": "src/registry/components/card"
     },
     {
