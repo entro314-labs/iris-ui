@@ -18,6 +18,7 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/
 import type { PanInfo, Transition, Variants } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type {
+  ButtonHTMLAttributes,
   CSSProperties,
   FocusEvent,
   KeyboardEvent,
@@ -121,7 +122,14 @@ export interface UserMenuItem {
  * everything else closes it and returns focus to the trigger. When `onSignOut` returns a promise,
  * the item shows its progress and the menu closes once it settles.
  */
-export interface UserMenuProps {
+/**
+ * Other button attributes and handlers go to the trigger, so `Tooltip` and other Base UI triggers
+ * can wrap it.
+ */
+export interface UserMenuProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'type'
+> {
   user: UserMenuUser
   /**
    * Presence status. Passing `status` or `onStatusChange` shows the presence dot and an inline
@@ -569,6 +577,9 @@ export function UserMenu({
   ref,
   labels: givenLabels,
   className,
+  onClick: onTriggerClickProp,
+  onKeyDown: onTriggerKeyDownProp,
+  ...triggerProps
 }: UserMenuProps) {
   const labels = { ...defaultLabels, ...givenLabels }
   const statusLabel = (value: UserStatus) => labels[value]
@@ -1389,6 +1400,7 @@ export function UserMenu({
   return (
     <span ref={rootRef} className="relative inline-flex flex-none align-middle">
       <button
+        {...triggerProps}
         ref={setTriggerRef}
         id={triggerId}
         type="button"
@@ -1399,8 +1411,14 @@ export function UserMenu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={labels.trigger(user.name, showStatus ? statusLabel(status) : undefined)}
-        onClick={onTriggerClick}
-        onKeyDown={onTriggerKeyDown}
+        onClick={(event) => {
+          onTriggerClickProp?.(event)
+          if (!event.defaultPrevented) onTriggerClick(event)
+        }}
+        onKeyDown={(event) => {
+          onTriggerKeyDownProp?.(event)
+          if (!event.defaultPrevented) onTriggerKeyDown(event)
+        }}
       >
         <Face user={user} status={showStatus ? status : undefined} size="sm" />
         {showName && (

@@ -27,12 +27,13 @@ import type {
   Variants,
 } from 'motion/react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, ReactElement, ReactNode, Ref } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/registry/components/avatar/avatar'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
 export interface NotificationItem {
   id: string
@@ -45,7 +46,14 @@ export interface NotificationItem {
   actor?: { name: string; photo: string }
 }
 
-export interface NotificationCenterProps {
+/**
+ * Other button attributes and handlers go to the bell trigger, so `Tooltip` and other Base UI
+ * triggers can wrap it.
+ */
+export interface NotificationCenterProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'type'
+> {
   /** Replace the list when the host supplies a new array. */
   notifications: NotificationItem[]
   label?: string
@@ -54,6 +62,10 @@ export interface NotificationCenterProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   avoidCollisions?: boolean
+  /** Shows `label` in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
+  /** The bell trigger. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 type View = 'all' | 'unread'
@@ -270,6 +282,10 @@ export function NotificationCenter({
   open,
   onOpenChange,
   avoidCollisions = true,
+  tooltip = false,
+  ref,
+  className,
+  ...triggerProps
 }: NotificationCenterProps) {
   const reduce = useReducedMotion()
   const layoutId = useId()
@@ -366,40 +382,55 @@ export function NotificationCenter({
     ? instant
     : { height: motionTokens.spring.smooth, opacity: enter }
 
+  const wrapTooltip = (element: ReactElement) =>
+    tooltip ? (
+      <Tooltip content={label} disabled={isOpen}>
+        {element}
+      </Tooltip>
+    ) : (
+      element
+    )
   return (
     <PopoverPrimitive.Root open={isOpen} onOpenChange={setOpen}>
       {/* The trigger anchors the panel, so it gives press feedback with color only; scaling it would shift the panel. */}
-      <PopoverPrimitive.Trigger
-        className="relative grid size-[42px] cursor-pointer place-items-center rounded-button border border-line bg-surface text-ink transition-[border-color,background] duration-fast ease-standard hover:border-line-strong hover:bg-hover active:border-line-strong active:bg-hover data-popup-open:border-line-strong data-popup-open:bg-hover motion-reduce:transition-none [&>span:first-child]:grid [&>span:first-child]:place-items-center"
-        type="button"
-        aria-label={`${label}${unreadCount ? `, ${unreadCount} unread` : ''}`}
-      >
-        <motion.span
-          animate={{ rotate: isOpen && !reduce ? -12 : 0 }}
-          transition={reduce ? instant : motionTokens.spring.snappy}
-        >
-          <Bell size={19} strokeWidth={1.75} aria-hidden="true" />
-        </motion.span>
-        <AnimatePresence initial={false}>
-          {unreadCount > 0 && (
-            <motion.span
-              key="badge"
-              className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center overflow-hidden rounded-full border-2 border-surface bg-ink px-[5px] py-0 text-(length:--text-xs) leading-none font-medium text-page tabular-nums"
-              aria-hidden="true"
-              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduce ? fadeOut : { opacity: 0, scale: 0.6, transition: exitFast }}
-              transition={reduce ? instant : motionTokens.spring.snappy}
-            >
-              <RollingCount
-                value={unreadCount}
-                display={unreadCount > 9 ? '9+' : String(unreadCount)}
-                reduce={reduce}
-              />
-            </motion.span>
+      {wrapTooltip(
+        <PopoverPrimitive.Trigger
+          {...triggerProps}
+          ref={ref}
+          className={cn(
+            'relative grid size-[42px] cursor-pointer place-items-center rounded-button border border-line bg-surface text-ink transition-[border-color,background] duration-fast ease-standard hover:border-line-strong hover:bg-hover active:border-line-strong active:bg-hover data-popup-open:border-line-strong data-popup-open:bg-hover motion-reduce:transition-none [&>span:first-child]:grid [&>span:first-child]:place-items-center',
+            className,
           )}
-        </AnimatePresence>
-      </PopoverPrimitive.Trigger>
+          type="button"
+          aria-label={`${label}${unreadCount ? `, ${unreadCount} unread` : ''}`}
+        >
+          <motion.span
+            animate={{ rotate: isOpen && !reduce ? -12 : 0 }}
+            transition={reduce ? instant : motionTokens.spring.snappy}
+          >
+            <Bell size={19} strokeWidth={1.75} aria-hidden="true" />
+          </motion.span>
+          <AnimatePresence initial={false}>
+            {unreadCount > 0 && (
+              <motion.span
+                key="badge"
+                className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center overflow-hidden rounded-full border-2 border-surface bg-ink px-[5px] py-0 text-(length:--text-xs) leading-none font-medium text-page tabular-nums"
+                aria-hidden="true"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduce ? fadeOut : { opacity: 0, scale: 0.6, transition: exitFast }}
+                transition={reduce ? instant : motionTokens.spring.snappy}
+              >
+                <RollingCount
+                  value={unreadCount}
+                  display={unreadCount > 9 ? '9+' : String(unreadCount)}
+                  reduce={reduce}
+                />
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </PopoverPrimitive.Trigger>,
+      )}
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner
           className="isolate z-90"

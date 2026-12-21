@@ -22,14 +22,17 @@ h(ShareMenu, {
 
 ## Props
 
-| Prop    | Type     | Default   | Description                                                                    |
-| ------- | -------- | --------- | ------------------------------------------------------------------------------ |
-| `title` | `string` | required  | Passed to the system share sheet and shown under "Link copied".                |
-| `url`   | `string` | required  | The address to share. A relative address is resolved against the current page. |
-| `label` | `string` | `"Share"` | Accessible name of the icon-only trigger.                                      |
+| Prop                       | Type              | Default   | Description                                                                    |
+| -------------------------- | ----------------- | --------- | ------------------------------------------------------------------------------ |
+| `title`                    | `string`          | required  | Passed to the system share sheet and shown under "Link copied".                |
+| `url`                      | `string`          | required  | The address to share. A relative address is resolved against the current page. |
+| `label`                    | `string`          | `"Share"` | Accessible name of the icon-only trigger, and its tooltip with `tooltip`.      |
+| `tooltip`                  | `boolean`         | `false`   | Shows `label` in a tooltip on hover and keyboard focus.                        |
+| `size`, `ref`, `className` | as `DropdownMenu` | —         | Passed to the trigger.                                                         |
 
 ## Notes
 
+- Other button attributes and handlers (and `ref`) go to the trigger, so the library `Tooltip`, or any Base UI trigger, can wrap it: `h(Tooltip, { content: '…' }, h(ShareMenu, …))`. Handlers you pass run before the component's own.
 - Built on `DropdownMenu` (icon-only trigger) and `Toast`. The address is resolved when an item is chosen, so the server render and the first client render match.
 - Copy link writes the absolute address to the clipboard and raises a "Link copied" toast at the bottom right. Without clipboard access (an insecure page or a denied permission) it opens a prompt holding the link to copy by hand.
 - Share on X and Share on LinkedIn open each site's share page in a new tab, without an opener or referrer.

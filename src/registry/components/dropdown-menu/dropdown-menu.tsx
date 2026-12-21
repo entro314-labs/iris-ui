@@ -4,11 +4,19 @@ import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { ChevronDown } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, FocusEvent, ReactNode } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  CSSProperties,
+  FocusEvent,
+  ReactElement,
+  ReactNode,
+  Ref,
+} from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { usePointerFocus } from '@/lib/use-pointer-focus'
 import { cn } from '@/lib/utils'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
 export interface DropdownItem {
   label: string
@@ -18,7 +26,14 @@ export interface DropdownItem {
   destructive?: boolean
   separatorBefore?: boolean
 }
-export interface DropdownMenuProps {
+/**
+ * Other button attributes and handlers go to the trigger, so `Tooltip` and other Base UI triggers
+ * can wrap the menu.
+ */
+export interface DropdownMenuProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'type'
+> {
   label: string
   items: DropdownItem[]
   icon?: ReactNode
@@ -29,6 +44,10 @@ export interface DropdownMenuProps {
   iconOnly?: boolean
   /** `md` matches a default Button, for a trigger that sits in a row of them. */
   size?: 'sm' | 'md'
+  /** Shows `label` in a tooltip on hover and keyboard focus, for an `iconOnly` trigger. */
+  tooltip?: boolean
+  /** The trigger button. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 interface Highlight {
@@ -139,6 +158,10 @@ export function DropdownMenu({
   icon,
   iconOnly = false,
   size = 'sm',
+  tooltip = false,
+  ref,
+  className,
+  ...triggerProps
 }: DropdownMenuProps) {
   const reduced = useReducedMotion()
   const [highlight, setHighlight] = useState<Highlight | null>(null)
@@ -147,6 +170,11 @@ export function DropdownMenu({
   const pointerFocus = usePointerFocus(trigger)
   const clearTimer = useRef(0)
   useEffect(() => () => window.clearTimeout(clearTimer.current), [])
+  function setTriggerRef(node: HTMLButtonElement | null) {
+    trigger.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) ref.current = node
+  }
   // Base UI focuses the highlighted item (pointer or keyboard); focus elsewhere in the menu means no item is highlighted.
   function onMenuFocus(event: FocusEvent<HTMLDivElement>) {
     const item =
@@ -167,6 +195,8 @@ export function DropdownMenu({
     const glide = pointer.current
     setHighlight((current) => ({ ...next, glide: glide && current !== null }))
   }
+  const wrapTooltip = (element: ReactElement) =>
+    tooltip ? <Tooltip content={label}>{element}</Tooltip> : element
   return (
     <MenuPrimitive.Root
       onOpenChange={(open) => {
@@ -176,31 +206,35 @@ export function DropdownMenu({
         }
       }}
     >
-      <MenuPrimitive.Trigger
-        ref={trigger}
-        className={cn(
-          triggerClass,
-          size === 'md' && !iconOnly && 'min-h-control-md px-4',
-          iconOnly && iconOnlyClass,
-        )}
-        type="button"
-        aria-label={iconOnly ? label : undefined}
-      >
-        {icon && (
-          <span className="inline-flex flex-none text-ink-2" aria-hidden="true">
-            {icon}
-          </span>
-        )}
-        {!iconOnly && <TriggerLabel text={label} />}
-        {!iconOnly && (
-          <ChevronDown
-            className="flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-data-popup-open/trig:transform-[rotate(180deg)] motion-reduce:transition-none"
-            size={15}
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
-        )}
-      </MenuPrimitive.Trigger>
+      {wrapTooltip(
+        <MenuPrimitive.Trigger
+          {...triggerProps}
+          ref={setTriggerRef}
+          className={cn(
+            triggerClass,
+            size === 'md' && !iconOnly && 'min-h-control-md px-4',
+            iconOnly && iconOnlyClass,
+            className,
+          )}
+          type="button"
+          aria-label={iconOnly ? label : triggerProps['aria-label']}
+        >
+          {icon && (
+            <span className="inline-flex flex-none text-ink-2" aria-hidden="true">
+              {icon}
+            </span>
+          )}
+          {!iconOnly && <TriggerLabel text={label} />}
+          {!iconOnly && (
+            <ChevronDown
+              className="flex-none text-ink-3 [transition:transform_var(--duration-spring)_var(--ease-spring),color_var(--duration-fast)_var(--ease-standard)] group-data-popup-open/trig:transform-[rotate(180deg)] motion-reduce:transition-none"
+              size={15}
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+          )}
+        </MenuPrimitive.Trigger>,
+      )}
       <MenuPrimitive.Portal>
         <MenuPrimitive.Positioner
           className="isolate z-60 outline-none"

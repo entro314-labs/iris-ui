@@ -273,7 +273,7 @@
         "export": "DropdownMenu",
         "tags": ["menu", "action"],
         "status": "updated",
-        "changes": "Takes iconOnly for a small round icon trigger, for a row's own menu."
+        "changes": "Takes tooltip and passes other button props and ref to the trigger, so Tooltip can wrap it. Takes iconOnly for a small round icon trigger, for a row's own menu."
       },
       "dir": "src/registry/components/dropdown-menu"
     },
@@ -380,7 +380,7 @@
         "export": "CopyButton",
         "tags": ["action", "utility"],
         "status": "updated",
-        "changes": "Takes failedLabel for the label, and the announcement, shown when the clipboard refuses the value."
+        "changes": "Takes tooltip and passes other button props and ref to the button, so Tooltip can wrap it. Also takes failedLabel for the label, and the announcement, shown when the clipboard refuses the value."
       },
       "dir": "src/registry/components/copy-button"
     },
@@ -476,7 +476,9 @@
         "kind": "component",
         "group": "Actions",
         "export": "ThemeSwitch",
-        "tags": ["theme", "appearance", "motion"]
+        "tags": ["theme", "appearance", "motion"],
+        "status": "updated",
+        "changes": "Takes tooltip and passes other button props and ref to the button, so Tooltip can wrap it."
       },
       "dir": "src/registry/components/theme-switch"
     },
@@ -3073,7 +3075,7 @@
         "export": "UserMenu",
         "tags": ["motion", "product"],
         "status": "updated",
-        "changes": "Takes labels for every word it draws and announces."
+        "changes": "Passes other button props to the trigger, so Tooltip can wrap it. Takes labels for every word it draws and announces."
       },
       "dir": "src/registry/components/user-menu"
     },
@@ -3760,7 +3762,7 @@
         "group": "Feedback",
         "export": "NotificationCenter",
         "status": "updated",
-        "changes": "New arrays refresh the list by ID."
+        "changes": "Takes tooltip and passes other button props and ref to the bell trigger, so Tooltip can wrap it. New arrays refresh the list by ID."
       },
       "dir": "src/registry/components/notification-center"
     },

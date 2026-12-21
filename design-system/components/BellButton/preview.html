@@ -61,7 +61,10 @@
               defaultSubscribed: true,
             }),
           ),
-          group('Icon only', h(A.BellButton, { label: 'Incident updates', iconOnly: true })),
+          group(
+            'Icon only, with tooltip',
+            h(A.BellButton, { label: 'Incident updates', iconOnly: true, tooltip: true }),
+          ),
         )
       }
 

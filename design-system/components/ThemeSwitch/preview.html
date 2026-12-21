@@ -47,6 +47,7 @@
           theme: theme,
           variant: props.variant,
           iconOnly: props.iconOnly,
+          tooltip: props.tooltip,
           onThemeChange: function (next) {
             setTheme(next)
           },
@@ -74,14 +75,14 @@
             ),
           ),
           group(
-            'Icon only — reveal, eclipse, split, rise',
+            'Icon only, with tooltip — reveal, eclipse, split, rise',
             h(
               'div',
               { className: 'ax-row' },
-              h(Switch, { initial: 'light', variant: 'reveal', iconOnly: true }),
-              h(Switch, { initial: 'dark', variant: 'eclipse', iconOnly: true }),
-              h(Switch, { initial: 'light', variant: 'split', iconOnly: true }),
-              h(Switch, { initial: 'dark', variant: 'rise', iconOnly: true }),
+              h(Switch, { initial: 'light', variant: 'reveal', iconOnly: true, tooltip: true }),
+              h(Switch, { initial: 'dark', variant: 'eclipse', iconOnly: true, tooltip: true }),
+              h(Switch, { initial: 'light', variant: 'split', iconOnly: true, tooltip: true }),
+              h(Switch, { initial: 'dark', variant: 'rise', iconOnly: true, tooltip: true }),
             ),
           ),
         )

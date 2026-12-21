@@ -2,12 +2,21 @@
 
 import { CircleAlert, Copy } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { useCopyFeedback } from '@/lib/use-copy-feedback'
 import { cn } from '@/lib/utils'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
-export interface CopyButtonProps {
+/**
+ * Other button attributes and handlers go to the button, so `Tooltip` and other Base UI triggers
+ * can wrap it.
+ */
+export interface CopyButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'value' | 'children' | 'type'
+> {
   value: string
   label?: string
   /** Text shown once the value is on the clipboard. */
@@ -22,6 +31,9 @@ export interface CopyButtonProps {
   variant?: 'outline' | 'plain'
   disabled?: boolean
   onCopied?: () => void
+  /** Shows `label` in a tooltip on hover and keyboard focus, and "Copied" once it is copied. */
+  tooltip?: boolean
+  ref?: Ref<HTMLButtonElement>
 }
 
 /**
@@ -67,6 +79,10 @@ export function CopyButton({
   variant = 'outline',
   disabled,
   onCopied,
+  tooltip = false,
+  ref,
+  onClick,
+  ...props
 }: CopyButtonProps) {
   const { state, copy } = useCopyFeedback()
   const reduced = useReducedMotion() ?? false
@@ -78,70 +94,77 @@ export function CopyButton({
   }
 
   // Width never changes: the label cell reserves its widest state while icon and letters crossfade inside it. Press releases on the spring curve.
-  return (
-    <>
-      <button
-        type="button"
-        className={cn(
-          'inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50',
-          'enabled:active:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] enabled:active:ease-standard motion-reduce:transition-none motion-reduce:enabled:active:transform-none',
-          iconOnly
-            ? 'w-control-sm px-0 enabled:active:transform-[scale(.96)]'
-            : 'enabled:active:transform-[scale(.97)]',
-          variant === 'plain'
-            ? 'border-transparent bg-transparent text-ink-2 enabled:hover:border-transparent enabled:hover:bg-hover enabled:hover:text-ink'
-            : 'enabled:hover:border-line-strong enabled:hover:bg-hover',
-          className,
-        )}
-        onClick={() => {
-          void handleCopy()
-        }}
-        aria-label={label}
-        data-copy-state={state}
-        disabled={disabled}
-      >
-        <span className="relative grid size-4 flex-none" aria-hidden="true">
+  const button = (
+    <button
+      {...props}
+      ref={ref}
+      type="button"
+      className={cn(
+        'inline-flex min-h-control-sm w-max max-w-full cursor-pointer items-center justify-center gap-2 rounded-button border border-line bg-surface px-3 text-sm/[inherit] font-medium text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),border-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] disabled:cursor-not-allowed disabled:opacity-50',
+        'enabled:active:duration-[var(--duration-fast),var(--duration-fast),var(--duration-fast),var(--duration-instant)] enabled:active:ease-standard motion-reduce:transition-none motion-reduce:enabled:active:transform-none',
+        iconOnly
+          ? 'w-control-sm px-0 enabled:active:transform-[scale(.96)]'
+          : 'enabled:active:transform-[scale(.97)]',
+        variant === 'plain'
+          ? 'border-transparent bg-transparent text-ink-2 enabled:hover:border-transparent enabled:hover:bg-hover enabled:hover:text-ink'
+          : 'enabled:hover:border-line-strong enabled:hover:bg-hover',
+        className,
+      )}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) void handleCopy()
+      }}
+      aria-label={label}
+      data-copy-state={state}
+      disabled={disabled}
+    >
+      <span className="relative grid size-4 flex-none" aria-hidden="true">
+        <AnimatePresence initial={false}>
+          {/* Each icon carries its own color, so the outgoing glyph never tints on its way out. */}
+          <motion.span
+            key={state}
+            className="absolute inset-0 grid place-items-center data-[state=copied]:text-green data-[state=error]:text-red"
+            data-state={state}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, transition: reduced ? instant : hide }}
+            transition={reduced ? instant : show}
+          >
+            {state === 'copied' ? (
+              <DrawnCheck reduced={reduced} />
+            ) : state === 'error' ? (
+              <CircleAlert size={16} strokeWidth={1.75} />
+            ) : (
+              <Copy size={16} strokeWidth={1.75} />
+            )}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      {!iconOnly && (
+        <span className="grid min-w-0 text-left whitespace-nowrap" aria-hidden="true">
+          <span className="invisible col-start-1 row-start-1">{label}</span>
+          <span className="invisible col-start-1 row-start-1">{copiedLabel}</span>
+          <span className="invisible col-start-1 row-start-1">{failedLabel ?? 'Failed'}</span>
           <AnimatePresence initial={false}>
-            {/* Each icon carries its own color, so the outgoing glyph never tints on its way out. */}
             <motion.span
-              key={state}
-              className="absolute inset-0 grid place-items-center data-[state=copied]:text-green data-[state=error]:text-red"
-              data-state={state}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
+              key={text}
+              className="col-start-1 row-start-1 justify-self-start"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 2 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: reduced ? instant : hide }}
               transition={reduced ? instant : show}
             >
-              {state === 'copied' ? (
-                <DrawnCheck reduced={reduced} />
-              ) : state === 'error' ? (
-                <CircleAlert size={16} strokeWidth={1.75} />
-              ) : (
-                <Copy size={16} strokeWidth={1.75} />
-              )}
+              {text}
             </motion.span>
           </AnimatePresence>
         </span>
-        {!iconOnly && (
-          <span className="grid min-w-0 text-left whitespace-nowrap" aria-hidden="true">
-            <span className="invisible col-start-1 row-start-1">{label}</span>
-            <span className="invisible col-start-1 row-start-1">{copiedLabel}</span>
-            <span className="invisible col-start-1 row-start-1">{failedLabel ?? 'Failed'}</span>
-            <AnimatePresence initial={false}>
-              <motion.span
-                key={text}
-                className="col-start-1 row-start-1 justify-self-start"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 2 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: reduced ? instant : hide }}
-                transition={reduced ? instant : show}
-              >
-                {text}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        )}
-      </button>
+      )}
+    </button>
+  )
+
+  return (
+    <>
+      {tooltip ? <Tooltip content={text}>{button}</Tooltip> : button}
       <output className="sr-only" aria-live="polite">
         {state === 'idle'
           ? ''

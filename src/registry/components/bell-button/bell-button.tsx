@@ -2,15 +2,24 @@
 
 import { animate, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
+import type { PointerEvent, Ref } from 'react'
 
 import { haptic } from '@/lib/haptic'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
+import type { ButtonProps } from '@/registry/components/button/button'
 import { SlotText } from '@/registry/components/slot-text/slot-text'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
-export interface BellButtonProps {
+/**
+ * Other button attributes and handlers go to the button, so `Tooltip` and other Base UI triggers
+ * can wrap it.
+ */
+export interface BellButtonProps extends Omit<
+  ButtonProps,
+  'variant' | 'size' | 'loading' | 'href' | 'children'
+> {
   /** What subscribing does, for example "Notify me". Stays the accessible name in both states. */
   label: string
   /** Shown while subscribed. */
@@ -26,6 +35,9 @@ export interface BellButtonProps {
   /** Shows the bell alone, as a round icon button named by `label`. */
   iconOnly?: boolean
   className?: string
+  /** Shows `label`, or `subscribedLabel` once subscribed, in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
+  ref?: Ref<HTMLButtonElement>
 }
 
 /*
@@ -67,6 +79,11 @@ export function BellButton({
   count,
   iconOnly = false,
   className,
+  tooltip = false,
+  ref,
+  onClick: onClickProp,
+  onPointerEnter: onPointerEnterProp,
+  ...props
 }: BellButtonProps) {
   const reduced = useReducedMotion() ?? false
   const [inner, setInner] = useState(defaultSubscribed)
@@ -217,15 +234,23 @@ export function BellButton({
 
   // The children keep one shape in both states (both labels stay mounted, stacked), so Button never
   // swaps them out and the bell keeps ringing through the change.
-  return (
+  const button = (
     <Button
+      {...props}
+      ref={ref}
       type="button"
       variant={subscribed ? 'primary' : 'secondary'}
       aria-pressed={subscribed}
       aria-label={iconOnly ? label : undefined}
       className={cn(shown !== undefined && !iconOnly && 'pr-1.5', className)}
-      onClick={onClick}
-      onPointerEnter={onPointerEnter}
+      onClick={(event) => {
+        onClickProp?.(event)
+        if (!event.defaultPrevented) onClick()
+      }}
+      onPointerEnter={(event) => {
+        onPointerEnterProp?.(event)
+        onPointerEnter(event)
+      }}
     >
       <svg
         width={16}
@@ -294,6 +319,11 @@ export function BellButton({
         </>
       )}
     </Button>
+  )
+  return tooltip ? (
+    <Tooltip content={subscribed ? subscribedLabel : label}>{button}</Tooltip>
+  ) : (
+    button
   )
 }
 

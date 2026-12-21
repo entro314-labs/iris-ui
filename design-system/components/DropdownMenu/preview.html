@@ -16,6 +16,11 @@
         align-items: flex-start;
         justify-content: center;
       }
+      .ax-tools {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
       .ax-bar {
         display: flex;
         align-items: center;
@@ -81,6 +86,7 @@
         'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6',
         'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2',
       ]
+      var DOTS = ['M12 12h.01', 'M19 12h.01', 'M5 12h.01']
       function Demo() {
         var ref = useRef(null)
         var s = useState('Newest first'),
@@ -116,21 +122,36 @@
           ),
           h(
             'div',
-            { ref: ref },
+            { className: 'ax-tools' },
+            h(
+              'div',
+              { ref: ref },
+              h(A.DropdownMenu, {
+                label: sort,
+                icon: ic(SORT),
+                items: [
+                  { label: 'Newest first', icon: ic(CLOCK), onSelect: pick('Newest first') },
+                  { label: 'Largest first', icon: ic(BARS), onSelect: pick('Largest first') },
+                  { label: 'Owned by me', icon: ic(USER), onSelect: pick('Owned by me') },
+                  {
+                    label: 'Show archived',
+                    icon: ic(ARCHIVE),
+                    separatorBefore: true,
+                    disabled: true,
+                  },
+                  { label: 'Clear all filters', icon: ic(TRASH), destructive: true },
+                ],
+              }),
+            ),
+            // Icon only: the label names the trigger and shows in a tooltip.
             h(A.DropdownMenu, {
-              label: sort,
-              icon: ic(SORT),
+              label: 'Organization actions',
+              iconOnly: true,
+              tooltip: true,
+              icon: ic(DOTS),
               items: [
-                { label: 'Newest first', icon: ic(CLOCK), onSelect: pick('Newest first') },
-                { label: 'Largest first', icon: ic(BARS), onSelect: pick('Largest first') },
-                { label: 'Owned by me', icon: ic(USER), onSelect: pick('Owned by me') },
-                {
-                  label: 'Show archived',
-                  icon: ic(ARCHIVE),
-                  separatorBefore: true,
-                  disabled: true,
-                },
-                { label: 'Clear all filters', icon: ic(TRASH), destructive: true },
+                { label: 'Invite people', icon: ic(USER) },
+                { label: 'Export projects', icon: ic(ARCHIVE) },
               ],
             }),
           ),

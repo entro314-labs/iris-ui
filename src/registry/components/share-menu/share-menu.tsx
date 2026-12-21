@@ -4,9 +4,17 @@ import { Ellipsis, Link, Share } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 
 import { DropdownMenu } from '@/registry/components/dropdown-menu/dropdown-menu'
+import type { DropdownMenuProps } from '@/registry/components/dropdown-menu/dropdown-menu'
 import Toast from '@/registry/components/toast/toast'
 
-export interface ShareMenuProps {
+/**
+ * Other button attributes, handlers and `ref` go to the trigger, so `Tooltip` and other Base UI
+ * triggers can wrap it.
+ */
+export interface ShareMenuProps extends Omit<
+  DropdownMenuProps,
+  'label' | 'items' | 'icon' | 'iconOnly' | 'title'
+> {
   /** Title passed to the system share sheet. */
   title: string
   /** The address to share. A relative address is resolved against the current page. */
@@ -49,7 +57,7 @@ function LinkedInMark() {
  * A share button whose menu copies the link, posts it to X or LinkedIn, or, where the device has
  * one, opens the system share sheet.
  */
-export function ShareMenu({ title, url, label = 'Share' }: ShareMenuProps) {
+export function ShareMenu({ title, url, label = 'Share', ...triggerProps }: ShareMenuProps) {
   const [copied, setCopied] = useState(false)
   const native = useSyncExternalStore(subscribeNever, canShare, () => false)
 
@@ -68,6 +76,7 @@ export function ShareMenu({ title, url, label = 'Share' }: ShareMenuProps) {
   return (
     <>
       <DropdownMenu
+        {...triggerProps}
         label={label}
         iconOnly
         icon={<Share size={16} strokeWidth={1.75} />}

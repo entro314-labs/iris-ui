@@ -54,6 +54,7 @@ const { UserMenu } = window.Iris
 
 ## Notes
 
+- Other button attributes and handlers (and `ref`) go to the trigger, so the library `Tooltip`, or any Base UI trigger, can wrap it: `h(Tooltip, { content: '…' }, h(UserMenu, …))`. Handlers you pass run before the component's own. It has no `tooltip` of its own: the trigger already shows the person's face, and its name says whose menu it is.
 - The trigger is labelled "Account menu, {name}, {status}" with `aria-haspopup="menu"`. The panel is `role="menu"`; arrow keys move between items and into the status/theme segments (`menuitemradio`), Escape or Tab closes and returns focus to the trigger.
 - Theme and status choices keep the menu open; everything else closes it.
 - Switch account sits beside Sign out with the other accounts' faces stacked at its end. Choosing it (or → on it) pushes the accounts page in from the right while the panel springs to the new height; ← or Backspace, or the back row, slides the menu back. Focus lands on the signed-in account, which is a checked `menuitemradio`, and back on Switch account on return. The page that slides out is inert, so the keyboard and typeahead only reach the page in view. With reduced motion the pages swap with a short fade.

@@ -32,17 +32,20 @@ h(NotificationCenter, {
 
 ## Props
 
-| Prop                    | Type                            | Default           | Description                                                                                                                   |
-| ----------------------- | ------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `notifications`         | `NotificationItem[]`            | —                 | Required. List: `{ id, title, description?, time, read?, tone?: "info" \| "success" \| "warning", actor?: { name, photo } }`. |
-| `label`                 | `string`                        | `"Notifications"` | Panel heading and trigger name.                                                                                               |
-| `onReadChange`          | `(item, read: boolean) => void` | —                 | Called per item on mark read/unread and for each item in "Mark all read".                                                     |
-| `onDismiss`             | `(item) => void`                | —                 | Called per item on dismiss and for each item in "Clear read".                                                                 |
-| `open` / `onOpenChange` | `boolean` / `(open) => void`    | —                 | Control the panel.                                                                                                            |
-| `avoidCollisions`       | `boolean`                       | `true`            | Let the panel flip and shift to stay in view.                                                                                 |
+| Prop                    | Type                                | Default           | Description                                                                                                                   |
+| ----------------------- | ----------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `notifications`         | `NotificationItem[]`                | —                 | Required. List: `{ id, title, description?, time, read?, tone?: "info" \| "success" \| "warning", actor?: { name, photo } }`. |
+| `label`                 | `string`                            | `"Notifications"` | Panel heading and trigger name.                                                                                               |
+| `onReadChange`          | `(item, read: boolean) => void`     | —                 | Called per item on mark read/unread and for each item in "Mark all read".                                                     |
+| `onDismiss`             | `(item) => void`                    | —                 | Called per item on dismiss and for each item in "Clear read".                                                                 |
+| `open` / `onOpenChange` | `boolean` / `(open) => void`        | —                 | Control the panel.                                                                                                            |
+| `avoidCollisions`       | `boolean`                           | `true`            | Let the panel flip and shift to stay in view.                                                                                 |
+| `tooltip`               | `boolean`                           | `false`           | Shows `label` in a tooltip on hover and keyboard focus.                                                                       |
+| `ref` / `className`     | `Ref<HTMLButtonElement>` / `string` | —                 | The bell trigger, and extra classes on it.                                                                                    |
 
 ## Notes
 
+- Other button attributes and handlers (and `ref`) go to the bell trigger, so the library `Tooltip`, or any Base UI trigger, can wrap it: `h(Tooltip, { content: '…' }, h(NotificationCenter, …))`. Handlers you pass run before the component's own.
 - New arrays refresh the list by ID. Local reads and dismissals survive a repeated list. A changed incoming read flag wins. Removing an ID and subsequently adding it starts a new entry.
 - Items with `actor` show that person's avatar from `photo` (a local asset); others show a tone icon.
 - Built on Base UI Popover: focus moves into the panel, Escape closes it. The trigger's name includes the unread count; the summary line is a polite live region; All / Unread are `aria-pressed` toggles and rows are `aria-expanded` buttons.

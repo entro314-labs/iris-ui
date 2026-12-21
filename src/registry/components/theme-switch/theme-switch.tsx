@@ -3,20 +3,33 @@
 import { Moon, Sun } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import type { Ref } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
+import type { ButtonProps } from '@/registry/components/button/button'
+import { Tooltip } from '@/registry/components/tooltip/tooltip'
 
 export type ThemeSwitchVariant = 'reveal' | 'eclipse' | 'split' | 'rise'
 export type Theme = 'light' | 'dark'
 
-export interface ThemeSwitchProps {
+/**
+ * Other button attributes and handlers go to the button, so `Tooltip` and other Base UI triggers
+ * can wrap it.
+ */
+export interface ThemeSwitchProps extends Omit<
+  ButtonProps,
+  'variant' | 'size' | 'loading' | 'href' | 'children'
+> {
   theme: Theme
   variant?: ThemeSwitchVariant
   onThemeChange: (next: Theme, variant: ThemeSwitchVariant, trigger: HTMLElement) => void
   label?: string
   iconOnly?: boolean
+  /** Shows the switch's name ("Switch to dark mode") in a tooltip on hover and keyboard focus. */
+  tooltip?: boolean
+  ref?: Ref<HTMLButtonElement>
 }
 
 /**
@@ -115,6 +128,11 @@ export function ThemeSwitch({
   onThemeChange,
   label,
   iconOnly = false,
+  tooltip = false,
+  ref,
+  className,
+  onClick,
+  ...props
 }: ThemeSwitchProps) {
   const reduced = useReducedMotion() ?? false
   const settled = useSettled()
@@ -124,18 +142,25 @@ export function ThemeSwitch({
     'relative w-auto px-3 not-disabled:hover:border-line-strong',
     iconOnly &&
       'size-[38px] min-h-[38px] min-w-[38px] p-0 not-disabled:hover:bg-hover not-disabled:hover:shadow-none',
+    className,
   )
+  const name = label ?? `Switch to ${next} mode`
 
-  return (
+  const button = (
     <Button
+      {...props}
+      ref={ref}
       type="button"
       size="sm"
       variant="secondary"
       className={classes}
       data-theme={theme}
-      aria-label={label ?? `Switch to ${next} mode`}
+      aria-label={name}
       aria-pressed={theme === 'dark'}
-      onClick={(event) => onThemeChange(next, variant, event.currentTarget)}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) onThemeChange(next, variant, event.currentTarget)
+      }}
     >
       {/* The nudge only eases once the switch has settled, so a theme that arrives during hydration lands without motion. */}
       <span
@@ -151,6 +176,7 @@ export function ThemeSwitch({
       {!iconOnly && <span className="whitespace-nowrap">Switch theme</span>}
     </Button>
   )
+  return tooltip ? <Tooltip content={name}>{button}</Tooltip> : button
 }
 
 export default ThemeSwitch
