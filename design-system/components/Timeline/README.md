@@ -68,4 +68,5 @@ h(Timeline, {
 - The marker shows `avatar` (an image URL) or else `icon`; there is no initials fallback, so give person events an icon or a portrait. `tone` tints system-event markers; always state the outcome in the title too.
 - Paged-in rows are older than every row shown, so they join the end of the feed without the new-update slide (a day that was not shown yet opens beneath the others) and are announced as "N older updates loaded". When the last page arrives while the button has focus, focus moves to the end line.
 - With `maxHeight`, the button sits at the end of the scrolling area.
+- Text that carries information, `meta` (an IP address, a country, a method), the row time, the day's update count and the end line, is set in `ink-2`, which the guide prescribes for secondary text; only the expand chevron, a glyph whose state the button already announces, stays in `ink-3`.
 - The connecting line draws itself as rows come into view; under reduced motion everything appears at once.

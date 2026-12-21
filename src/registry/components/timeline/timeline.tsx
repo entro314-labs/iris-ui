@@ -411,12 +411,12 @@ function TimelineRow({
               {row.title}
             </span>
             {row.meta && (
-              <span className="text-(length:--text-xs) leading-body text-ink-3">{row.meta}</span>
+              <span className="text-(length:--text-xs) leading-body text-ink-2">{row.meta}</span>
             )}
           </span>
           {/* Times keep a steady column, so "9m" becoming "10m" never rewraps the title beside it. */}
           <time
-            className="flex min-w-11 justify-end text-(length:--text-xs) leading-5 whitespace-nowrap text-ink-3 tabular-nums"
+            className="flex min-w-11 justify-end text-(length:--text-xs) leading-5 whitespace-nowrap text-ink-2 tabular-nums"
             dateTime={new Date(row.time).toISOString()}
             title={timeFull}
           >
@@ -737,7 +737,7 @@ export function Timeline({
                   >
                     <span>{group.label}</span>
                     <span
-                      className="text-(length:--text-xs) font-normal text-ink-3 tabular-nums"
+                      className="text-(length:--text-xs) font-normal text-ink-2 tabular-nums"
                       aria-hidden="true"
                     >
                       <RollingCount value={group.rows.length} reduced={reduced} />{' '}
@@ -794,7 +794,7 @@ export function Timeline({
                 <p
                   ref={endRef}
                   tabIndex={-1}
-                  className="m-0 py-1.5 text-(length:--text-xs) leading-body text-ink-3"
+                  className="m-0 py-1.5 text-(length:--text-xs) leading-body text-ink-2"
                 >
                   {endLabel}
                 </p>
