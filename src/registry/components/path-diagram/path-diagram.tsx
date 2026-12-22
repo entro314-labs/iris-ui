@@ -75,20 +75,13 @@ const defaultStart: PathDiagramNode = {
   description: 'Shared context, each climber on the path that fits',
   icon: <Tent size={18} strokeWidth={1.8} />,
 }
-/**
- * Each tone sets the branch colour, the icon disc and its glyph, and the colour of its light. A
- * neutral path gives no light, so a grey line never smudges.
- */
+/** Each tone sets the branch colour, the icon tile and its glyph. */
 const tones: Record<PathTone, string> = {
-  accent:
-    '[--path-color:var(--accent)] [--path-glow:var(--accent)] [--path-tint:var(--accent-tint)] [--path-ink:var(--accent-ink)]',
-  green:
-    '[--path-color:var(--green)] [--path-glow:var(--green)] [--path-tint:var(--green-tint)] [--path-ink:var(--green)]',
-  orange:
-    '[--path-color:var(--orange)] [--path-glow:var(--orange)] [--path-tint:var(--orange-tint)] [--path-ink:var(--orange)]',
-  red: '[--path-color:var(--red)] [--path-glow:var(--red)] [--path-tint:var(--red-tint)] [--path-ink:var(--red)]',
-  neutral:
-    '[--path-color:var(--line-strong)] [--path-glow:transparent] [--path-tint:var(--inset)] [--path-ink:var(--ink-2)]',
+  accent: '[--path-color:var(--accent)] [--path-tint:var(--accent)] [--path-ink:var(--on-accent)]',
+  green: '[--path-color:var(--green)] [--path-tint:var(--green)] [--path-ink:var(--on-status)]',
+  orange: '[--path-color:var(--orange)] [--path-tint:var(--orange)] [--path-ink:var(--ink)]',
+  red: '[--path-color:var(--red)] [--path-tint:var(--red)] [--path-ink:var(--on-status)]',
+  neutral: '[--path-color:var(--line-strong)] [--path-tint:var(--inset)] [--path-ink:var(--ink-2)]',
 }
 const enter = [...motionTokens.ease.inOut] as [number, number, number, number]
 /**
@@ -139,9 +132,8 @@ function Segment({
         { top: 'origin-top', bottom: 'origin-bottom', left: 'origin-left', right: 'origin-right' }[
           origin
         ],
-        axis === 'x' ? 'h-[1.5px]' : 'w-[1.5px]',
-        // Aurora: a ribbon of light under the crisp line, in the path's colour.
-        'shadow-[0_0_6px_0.5px_color-mix(in_oklab,var(--path-glow,transparent)_calc(var(--aurora-glow)*0.8),transparent)]',
+        axis === 'x' ? 'h-[3px]' : 'w-[3px]',
+        'rounded-mark',
         pending && PENDING,
         className,
       )}
@@ -163,11 +155,8 @@ function Node({ node, kind }: { node: PathDiagramNode; kind: 'goal' | 'start' })
     >
       <span
         className={cn(
-          'grid size-11 flex-none place-items-center rounded-full',
-          // Aurora: the goal shines with a soft halo; the start is lit from above.
-          kind === 'goal'
-            ? 'bg-ink bg-[radial-gradient(circle_at_35%_25%,color-mix(in_oklab,var(--page)_22%,transparent),transparent_60%)] text-page shadow-[0_0_0_5px_color-mix(in_oklab,var(--ink)_6%,transparent),0_0_22px_color-mix(in_oklab,var(--accent)_calc(var(--aurora-glow)*0.45),transparent)]'
-            : 'border border-line-strong bg-surface bg-[radial-gradient(circle_at_35%_20%,color-mix(in_oklab,var(--ink)_7%,transparent),transparent_65%)] text-ink-2',
+          'grid size-11 flex-none place-items-center rounded-control',
+          kind === 'goal' ? 'bg-ink text-page' : 'border border-line-strong bg-surface text-ink-2',
         )}
         aria-hidden="true"
       >
@@ -222,11 +211,7 @@ export function PathDiagram({
     <figure
       ref={ref}
       aria-label={label}
-      className={cn(
-        // The glow is subtle on a light surface and stronger on a dark one.
-        '@container/path m-0 grid min-w-0 text-ink [--aurora-glow:45%] dark:[--aurora-glow:100%]',
-        className,
-      )}
+      className={cn('@container/path m-0 grid min-w-0 text-ink', className)}
       style={countVars}
     >
       {/* Narrow: the spine runs from the goal's disc down through the paths to the start's disc. */}
@@ -237,10 +222,7 @@ export function PathDiagram({
           origin="bottom"
           step={2}
           {...line}
-          className={cn(
-            'top-[22px] bottom-0 left-[21.25px] bg-line-strong',
-            '@[560px]/path:hidden',
-          )}
+          className={cn('top-[22px] bottom-0 left-[20.5px] bg-line-strong', '@[560px]/path:hidden')}
         />
       </div>
 
@@ -253,7 +235,7 @@ export function PathDiagram({
               origin="bottom"
               step={3}
               {...line}
-              className="top-1/2 bottom-0 ml-[-0.75px] bg-(--path-color)"
+              className="top-[calc(50%-1.5px)] bottom-0 ml-[-1.5px] bg-(--path-color)"
               style={{ left: `${centre}%` }}
             />
             {centre !== 50 && (
@@ -262,7 +244,7 @@ export function PathDiagram({
                 origin={centre < 50 ? 'left' : 'right'}
                 step={4}
                 {...line}
-                className="top-1/2 mt-[-0.75px] bg-(--path-color)"
+                className="top-1/2 mt-[-1.5px] bg-(--path-color)"
                 style={rail(centre)}
               />
             )}
@@ -273,7 +255,7 @@ export function PathDiagram({
           origin="bottom"
           step={5}
           {...line}
-          className="top-0 bottom-1/2 left-1/2 ml-[-0.75px] bg-line-strong"
+          className="top-0 bottom-[calc(50%-1.5px)] left-1/2 ml-[-1.5px] bg-line-strong"
         />
       </div>
 
@@ -289,7 +271,7 @@ export function PathDiagram({
           origin="bottom"
           step={1}
           {...line}
-          className={cn('top-0 bottom-0 left-[21.25px] bg-line-strong', '@[560px]/path:hidden')}
+          className={cn('top-0 bottom-0 left-[20.5px] bg-line-strong', '@[560px]/path:hidden')}
         />
         {paths.map((path) => (
           <li
@@ -302,15 +284,15 @@ export function PathDiagram({
               step={2}
               {...line}
               className={cn(
-                'top-[31px] left-[-26.75px] w-[26.75px] bg-(--path-color)',
+                'top-[31px] left-[-27.5px] w-[27.5px] bg-(--path-color)',
                 '@[560px]/path:hidden',
               )}
             />
-            <div className="grid h-full content-start gap-3 rounded-card border border-line bg-surface bg-[radial-gradient(120%_70%_at_50%_0%,color-mix(in_oklab,var(--path-glow)_7%,transparent),transparent_70%)] p-4 shadow-card">
+            <div className="grid h-full content-start gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
               <div className="flex min-w-0 items-start gap-2.5">
                 {path.icon && (
                   <span
-                    className="grid size-8 flex-none place-items-center rounded-full bg-(--path-tint) bg-[radial-gradient(circle_at_35%_25%,color-mix(in_oklab,white_18%,transparent),transparent_65%)] text-(--path-ink) shadow-[0_0_12px_color-mix(in_oklab,var(--path-glow)_calc(var(--aurora-glow)*0.35),transparent)]"
+                    className="grid size-8 flex-none place-items-center rounded-control bg-(--path-tint) text-(--path-ink)"
                     aria-hidden="true"
                   >
                     {path.icon}
@@ -349,7 +331,7 @@ export function PathDiagram({
           origin="bottom"
           step={0}
           {...line}
-          className="top-1/2 bottom-0 left-1/2 ml-[-0.75px] bg-line-strong"
+          className="top-[calc(50%-1.5px)] bottom-0 left-1/2 ml-[-1.5px] bg-line-strong"
         />
         {centres.map((centre, index) => (
           <span key={paths[index]?.id} className={tones[paths[index]?.tone ?? 'accent']}>
@@ -359,7 +341,7 @@ export function PathDiagram({
                 origin={centre < 50 ? 'right' : 'left'}
                 step={1}
                 {...line}
-                className="top-1/2 mt-[-0.75px] bg-(--path-color)"
+                className="top-1/2 mt-[-1.5px] bg-(--path-color)"
                 style={rail(centre)}
               />
             )}
@@ -368,7 +350,7 @@ export function PathDiagram({
               origin="bottom"
               step={2}
               {...line}
-              className="top-0 bottom-1/2 ml-[-0.75px] bg-(--path-color)"
+              className="top-0 bottom-[calc(50%-1.5px)] ml-[-1.5px] bg-(--path-color)"
               style={{ left: `${centre}%` }}
             />
           </span>
@@ -381,7 +363,7 @@ export function PathDiagram({
           origin="bottom"
           step={0}
           {...line}
-          className={cn('top-0 left-[21.25px] h-[22px] bg-line-strong', '@[560px]/path:hidden')}
+          className={cn('top-0 left-[20.5px] h-[22px] bg-line-strong', '@[560px]/path:hidden')}
         />
         <Node node={start} kind="start" />
       </div>
