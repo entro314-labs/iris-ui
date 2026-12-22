@@ -860,7 +860,7 @@ export function DonutChart({
     <figure
       ref={figure}
       className={cn(
-        '@container m-0 grid min-w-0 font-body tracking-body text-ink *:min-w-0 data-legend:gap-6 @min-[460px]:data-legend:grid-cols-[auto_minmax(0,1fr)] @min-[460px]:data-legend:items-center @min-[460px]:data-legend:gap-8',
+        '@container m-0 grid w-full min-w-0 font-body tracking-body text-ink *:min-w-0 data-legend:gap-6 @min-[460px]:data-legend:grid-cols-[auto_minmax(0,1fr)] @min-[460px]:data-legend:items-center @min-[460px]:data-legend:gap-8',
         flood && FLOOD_CARD,
         className,
       )}

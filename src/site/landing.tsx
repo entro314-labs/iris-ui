@@ -238,8 +238,7 @@ function Live() {
           <DonutChart
             label="Spend by model"
             data={models}
-            size={168}
-            thickness={20}
+            size={208}
             legend={false}
             defaultActiveKey="reasoning"
             totalLabel="Spend"
