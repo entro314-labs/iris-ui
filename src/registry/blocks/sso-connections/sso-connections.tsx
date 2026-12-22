@@ -157,6 +157,8 @@ export interface SsoConnectionsLabels {
   verified: string
   unverified: string
   verify: string
+  /** The verify button while its record is open. */
+  hideRecord: string
   verifyDomainOf: (domain: string) => string
   verifyIntro: (domain: string) => string
   recordType: string
@@ -221,6 +223,7 @@ export const defaultSsoConnectionsLabels: SsoConnectionsLabels = {
   verified: 'Verified',
   unverified: 'Domain not verified',
   verify: 'Verify domain',
+  hideRecord: 'Hide record',
   verifyDomainOf: (domain) => `Verify ${domain}`,
   verifyIntro: (domain) =>
     `Nobody signs in through this connection until ${domain} is proven yours. Add this record to the domain's DNS, then check it. DNS changes can take a few minutes to show.`,
@@ -808,7 +811,7 @@ export function SsoConnections({
                           aria-label={labels.verifyDomainOf(connection.domain)}
                           onClick={() => setOpen(connection.id, !open)}
                         >
-                          {open ? labels.cancel : labels.verify}
+                          {open ? labels.hideRecord : labels.verify}
                         </Button>
                       )}
                       {onTest && (
