@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=2660 -->
+<!-- @dsCard group="Charts" height=3060 -->
 <!doctype html>
 <html>
   <head>
@@ -446,6 +446,25 @@
         )
       }
 
+      // The weekly signups again as a card of its own: point at a week and the card takes its colour.
+      function Flood() {
+        var a = useState(null),
+          at = a[0],
+          setAt = a[1]
+        var week = weeks[at === null ? weeks.length - 1 : at]
+        return h(A.LineChart, {
+          label: 'Weekly signups to capydb.dev, ' + week.label,
+          categoryLabel: 'Week',
+          data: weeks,
+          series: [{ key: 'signups', label: 'Signups' }],
+          unit: 'signups',
+          height: 220,
+          surface: 'flood',
+          activeIndex: at,
+          onActiveChange: setAt,
+        })
+      }
+
       ReactDOM.createRoot(document.getElementById('root')).render(
         h(
           React.Fragment,
@@ -461,6 +480,8 @@
           h(Vitals),
           h('div', { className: 'ax-label' }, 'Shared crosshair'),
           h(Together),
+          h('div', { className: 'ax-label' }, 'On the flood surface'),
+          h('div', { style: { width: '100%', maxWidth: 912 } }, h(Flood)),
         ),
       )
     </script>

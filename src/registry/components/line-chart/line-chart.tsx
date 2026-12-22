@@ -25,15 +25,19 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import {
-  AmbientLight,
-  BeamGradient,
-  FadeMask,
-  GLOW_OPACITY,
-  GlowFilter,
-  VERDICT_HUES,
-} from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  RAMP_BACKGROUND,
+  RampGradient,
+  TILE_RADIUS,
+  VERDICT_HUES,
+  floodStyle,
+  rampColor,
+  rampDomain,
+  rampShare,
+} from '@/lib/tiles'
+import type { ChartSurface, RampDomain } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface LineChartSeries {
@@ -44,7 +48,10 @@ export interface LineChartSeries {
   key: string
   /** Name in the legend, the tooltip, and the data table. */
   label: string
-  /** Any CSS color. Defaults to the accent for the first series, then quieter neutral steps. */
+  /**
+   * Any CSS color. By default the first series takes its color from its values, along the chart
+   * ramp, and the ones after it are ink, then quieter neutral steps.
+   */
   color?: string
   /**
    * Draws a dashed stroke, useful for a previous period. A goal that holds one value is a `targets`
@@ -52,8 +59,8 @@ export interface LineChartSeries {
    */
   dashed?: boolean
   /**
-   * Fills the area under the line with its color, fading into the surface. Defaults to true for the
-   * first series.
+   * Fills the area under the line. One area is solid; several are translucent, so none hides
+   * another. Defaults to true for the first series.
    */
   area?: boolean
 }
@@ -230,7 +237,7 @@ export interface LineChartProps {
   legend?: boolean
   /** Header of the first column in the data table read by screen readers. */
   categoryLabel?: string
-  /** Smooth monotone curves that never swing past the data, or straight segments. */
+  /** Straight segments, or smooth monotone curves that never swing past the data. */
   curve?: 'smooth' | 'linear'
   /**
    * Points after the last datum, drawn as a band of likely values for the first series that widens
@@ -253,6 +260,8 @@ export interface LineChartProps {
   /** Called with the datum a click or Enter makes the baseline. */
   onBaselineChange?: (index: number, datum: LineChartDatum) => void
   labels?: Partial<LineChartLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -292,9 +301,9 @@ const fadeFast = { duration: duration.instant, ease: [...ease.standard] } as con
 const TOP = 12,
   GAP = 14
 const PALETTE = [
-  'var(--accent)',
+  'var(--ramp-mid)',
+  'var(--ink)',
   'color-mix(in oklab, var(--ink) 46%, var(--surface))',
-  'color-mix(in oklab, var(--ink) 26%, var(--surface))',
 ]
 /** The number formats the chart falls back on when `formatValue` and `formatTick` are not given. */
 const numberFormats = (locale: string) => ({
@@ -304,7 +313,7 @@ const numberFormats = (locale: string) => ({
 })
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 const colorOf = (series: LineChartSeries, index: number) =>
-  series.color ?? PALETTE[Math.min(index, PALETTE.length - 1)]
+  series.color ?? PALETTE[Math.min(index, PALETTE.length - 1)]!
 const clean = (value: number) => Number(value.toPrecision(12))
 
 /**
@@ -397,6 +406,14 @@ function valueAt(shape: Point[], x: number) {
   const [x0, y0] = shape[low]!,
     [x1, y1] = shape[high]!
   return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
+}
+
+/** Closes an area on the foot of the plot with a tile's soft corners, less where the line runs low. */
+function footOf(w: number, height: number, left: number, right: number) {
+  const corner = (y: number) => clamp(height - y, 0, Math.min(TILE_RADIUS, w / 2))
+  const l = corner(left),
+    r = corner(right)
+  return `L${w},${height - r}a${r},${r} 0 0 1 ${-r},${r}L${l},${height}a${l},${l} 0 0 1 ${-l},${-l}Z`
 }
 
 /** Tracks are mutable animation state read by the painter, never by render. */
@@ -495,22 +512,17 @@ function useBandEdges(band: LineChartBand, scale: Scale, height: number) {
   return { top, bottom }
 }
 
-/**
- * A band's wash: a soft tint of its verdict hue, brightest at the threshold it starts from and
- * fading into the band, with a fine line on each threshold it owns.
- */
+/** A band's wash: a flat tint of its verdict hue, with a fine line on each threshold it owns. */
 function BandWash({
   band,
   edges,
   scale,
   height,
-  id,
 }: {
   band: LineChartBand
   edges: { from: boolean; to: boolean }
   scale: Scale
   height: number
-  id: string
 }) {
   const hue = VERDICT_HUES[band.tone]
   const { top, bottom } = useBandEdges(band, scale, height)
@@ -525,21 +537,13 @@ function BandWash({
     const at = band.to
     return at !== undefined && at > scale.min.get() && at < scale.max.get() ? 1 : 0
   })
-  // The wash brightens toward the band's threshold: its lower edge, or its upper edge when it is open below.
-  const rising = band.from !== undefined || band.to === undefined
   return (
     <motion.g
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: duration.standard, ease: [...ease.standard] }}
     >
-      <defs>
-        <linearGradient id={id} x1="0" y1={rising ? 1 : 0} x2="0" y2={rising ? 0 : 1}>
-          <stop offset={0} stopColor={hue} stopOpacity={0.16} />
-          <stop offset={1} stopColor={hue} stopOpacity={0.05} />
-        </linearGradient>
-      </defs>
-      <motion.rect x={0} width="100%" y={top} height={tall} fill={`url(#${id})`} />
+      <motion.rect x={0} width="100%" y={top} height={tall} fill={hue} fillOpacity={0.1} />
       {edges.from && (
         <motion.line
           className="stroke-1 [shape-rendering:crispEdges]"
@@ -585,11 +589,11 @@ function BandLabel({
 }) {
   const { top, bottom } = useBandEdges(band, scale, height)
   const low = band.from === undefined && band.to !== undefined
-  const y = useTransform(() => (low ? bottom.get() - 20 : top.get() + 4))
+  const y = useTransform(() => (low ? bottom.get() - 24 : top.get() + 4))
   const opacity = useTransform(() => (bottom.get() - top.get() >= 22 ? 1 : 0))
   return (
     <motion.span
-      className="pointer-events-none absolute top-0 left-1 flex items-center gap-1.5 rounded-mark bg-[color-mix(in_oklab,var(--surface)_82%,transparent)] px-1 py-0.5 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-2"
+      className="pointer-events-none absolute top-0 left-1 flex items-center gap-1.5 rounded-chip bg-surface px-1.5 py-1 text-(length:--text-xs) leading-none whitespace-nowrap text-ink-2"
       style={{ y, opacity }}
       aria-hidden="true"
     >
@@ -652,31 +656,40 @@ function BandTint({
   )
 }
 
-/** A target: a fine level line over a soft glow of its hue. */
+/** The first series' colour by value: the ramp in plot pixels, its ends riding the scale. */
+function ValueRamp({
+  id,
+  ramp,
+  scale,
+  height,
+}: {
+  id: string
+  ramp: RampDomain
+  scale: Scale
+  height: number
+}) {
+  const low = useTransform(() => yOn(ramp.low, scale, height))
+  const high = useTransform(() => yOn(ramp.high, scale, height))
+  return <RampGradient id={id} low={low} high={high} />
+}
+
+/** A target: a dashed level line on a clear channel, so it reads on the area and off it. */
 function TargetLine({
   target,
   scale,
   height,
-  width,
-  glow,
 }: {
   target: LineChartTarget
   scale: Scale
   height: number
-  width: number
-  glow: string
 }) {
   const y = useRowY(target.value, scale, height)
   const hue = target.tone ? VERDICT_HUES[target.tone] : 'var(--ink-2)'
   return (
     <g>
-      {/* The plot-sized rect gives a level line's blur its height. */}
-      <g filter={`url(#${glow})`} opacity={GLOW_OPACITY * 0.5}>
-        <rect width={width} height={height} fill="none" />
-        <motion.line stroke={hue} strokeWidth={5} x1={0} x2="100%" y1={y} y2={y} />
-      </g>
+      <motion.line className="stroke-surface stroke-6" x1={0} x2="100%" y1={y} y2={y} />
       <motion.line
-        className="stroke-[1.25] [shape-rendering:crispEdges] [stroke-dasharray:5_4]"
+        className="stroke-2 [stroke-dasharray:6_4]"
         stroke={hue}
         x1={0}
         x2="100%"
@@ -705,11 +718,11 @@ function TargetLabel({
   height: number
 }) {
   const line = useRowY(target.value, scale, height)
-  const y = useTransform(() => (line.get() < 22 ? line.get() + 4 : line.get() - 18))
+  const y = useTransform(() => (line.get() < 22 ? line.get() + 4 : line.get() - 24))
   return (
     <motion.span
       className={cn(
-        'pointer-events-none absolute top-0 flex items-center gap-1.5 rounded-mark bg-[color-mix(in_oklab,var(--surface)_82%,transparent)] px-1 py-0.5 text-(length:--text-xs) leading-none whitespace-nowrap',
+        'pointer-events-none absolute top-0 flex items-center gap-1.5 rounded-chip bg-surface px-1.5 py-1 text-(length:--text-xs) leading-none whitespace-nowrap',
         side === 'left' ? 'left-1.5' : 'right-1.5',
       )}
       style={{ y }}
@@ -765,7 +778,7 @@ export function LineChart({
   emptyLabel = 'No data for this range',
   legend,
   categoryLabel = 'Date',
-  curve = 'smooth',
+  curve = 'linear',
   forecast,
   todayLabel = 'Today',
   forecastOdds = DEFAULT_ODDS,
@@ -773,6 +786,7 @@ export function LineChart({
   defaultBaseline,
   onBaselineChange,
   labels: givenLabels,
+  surface = 'plain',
   ref,
   className,
 }: LineChartProps) {
@@ -784,12 +798,11 @@ export function LineChart({
   const tip = useRef<HTMLDivElement>(null)
   const clip = useRef<SVGRectElement>(null)
   const crosshair = useRef<SVGLineElement>(null)
-  const beam = useRef<SVGRectElement>(null)
+  const stem = useRef<SVGLineElement>(null)
   const lines = useRef(new Map<string, SVGPathElement>())
-  const glows = useRef(new Map<string, SVGPathElement>())
+  const casings = useRef(new Map<string, SVGPathElement>())
   const areas = useRef(new Map<string, SVGPathElement>())
   const dots = useRef(new Map<string, SVGCircleElement>())
-  const halos = useRef(new Map<string, SVGCircleElement>())
   const groups = useRef(new Map<string, SVGGElement>())
   const band = useRef<SVGPathElement>(null)
   const reader = useRef<SVGGElement>(null)
@@ -940,10 +953,15 @@ export function LineChart({
         ? `M${track.shape.map(([x, value]) => `${(x * dw).toFixed(1)},${y(value).toFixed(1)}`).join('L')}`
         : ''
       lines.current.get(line.key)?.setAttribute('d', path)
-      glows.current.get(line.key)?.setAttribute('d', path)
+      casings.current.get(line.key)?.setAttribute('d', path)
       areas.current
         .get(line.key)
-        ?.setAttribute('d', path ? `${path}L${dw},${height}L0,${height}Z` : '')
+        ?.setAttribute(
+          'd',
+          path
+            ? `${path}${footOf(dw, height, y(track.shape[0]![1]), y(track.shape.at(-1)![1]))}`
+            : '',
+        )
       const group = groups.current.get(line.key)
       if (group) group.style.opacity = String(p)
       const dot = dots.current.get(line.key)
@@ -951,8 +969,11 @@ export function LineChart({
         const cy = y(valueAt(track.shape, onData))
         dot.setAttribute('cx', (at * w).toFixed(1))
         dot.setAttribute('cy', cy.toFixed(1))
-        halos.current.get(line.key)?.setAttribute('cx', (at * w).toFixed(1))
-        halos.current.get(line.key)?.setAttribute('cy', cy.toFixed(1))
+        if (order === 0) {
+          stem.current?.setAttribute('x1', (at * w).toFixed(1))
+          stem.current?.setAttribute('x2', (at * w).toFixed(1))
+          stem.current?.setAttribute('y1', cy.toFixed(1))
+        }
         if (p > 0.5 && at <= now.dataShare) dotYs.push(cy)
       }
       if (order !== 0 || !track.shape.length) continue
@@ -1010,7 +1031,6 @@ export function LineChart({
     const cx = Math.round(at * w) + 0.5
     crosshair.current?.setAttribute('x1', String(cx))
     crosshair.current?.setAttribute('x2', String(cx))
-    beam.current?.setAttribute('x', String(cx - 12))
     // The tooltip sits beside the crosshair, flips sides before it would leave the plot, and centres on the points it describes.
     const { w: tw, h: th } = tipSize.current
     let x = cx + GAP
@@ -1332,7 +1352,29 @@ export function LineChart({
   const plotted = !empty && visible.length > 0
   const tinted = bands.length > 0 && series.length === 1
   const tint = `url(#${uid}-tint)`
-  const readHue = tinted && readBand ? VERDICT_HUES[readBand.tone] : null
+  // The first series takes its colour from its values unless it is given one, or bands judge it.
+  const flood = surface === 'flood'
+  const firstValues = first ? data.map((datum) => datum.values[first.key] ?? 0) : []
+  const ramp = rampDomain(firstValues)
+  const shown = readValue ?? firstValues.at(-1) ?? 0
+  const ramped = !!first && !first.color && !tinted
+  const paintOf = (line: LineChartSeries, at: number) =>
+    at === 0 && tinted && !flood
+      ? tint
+      : at === 0 && ramped
+        ? `url(#${uid}-ramp)`
+        : colorOf(line, at)
+  const filled = (line: LineChartSeries, at: number) => (line.area ?? at === 0) && !line.dashed
+  const layered = visible.filter((line) => filled(line, series.indexOf(line))).length > 1
+  // On the flood surface the ramp is a faint white, so the line and its marks draw in ink.
+  const strokeOf = (line: LineChartSeries, at: number) =>
+    flood && at === 0 && !line.color ? 'var(--ink)' : paintOf(line, at)
+  const markOf = (line: LineChartSeries, at: number) => {
+    if (at !== 0) return colorOf(line, at)
+    if (flood) return line.color ?? 'var(--ink)'
+    if (tinted && readBand) return VERDICT_HUES[readBand.tone]
+    return ramped ? rampColor(rampShare(shown, ramp)) : colorOf(line, at)
+  }
   const labelSide = (value: number): 'left' | 'right' => {
     if (!first || empty) return 'right'
     const gap = (datum: LineChartDatum) => Math.abs((datum.values[first.key] ?? 0) - value)
@@ -1346,7 +1388,12 @@ export function LineChart({
   return (
     <figure
       ref={figure}
-      className={cn('m-0 grid min-w-0 gap-4 font-body tracking-body text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 gap-4 font-body tracking-body text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(rampShare(shown, ramp)) : undefined}
       aria-label={label}
       aria-busy={loading || undefined}
     >
@@ -1369,14 +1416,19 @@ export function LineChart({
                 )}
                 aria-pressed={!off}
                 onClick={() => toggle(line.key)}
-                style={{ '--series': colorOf(line, at) } as CSSProperties}
+                style={
+                  {
+                    '--series': flood ? markOf(line, at) : colorOf(line, at),
+                    '--swatch': at === 0 && ramped && !flood ? RAMP_BACKGROUND : 'var(--series)',
+                  } as CSSProperties
+                }
               >
                 <span
                   className={cn(
-                    "relative h-[10px] w-[14px] flex-none before:absolute before:top-1/2 before:left-0 before:h-[2.5px] before:w-full before:origin-left before:rounded-mark before:content-[''] before:[transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:before:transition-none",
+                    "relative h-[10px] w-[14px] flex-none before:absolute before:top-1/2 before:left-0 before:h-1.5 before:w-full before:origin-left before:rounded-mark before:content-[''] before:[transition:transform_var(--duration-standard)_var(--ease-spring),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:before:transition-none",
                     line.dashed
                       ? 'before:bg-[repeating-linear-gradient(to_right,var(--series)_0_4px,transparent_4px_7px)]'
-                      : 'before:bg-(--series)',
+                      : 'before:[background:var(--swatch)]',
                     off
                       ? 'before:transform-[translateY(-50%)_scaleX(.35)] before:opacity-45'
                       : 'before:transform-[translateY(-50%)_scaleX(1)]',
@@ -1437,13 +1489,6 @@ export function LineChart({
             else if (index === null) setActive(last)
           }}
         >
-          {/* Ambient light in the hues of the coloured series; the neutral steps would only grey the plot. */}
-          <AmbientLight
-            hues={visible
-              .filter((line) => line.color || line === first)
-              .flatMap((line) => colorOf(line, series.indexOf(line)) ?? [])}
-            className="-z-1"
-          />
           <svg
             className="block overflow-visible"
             width="100%"
@@ -1452,14 +1497,12 @@ export function LineChart({
             focusable="false"
           >
             <defs>
-              <GlowFilter id={`${uid}-glow`} />
-              <FadeMask id={`${uid}-wash`} width={plotWidth} height={height} from={0.3} />
-              <BeamGradient id={`${uid}-beam`} />
+              {ramped && <ValueRamp id={`${uid}-ramp`} ramp={ramp} scale={scale} height={height} />}
               {tinted && first && (
                 <BandTint
                   id={`${uid}-tint`}
                   bands={bands}
-                  base={colorOf(first, 0)!}
+                  base={colorOf(first, 0)}
                   scale={scale}
                   height={height}
                 />
@@ -1535,7 +1578,6 @@ export function LineChart({
               bands.map((zone, at) => (
                 <BandWash
                   key={at}
-                  id={`${uid}-band${at}`}
                   band={zone}
                   edges={{
                     from: zone.from !== undefined,
@@ -1550,13 +1592,15 @@ export function LineChart({
                 <Gridline key={value} value={value} scale={scale} height={height} />
               ))}
             </AnimatePresence>
-            <line
-              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
-              x1={0}
-              x2="100%"
-              y1={height - 0.5}
-              y2={height - 0.5}
-            />
+            {!visible.some((line) => filled(line, series.indexOf(line))) && (
+              <line
+                className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
+                x1={0}
+                x2="100%"
+                y1={height - 0.5}
+                y2={height - 0.5}
+              />
+            )}
             {ahead.length > 0 && (
               <line
                 className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
@@ -1566,35 +1610,15 @@ export function LineChart({
                 y2={height}
               />
             )}
-            {/* The crosshair is a soft column of light with a fine line for its exact place. */}
-            <g
+            <line
+              ref={crosshair}
               className={cn(
-                'transition-opacity duration-instant ease-standard motion-reduce:transition-none',
+                'stroke-line-strong stroke-1 transition-opacity duration-instant ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
                 scrubbing && !inForecast ? 'opacity-100' : 'opacity-0',
               )}
-            >
-              <rect ref={beam} y={0} width={24} height={height} fill={`url(#${uid}-beam)`} />
-              <line
-                ref={crosshair}
-                className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
-                y1={TOP - 4}
-                y2={height}
-              />
-            </g>
-            {plotted && targets.length > 0 && (
-              <g clipPath={`url(#${uid}-draw)`}>
-                {targets.map((target, at) => (
-                  <TargetLine
-                    key={at}
-                    target={target}
-                    scale={scale}
-                    height={height}
-                    width={plotWidth}
-                    glow={`${uid}-glow`}
-                  />
-                ))}
-              </g>
-            )}
+              y1={TOP - 4}
+              y2={height}
+            />
             <g
               className={cn(
                 'transition-opacity duration-standard ease-standard motion-reduce:transition-none',
@@ -1615,7 +1639,8 @@ export function LineChart({
                   {at === 0 && ahead.length > 0 && (
                     <path
                       ref={band}
-                      className="fill-[color-mix(in_oklab,var(--series)_22%,transparent)] stroke-none"
+                      className="stroke-none opacity-55"
+                      style={{ fill: paintOf(line, at) }}
                       mask={`url(#${uid}-fade)`}
                     />
                   )}
@@ -1625,42 +1650,38 @@ export function LineChart({
                         ref={(node) => {
                           shades.current[0] = node
                         }}
-                        className="fill-[color-mix(in_oklab,var(--series)_16%,transparent)] stroke-none"
+                        className="stroke-none"
+                        style={{ fill: paintOf(line, at) }}
                         clipPath={`url(#${uid}-above)`}
                       />
                       <path
                         ref={(node) => {
                           shades.current[1] = node
                         }}
-                        className="fill-[color-mix(in_oklab,var(--red)_16%,transparent)] stroke-none"
+                        className={cn('stroke-none', flood ? 'fill-line' : 'fill-red')}
                         clipPath={`url(#${uid}-below)`}
                       />
                     </>
                   )}
-                  {(line.area ?? at === 0) && !(at === 0 && comparing) && (
+                  {filled(line, at) && !(at === 0 && comparing) && (
                     <path
                       ref={(node) => {
                         if (node) areas.current.set(line.key, node)
                         else areas.current.delete(line.key)
                       }}
-                      className="fill-(--series) stroke-none"
-                      style={tinted ? { fill: tint } : undefined}
-                      mask={`url(#${uid}-wash)`}
+                      className={cn('stroke-none', layered && 'opacity-32')}
+                      style={{ fill: paintOf(line, at) }}
                     />
                   )}
-                  {/* A solid line glows beneath its crisp stroke; a dashed one, a previous period or a target, stays quiet. The empty rect gives the blur room where a line runs flat. */}
-                  {!line.dashed && (
-                    <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
-                      <rect width={plotWidth} height={height} fill="none" />
-                      <path
-                        ref={(node) => {
-                          if (node) glows.current.set(line.key, node)
-                          else glows.current.delete(line.key)
-                        }}
-                        className="fill-none stroke-(--series) stroke-[6] transition-[stroke] duration-standard ease-standard [stroke-linejoin:round] motion-reduce:transition-none"
-                        style={tinted ? { stroke: tint } : undefined}
-                      />
-                    </g>
+                  {/* A line that is not the edge of its own area is cased in the surface, so it reads over another's. */}
+                  {!filled(line, at) && (
+                    <path
+                      ref={(node) => {
+                        if (node) casings.current.set(line.key, node)
+                        else casings.current.delete(line.key)
+                      }}
+                      className="fill-none stroke-surface stroke-6 [stroke-linecap:round] [stroke-linejoin:round]"
+                    />
                   )}
                   <path
                     ref={(node) => {
@@ -1668,15 +1689,24 @@ export function LineChart({
                       else lines.current.delete(line.key)
                     }}
                     className={cn(
-                      'fill-none stroke-(--series) transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
-                      line.dashed ? 'stroke-[1.75] [stroke-dasharray:4_5]' : 'stroke-2',
+                      'fill-none transition-[stroke] duration-standard ease-standard [stroke-linejoin:round] motion-reduce:transition-none',
+                      !filled(line, at) && '[stroke-linecap:round]',
+                      line.dashed ? 'stroke-2 [stroke-dasharray:1_5]' : 'stroke-3',
                     )}
-                    style={tinted ? { stroke: tint } : undefined}
+                    style={{ stroke: strokeOf(line, at) }}
                     data-dashed={line.dashed || undefined}
                   />
                 </g>
               ))}
             </g>
+            {/* Targets lie over the area they judge. */}
+            {plotted && targets.length > 0 && (
+              <g clipPath={`url(#${uid}-draw)`}>
+                {targets.map((target, at) => (
+                  <TargetLine key={at} target={target} scale={scale} height={height} />
+                ))}
+              </g>
+            )}
             {first && comparing && (
               <g
                 className={cn(
@@ -1703,9 +1733,9 @@ export function LineChart({
                 />
                 <circle
                   ref={seatDot}
-                  r={3.5}
-                  className="fill-surface stroke-[1.5]"
-                  stroke={colorOf(first, 0)}
+                  r={5}
+                  className="fill-surface stroke-3"
+                  stroke={markOf(first, 0)}
                 />
               </g>
             )}
@@ -1713,17 +1743,29 @@ export function LineChart({
               <g
                 ref={reader}
                 className={cn(
-                  'stroke-[1.5] transition-opacity duration-instant ease-standard [stroke-linecap:round] motion-reduce:transition-none',
+                  'stroke-2 transition-opacity duration-instant ease-standard [stroke-linecap:round] motion-reduce:transition-none',
                   inForecast && !hidden.includes(first.key) ? 'opacity-100' : 'opacity-0',
                 )}
-                stroke={colorOf(first, 0)}
+                stroke={markOf(first, 0)}
               >
                 <line x1={0} x2={0} />
                 <line x1={-4} x2={4} />
                 <line x1={-4} x2={4} />
               </g>
             )}
-            {/* Each read point is a ring in a soft halo of its series colour. */}
+            {/* The value read stands on a stem through its area, each point a ring in its colour. */}
+            {first && filled(first, 0) && !comparing && (
+              <line
+                ref={stem}
+                className={cn(
+                  'stroke-on-ramp stroke-2 transition-opacity duration-instant ease-standard motion-reduce:transition-none',
+                  scrubbing && !inForecast && !hidden.includes(first.key)
+                    ? 'opacity-100'
+                    : 'opacity-0',
+                )}
+                y2={height}
+              />
+            )}
             {series.map((line, at) => (
               <g
                 key={line.key}
@@ -1733,23 +1775,15 @@ export function LineChart({
                     ? 'opacity-100'
                     : 'opacity-0',
                 )}
-                style={{ '--series': (at === 0 && readHue) || colorOf(line, at) } as CSSProperties}
+                style={{ stroke: markOf(line, at) }}
               >
-                <circle
-                  ref={(node) => {
-                    if (node) halos.current.set(line.key, node)
-                    else halos.current.delete(line.key)
-                  }}
-                  className="fill-(--series) opacity-16"
-                  r={11}
-                />
                 <circle
                   ref={(node) => {
                     if (node) dots.current.set(line.key, node)
                     else dots.current.delete(line.key)
                   }}
-                  className="fill-surface stroke-(--series) stroke-2"
-                  r={4.5}
+                  className="fill-surface stroke-4"
+                  r={6}
                   data-hidden={hidden.includes(line.key) || undefined}
                 />
               </g>
@@ -1798,7 +1832,7 @@ export function LineChart({
                   <span
                     className="h-[10px] w-[10px] flex-none rounded-mark"
                     style={{
-                      background: `color-mix(in oklab, ${colorOf(first, 0)} 36%, transparent)`,
+                      background: `color-mix(in oklab, ${markOf(first, 0)} 55%, transparent)`,
                     }}
                   />
                   <span className="font-medium whitespace-nowrap text-ink tabular-nums">
@@ -1817,14 +1851,13 @@ export function LineChart({
                   className="m-0 flex min-w-0 items-center gap-2 text-sm leading-body"
                   style={
                     {
-                      '--series':
-                        (line === first && readHue) || colorOf(line, series.indexOf(line)),
+                      '--series': markOf(line, series.indexOf(line)),
                     } as CSSProperties
                   }
                 >
                   <span
                     className={cn(
-                      'h-[2.5px] w-[10px] flex-none rounded-mark',
+                      'h-1.5 w-[10px] flex-none rounded-mark',
                       line.dashed
                         ? 'bg-[repeating-linear-gradient(to_right,var(--series)_0_3px,transparent_3px_5px)]'
                         : 'bg-(--series)',
