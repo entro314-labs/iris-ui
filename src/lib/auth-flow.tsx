@@ -71,6 +71,70 @@ export function isIdentityRequired(error: unknown) {
   return error instanceof Error && error.name === 'IdentityRequired'
 }
 
+/**
+ * An error about one field of a form: an `Error` named `FieldError` that says which field. A block
+ * with a field of that name shows the message under it; otherwise the message shows as the form's
+ * own error. Each block names its fields in a type of its own (`SsoConnectionField`).
+ */
+export interface FieldError extends Error {
+  name: 'FieldError'
+  field: string
+}
+
+/** The field a handler's error is about, when it is a `FieldError`. */
+export function errorField(error: unknown) {
+  return error instanceof Error &&
+    error.name === 'FieldError' &&
+    'field' in error &&
+    typeof error.field === 'string'
+    ? error.field
+    : undefined
+}
+
+/**
+ * A form's errors: one field's, or the form's. `run` works like `useAuthTask`'s, and puts a
+ * `FieldError` about a field in `fields` under that field.
+ */
+export function useFieldTask<Field extends string>(fallback: string, fields: readonly Field[]) {
+  const task = useAuthTask(fallback)
+  const [fieldError, setFieldError] = useState<{ field: Field; message: string } | null>(null)
+  async function run(key: string, work: () => Promise<unknown>) {
+    const caught: { error: { field: Field; message: string } | null } = { error: null }
+    setFieldError(null)
+    const done = await task.run(key, async () => {
+      try {
+        await work()
+      } catch (err) {
+        const field = fields.find((name) => name === errorField(err))
+        if (!field) throw err
+        caught.error = { field, message: authErrorMessage(err, fallback) }
+      }
+    })
+    if (caught.error) {
+      setFieldError(caught.error)
+      return false
+    }
+    return done
+  }
+  return {
+    ...task,
+    run,
+    /** The message under a field, if it has one. */
+    errorOf: (field: Field) => (fieldError?.field === field ? fieldError.message : undefined),
+    /** Shows a field's own message, as a check in the block finds it. */
+    setFieldError: (field: Field, message: string) => setFieldError({ field, message }),
+    /** Clears a field's message as the person edits it, and the form's. */
+    clearField: (field: Field) => {
+      if (fieldError?.field === field) setFieldError(null)
+      if (task.error) task.setError('')
+    },
+    clearAll: () => {
+      setFieldError(null)
+      task.setError('')
+    },
+  }
+}
+
 /** An organization a person is the only owner of, as the server names it. */
 export interface OwnedOrganization {
   id: string
