@@ -25,8 +25,19 @@ import {
 } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import { AmbientLight, SweepGradient } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  SERIES_HUES,
+  TILE_GAP,
+  floodStyle,
+  labelsFit,
+  rampColor,
+  rampDomain,
+  rampShare,
+  tilePath,
+} from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface BarChartDatum {
@@ -81,6 +92,8 @@ interface BarChartCommonProps {
   /** Plot height in pixels. */
   height?: number
   formatValue?: (value: number) => string
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
 }
 
 /**
@@ -115,7 +128,7 @@ interface Row {
   value: number
 }
 
-/** A series as the chart draws it. `null` color is the single measure, drawn in the accent. */
+/** A series as the chart draws it. `null` color is the single measure, coloured by its value. */
 interface Lane {
   key: string
   label: string
@@ -142,7 +155,6 @@ const physical = (
 }
 const settle = physical(spring.smooth)
 const grow = physical(spring.morph)
-const glide = physical(spring.snappy)
 /** The zoom runs in fractions of the plot, so it rests far below a pixel. */
 const zoom = physical(spring.smooth, 0.00001)
 const collapse = physical({ visualDuration: duration.standard, bounce: 0 })
@@ -163,18 +175,13 @@ function soon(start: () => { stop: () => void }) {
   }
 }
 
-/**
- * Room above the top gridline, the share of each slot a bar fills, its widest size, and the radius
- * of its data end.
- */
+/** Room above the top gridline, and the widest a bar and a group of bars grow. */
 const TOP = 12,
-  FILL = 0.58,
-  MAX_BAR = 28,
-  RADIUS = 4
-/** Grouped bars take more of their slot, and widen a little for each series past the first. */
-const GROUP_FILL = 0.74,
-  GROUP_EXTRA = 8
-const PALETTE = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)']
+  MAX_BAR = 72,
+  MAX_GROUP = 96
+/** The gap between the parts of one bar, and the shortest tile that holds its number. */
+const PART_GAP = 2,
+  LABEL_HEIGHT = 28
 const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 /** Splits text into user-perceived characters, so a digit or letter never splits into code points. */
@@ -212,30 +219,6 @@ const yOf = (scale: Scale, height: number, value: number) =>
   TOP + (scale.top.get() - value) * ppuOf(scale, height)
 
 /**
- * A column that hangs from zero to a softly rounded end below it: a negative value, such as churned
- * users. A segment over another one in a stack keeps square corners.
- */
-function barPathDown(x: number, w: number, h: number, base: number, round = true) {
-  if (w <= 0 || h <= 0.01) return `M${x.toFixed(2)} ${base}H${(x + Math.max(w, 0)).toFixed(2)}Z`
-  const r = round ? Math.min(RADIUS, w / 2, h) : 0,
-    bottom = base + h,
-    f = (value: number) => value.toFixed(2)
-  return `M${f(x)} ${f(base)}V${f(bottom - r)}A${f(r)} ${f(r)} 0 0 0 ${f(x + r)} ${f(bottom)}H${f(x + w - r)}A${f(r)} ${f(r)} 0 0 0 ${f(x + w)} ${f(bottom - r)}V${f(base)}Z`
-}
-
-/**
- * A column that grows from a square baseline to a softly rounded data end. A segment under another
- * one in a stack keeps square corners.
- */
-function barPath(x: number, w: number, h: number, base: number, round = true) {
-  if (w <= 0 || h <= 0.01) return `M${x.toFixed(2)} ${base}H${(x + Math.max(w, 0)).toFixed(2)}Z`
-  const r = round ? Math.min(RADIUS, w / 2, h) : 0,
-    top = base - h,
-    f = (value: number) => value.toFixed(2)
-  return `M${f(x)} ${f(base)}V${f(top + r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + r)} ${f(top)}H${f(x + w - r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + w)} ${f(top + r)}V${f(base)}Z`
-}
-
-/**
  * Slots count back from the latest bar, so the newest day stays pinned right while a longer range
  * zooms out to the left.
  */
@@ -263,10 +246,11 @@ interface Frame {
 }
 const centerOf = ({ width, unit }: Frame, place: number) =>
   width.get() - (place + 0.5) * width.get() * unit.get()
+/** A bar fills its slot up to a gap; a crowded range gives the gap a fifth of the slot at most. */
+const barWidth = (slot: number, max = MAX_BAR) => Math.min(slot - Math.min(TILE_GAP, slot / 5), max)
 
 function Bar({
   id,
-  uid,
   place,
   parts,
   lanes,
@@ -280,10 +264,10 @@ function Bar({
   height,
   reduced,
   net,
+  color,
+  text,
 }: {
   id: string
-  /** Prefix of the chart's gradient ids, which each segment's light is painted with. */
-  uid: string
   place: number
   parts: number[]
   lanes: Lane[]
@@ -298,6 +282,10 @@ function Bar({
   reduced: boolean
   /** Marks the bar's net, the sum of its parts of both signs, across the bar. */
   net: boolean
+  /** The colour of a single measure, from its value. */
+  color: string
+  /** The value written in the tile, when every tile has the width for one. */
+  text: string | null
 }) {
   const [isPresent, safeToRemove] = usePresence()
   // One amount per series. The parent keys a bar by its series count, so this list never changes length.
@@ -359,25 +347,78 @@ function Bar({
       {lanes.map((lane, at) => (
         <Segment
           key={lane.key}
-          uid={uid}
           amounts={amounts}
           at={at}
-          lane={lane}
+          color={lane.color ?? (active ? 'var(--ink)' : color)}
+          dimmed={lane.color !== null && scrubbing && !active}
           layout={layout}
           slot={slot}
           frame={frame}
           scale={scale}
           height={height}
-          active={active}
-          scrubbing={scrubbing}
         />
       ))}
+      {text !== null && (
+        <TileText
+          text={text}
+          active={active}
+          amount={amounts[0]!}
+          slot={slot}
+          frame={frame}
+          scale={scale}
+          height={height}
+        />
+      )}
       {net && <NetMark amounts={amounts} slot={slot} frame={frame} scale={scale} height={height} />}
     </g>
   )
 }
 
-/** The net of a bar whose parts rise and fall, as a short ink line across it. */
+/**
+ * A bar's value, written at the data end of its tile, or just past the end of a tile too short for
+ * it.
+ */
+function TileText({
+  text,
+  active,
+  amount,
+  slot,
+  frame: plot,
+  scale,
+  height,
+}: {
+  text: string
+  active: boolean
+  amount: MotionValue<number>
+  slot: MotionValue<number>
+  frame: Frame
+  scale: Scale
+  height: number
+}) {
+  const x = useTransform(() => centerOf(plot, slot.get()))
+  const inside = useTransform(() => Math.abs(amount.get()) * ppuOf(scale, height) >= LABEL_HEIGHT)
+  const y = useTransform(() => {
+    const end = yOf(scale, height, amount.get())
+    if (amount.get() < 0) return inside.get() ? end - 10 : end + 16
+    return inside.get() ? end + 20 : end - 7
+  })
+  const fill = useTransform(() =>
+    inside.get() ? (active ? 'var(--surface)' : 'var(--on-ramp)') : 'var(--ink)',
+  )
+  return (
+    <motion.text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      className="font-display text-label-sm font-semibold tabular-nums"
+      style={{ fill }}
+    >
+      {text}
+    </motion.text>
+  )
+}
+
+/** The net of a bar whose parts rise and fall, as an ink line across it with a clear edge. */
 function NetMark({
   amounts,
   slot,
@@ -393,45 +434,45 @@ function NetMark({
 }) {
   const d = useTransform(() => {
     const sum = amounts.reduce((total, amount) => total + amount.get(), 0)
-    const w = Math.min(plot.width.get() * plot.unit.get() * FILL, MAX_BAR) + 6,
+    const w = barWidth(plot.width.get() * plot.unit.get()),
       center = centerOf(plot, slot.get()),
       y = Math.round(yOf(scale, height, sum)) + 0.5
     return `M${(center - w / 2).toFixed(2)} ${y}H${(center + w / 2).toFixed(2)}`
   })
-  return <motion.path d={d} className="fill-none stroke-ink stroke-2 [stroke-linecap:round]" />
+  return (
+    <>
+      <motion.path d={d} className="fill-none stroke-surface stroke-6" />
+      <motion.path d={d} className="fill-none stroke-ink stroke-2 [stroke-linecap:round]" />
+    </>
+  )
 }
 
-/** Below this the part of a stack counts as empty, so the part under it takes the rounded end. */
+/** Below this the part of a stack counts as empty and takes no gap. */
 const EMPTY = 0.001
 
 function Segment({
-  uid,
   amounts,
   at,
-  lane,
+  color,
+  dimmed,
   layout,
   slot,
   frame: plot,
   scale,
   height,
-  active,
-  scrubbing,
 }: {
-  uid: string
   amounts: Array<MotionValue<number>>
   at: number
-  lane: Lane
+  color: string
+  /** Steps back while another bar is read. */
+  dimmed: boolean
   layout: 'stacked' | 'grouped'
   slot: MotionValue<number>
   frame: Frame
   scale: Scale
   height: number
-  active: boolean
-  scrubbing: boolean
 }) {
-  // Where the part sits: its left edge and width, the edge it grows from, its length, whether it
-  // hangs below zero, and whether it is the outermost part of its sign, which takes the rounded end.
-  const place = () => {
+  const d = useTransform(() => {
     // Every amount is read on every run, so the shapes follow each of them.
     const values = amounts.map((amount) => amount.get())
     const w = plot.width.get() * plot.unit.get(),
@@ -443,74 +484,34 @@ function Segment({
       own = Math.abs(value) * ratio,
       down = value < 0
     if (layout === 'grouped' && count > 1) {
-      const total = Math.min(w * GROUP_FILL, MAX_BAR + GROUP_EXTRA * (count - 1)),
-        gap = Math.min(2, total * 0.08),
+      // Groups need more air between them than the bars inside one do.
+      const total = Math.min(w * 0.84, MAX_GROUP),
+        gap = Math.min(PART_GAP, total * 0.08),
         size = (total - gap * (count - 1)) / count
-      return {
-        x: center - total / 2 + at * (size + gap),
-        size,
-        base: zero,
-        h: own,
-        down,
-        outer: true,
-      }
+      return tilePath(center - total / 2 + at * (size + gap), down ? zero : zero - own, size, own)
     }
-    // A stacked part rests on the parts of its sign before it, a hairline apart: positive parts rise
-    // from zero and negative ones hang below it, and only the outermost of each is rounded.
-    const size = Math.min(w * FILL, MAX_BAR),
-      x = center - size / 2
-    if (down) {
-      const below = values.slice(0, at).reduce((sum, v) => sum + Math.max(0, -v), 0)
-      const gap = below > EMPTY && own > 1 ? 1 : 0
-      const outer = values.slice(at + 1).every((v) => v >= -EMPTY)
-      return { x, size, base: zero + below * ratio + gap, h: own - gap, down, outer }
-    }
-    const below = values.slice(0, at).reduce((sum, v) => sum + Math.max(0, v), 0)
-    const gap = below > EMPTY && own > 1 ? 1 : 0
-    const outer = values.slice(at + 1).every((v) => v <= EMPTY)
-    return { x, size, base: zero - below * ratio - gap, h: own - gap, down, outer }
-  }
-  const d = useTransform(() => {
-    const { x, size, base, h, down, outer } = place()
-    return down ? barPathDown(x, size, h, base, outer) : barPath(x, size, h, base, outer)
+    // A stacked part rests on the parts of its sign before it, a gap apart: positive parts rise
+    // from zero and negative ones hang below it.
+    const size = barWidth(w),
+      sign = down ? -1 : 1
+    const before = values.slice(0, at).reduce((sum, v) => sum + Math.max(0, v * sign), 0) * ratio
+    const gap = before > EMPTY && own > PART_GAP ? PART_GAP : 0
+    return tilePath(
+      center - size / 2,
+      down ? zero + before + gap : zero - before - own,
+      size,
+      own - gap,
+    )
   })
-  // Aurora: each part is a pillar of light, full at its data end and fading toward zero, so its
-  // gradient turns over with the sign of its value.
-  const fill = useTransform(() =>
-    (amounts[at]?.get() ?? 0) < 0 ? `url(#${uid}-${at}-down)` : `url(#${uid}-${at}-up)`,
-  )
-  // A bright cap across the data end of the outermost part; none on an empty bar.
-  const cap = useTransform(() => {
-    const { x, size, base, h, down, outer } = place()
-    if (!outer || h < 1.5 || size <= 0) return 'M0 0'
-    const r = Math.min(RADIUS, size / 2, h),
-      y = down ? base + h - 1 : base - h + 1
-    return `M${(x + r).toFixed(2)} ${y.toFixed(2)}H${(x + size - r).toFixed(2)}`
-  })
-  const color = lane.color ?? 'var(--accent)'
-  // The scrubbed bar brightens while its neighbours step back; the glow is stronger on a dark surface.
   return (
-    <g
+    <motion.path
+      d={d}
       className={cn(
-        'transition-opacity duration-fast ease-standard motion-reduce:transition-none',
-        active ? 'opacity-100' : scrubbing ? 'opacity-35' : 'opacity-85 dark:opacity-90',
+        'transition-[fill,opacity] duration-fast ease-standard motion-reduce:transition-none',
+        dimmed && 'opacity-35',
       )}
-    >
-      <motion.path style={{ fill }} d={d} />
-      <motion.path
-        className={cn(
-          'fill-none stroke-6 transition-opacity duration-fast ease-standard [stroke-linecap:round] motion-reduce:transition-none',
-          active ? 'opacity-45 dark:opacity-60' : 'opacity-20 dark:opacity-35',
-        )}
-        style={{ stroke: color }}
-        d={cap}
-      />
-      <motion.path
-        className="fill-none stroke-2 [stroke-linecap:round]"
-        style={{ stroke: color }}
-        d={cap}
-      />
-    </g>
+      style={{ fill: color }}
+    />
   )
 }
 
@@ -793,7 +794,7 @@ function useRows(props: BarChartProps, label: string) {
     const lanes: Lane[] = series.map((item, at) => ({
       key: item.key,
       label: item.label,
-      color: item.color ?? PALETTE[at % PALETTE.length]!,
+      color: item.color ?? SERIES_HUES[at % SERIES_HUES.length]!,
     }))
     const shape = layout ?? 'stacked'
     return {
@@ -824,6 +825,7 @@ export function BarChart(props: BarChartProps) {
     showAverage = true,
     height = 176,
     formatValue = DEFAULT_FORMAT_VALUE,
+    surface = 'plain',
   } = props
   const { rows: data, lanes, layout } = useRows(props, label)
   const multi = lanes[0]?.color !== null
@@ -832,8 +834,6 @@ export function BarChart(props: BarChartProps) {
   const plot = useRef<HTMLDivElement>(null)
   const inView = useInView(figure, { once: true, amount: 0.35 })
   const titleId = useId()
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `bc${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const count = Math.max(data.length, 1),
     last = data.length - 1
   const average = data.length ? data.reduce((sum, item) => sum + item.value, 0) / data.length : 0
@@ -922,7 +922,6 @@ export function BarChart(props: BarChartProps) {
   const scaleFloor = useMotionValue(floor)
   const scale = useMemo<Scale>(() => ({ top: scaleTop, floor: scaleFloor }), [scaleTop, scaleFloor])
   const mean = useMotionValue(0)
-  const cursor = useMotionValue(0)
   const drift = useMotionValue(0)
   const frame = useMemo(() => ({ width, unit: unitShare, drift }), [width, unitShare, drift])
   // Read by the bars that leave in this change, before their exit starts on the next frame.
@@ -994,25 +993,6 @@ export function BarChart(props: BarChartProps) {
     return soon(() => animate(mean, average, first ? { ...settle, delay: 0.12 } : settle))
   }, [average, inView, mean, reduced])
 
-  // The cursor appears on the first scrubbed bar and glides between the ones after it.
-  const wasScrubbing = useRef(false)
-  useEffect(() => {
-    if (index === null) {
-      wasScrubbing.current = false
-      return
-    }
-    const place = last - index
-    if (reduced || !wasScrubbing.current) cursor.jump(place)
-    wasScrubbing.current = true
-    if (reduced) return
-    const controls = animate(cursor, place, glide)
-    return () => controls.stop()
-  }, [cursor, index, last, reduced])
-
-  const cursorX = useTransform(() => Math.round(centerOf(frame, cursor.get())) + 0.5)
-  // The scrubbed bar stands in a soft column of light as wide as its slot.
-  const beamWidth = useTransform(() => frame.width.get() * frame.unit.get())
-  const beamX = useTransform(() => centerOf(frame, cursor.get()) - beamWidth.get() / 2)
   const meanY = useTransform(() => Math.round(yOf(scale, height, mean.get())) + 0.5)
   const zeroY = useTransform(() => Math.round(yOf(scale, height, 0)) + 0.5)
   const meanText = useTransform(() => `Avg ${formatValue(Math.round(mean.get()))}`)
@@ -1077,10 +1057,23 @@ export function BarChart(props: BarChartProps) {
   )
   const summary = `${label}, ${period}. ${averageLabel} ${formatValue(Math.round(average))}${suffix}.${highest ? ` Highest ${highest.label}, ${formatValue(highest.value)}${suffix}.` : ''}${lowest && lowest !== highest ? ` Lowest ${lowest.label}, ${formatValue(lowest.value)}${suffix}.` : ''}`
   const shown = inView || reduced
+  const ramp = useMemo(() => rampDomain(data.map((item) => item.value)), [data])
+  // A number goes in every tile or in none, so a range never shows only some of its values.
+  const labelled =
+    !multi &&
+    labelsFit(
+      data.map((item) => formatValue(item.value)),
+      barWidth(plotWidth / count),
+    )
   const avoid = showAverage ? meanY : null
 
   return (
-    <figure ref={figure} className="m-0 grid min-w-0 gap-5 text-ink" aria-labelledby={titleId}>
+    <figure
+      ref={figure}
+      className={cn('m-0 grid min-w-0 gap-5 text-ink', surface === 'flood' && FLOOD_CARD)}
+      style={surface === 'flood' ? floodStyle(rampShare(shownValue, ramp)) : undefined}
+      aria-labelledby={titleId}
+    >
       <figcaption id={titleId} className="sr-only">
         {label}, {period}
       </figcaption>
@@ -1088,7 +1081,7 @@ export function BarChart(props: BarChartProps) {
         <span className="block min-h-[calc(1em*var(--leading-body))] text-sm leading-body text-ink-2">
           <Swap text={scrubbing ? valueLabel : averageLabel} direction={1} reduced={reduced} />
         </span>
-        <span className="flex min-w-0 items-baseline gap-[6px] font-display text-3xl leading-display font-medium tracking-display tabular-nums">
+        <span className="flex min-w-0 items-baseline gap-[6px] font-display text-4xl leading-display font-semibold tracking-display tabular-nums">
           <Roll
             text={formatValue(scrubbing ? data[index]!.value : Math.round(average))}
             direction={trend.valueWay}
@@ -1112,7 +1105,7 @@ export function BarChart(props: BarChartProps) {
             {lanes.map((lane, at) => (
               <span key={lane.key} className="inline-flex min-w-0 items-baseline gap-[6px]">
                 <span
-                  className="size-2 flex-none -translate-y-px self-center rounded-full"
+                  className="size-2 flex-none -translate-y-px self-center rounded-mark"
                   style={{ backgroundColor: lane.color ?? undefined }}
                 />
                 <span className="truncate text-ink-2">{lane.label}</span>
@@ -1134,7 +1127,6 @@ export function BarChart(props: BarChartProps) {
         className="relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)_52px] grid-rows-[auto_26px]"
         data-scrubbing={scrubbing || undefined}
       >
-        <AmbientLight hues={lanes.map((lane) => lane.color ?? 'var(--accent)')} className="-z-1" />
         <div ref={plot} className="relative min-w-0 [grid-area:1/1]" style={{ height }}>
           <svg
             className="block overflow-hidden"
@@ -1143,70 +1135,31 @@ export function BarChart(props: BarChartProps) {
             role="img"
             aria-label={summary}
           >
-            {/* Aurora: one pillar of light per series and direction, full at the data end and faint at zero. Stacked parts fade less, so each part stays legible. */}
-            <defs>
-              {lanes.flatMap((lane, at) => {
-                const color = lane.color ?? 'var(--accent)'
-                const faint = `color-mix(in oklab, ${color} ${layout === 'stacked' && lanes.length > 1 ? 50 : 22}%, transparent)`
-                return [
-                  <SweepGradient
-                    key={`u${lane.key}`}
-                    id={`${uid}-${at}-up`}
-                    vertical
-                    stops={[color, faint]}
-                  />,
-                  <SweepGradient
-                    key={`d${lane.key}`}
-                    id={`${uid}-${at}-down`}
-                    vertical
-                    stops={[faint, color]}
-                  />,
-                ]
-              })}
-              <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0"
-                  stopColor={multi ? 'var(--ink)' : 'var(--accent)'}
-                  stopOpacity={0}
-                />
-                <stop
-                  offset="1"
-                  stopColor={multi ? 'var(--ink)' : 'var(--accent)'}
-                  stopOpacity={multi ? 0.08 : 0.14}
-                />
-              </linearGradient>
-            </defs>
             <AnimatePresence initial={false}>
               {ticks.map((value) => (
                 <Gridline key={value} value={value} scale={scale} height={height} />
               ))}
             </AnimatePresence>
-            <motion.rect
-              x={beamX}
-              y={0}
-              width={beamWidth}
-              height={height}
-              fill={`url(#${uid}-beam)`}
-              initial={false}
-              animate={{ opacity: scrubbing ? 1 : 0 }}
-              transition={reduced ? { duration: 0 } : fadeFast}
-            />
-            <motion.line
-              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
-              x1={cursorX}
-              x2={cursorX}
-              y1={TOP}
-              y2={height}
-              initial={false}
-              animate={{ opacity: scrubbing ? 1 : 0 }}
-              transition={reduced ? { duration: 0 } : fadeFast}
-            />
+            {/* The average runs behind the tiles, so it never crosses a number. */}
+            {showAverage && (
+              <motion.line
+                className="stroke-ink-2 stroke-1 [shape-rendering:crispEdges] [stroke-dasharray:3_3]"
+                x1={0}
+                x2="100%"
+                y1={meanY}
+                y2={meanY}
+                initial={false}
+                animate={{ opacity: shown ? 1 : 0 }}
+                transition={
+                  reduced ? { duration: 0 } : { duration: duration.standard, delay: 0.12 }
+                }
+              />
+            )}
             <AnimatePresence initial={false}>
               {data.map((item, at) => (
                 <Bar
                   key={`${item.key}:${lanes.length}`}
                   id={item.key}
-                  uid={uid}
                   place={last - at}
                   parts={item.parts}
                   lanes={lanes}
@@ -1220,29 +1173,19 @@ export function BarChart(props: BarChartProps) {
                   scale={scale}
                   height={height}
                   reduced={reduced}
+                  color={rampColor(rampShare(item.value, ramp))}
+                  text={labelled ? formatValue(item.value) : null}
                 />
               ))}
             </AnimatePresence>
-            {/* The zero line: the foot of the plot, or its middle when some values are negative. */}
-            <motion.line
-              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
-              x1={0}
-              x2="100%"
-              y1={zeroY}
-              y2={zeroY}
-            />
-            {showAverage && (
+            {/* Tiles stand on the foot of the plot; a zero line marks where they part ways. */}
+            {diverging && (
               <motion.line
-                className="stroke-ink-2 stroke-1 [shape-rendering:crispEdges] [stroke-dasharray:3_3]"
+                className="stroke-ink-2 stroke-1 [shape-rendering:crispEdges]"
                 x1={0}
                 x2="100%"
-                y1={meanY}
-                y2={meanY}
-                initial={false}
-                animate={{ opacity: shown ? 1 : 0 }}
-                transition={
-                  reduced ? { duration: 0 } : { duration: duration.standard, delay: 0.12 }
-                }
+                y1={zeroY}
+                y2={zeroY}
               />
             )}
           </svg>

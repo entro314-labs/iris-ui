@@ -74,14 +74,16 @@ h(BarChart, {
 | `showAverage`   | `boolean`                                                             | `true`            | Draws the average as a dashed reference line.                                                                                                                                                                                               |
 | `height`        | `number`                                                              | `176`             | Plot height in pixels; width follows the container.                                                                                                                                                                                         |
 | `formatValue`   | `(value: number) => string`                                           | grouped number    | Formats values and ticks.                                                                                                                                                                                                                   |
+| `surface`       | `'plain' \| 'flood'`                                                  | `'plain'`         | `flood` makes the chart a card of its own, in the ramp colour of the value being read, with the data in white. It brings its own padding and radius, so do not wrap it in a `Card`.                                                         |
 
 ## Notes
 
 - Keyboard: the plot is a slider. Arrow keys move between bars, Page Up/Down jump up to seven, Home/End go to the ends, Escape returns to the average.
 - Accessibility: exposed as an image with a summary (average, highest, lowest), plus a visually hidden table of every value; range changes are announced politely.
-- Style: Aurora (see `@/lib/aurora`): each bar is a pillar of light, full in its colour at the data end and fading toward the zero line (downward for negative bars), with a bright cap across its end. The scrubbed bar brightens and stands in a soft column of light while the rest step back, and a faint wash of the chart's hues lights the plot from below.
+- Style: Tiles (see `@/lib/tiles`): each bar is a solid block with soft corners. A single measure takes its colour from its value, along the ramp from the lowest bar (`--ramp-low`) to the highest (`--ramp-high`), and wears its number when every bar has room for one; the scrubbed bar turns to ink. With `series`, each part keeps its series colour and the other bars step back while one is scrubbed. The average runs behind the bars.
+- `surface: 'flood'` puts the data in white on a card that takes the colour of the value being read: the average at rest, the scrubbed bar otherwise.
 - Motion: bars grow in on view and morph between ranges; when the data moves along by whole bars (a live window), the bars that stay glide over and the oldest slides out while the newest grows in. Reduced motion shows every change at once.
 - With `series`, a legend under the headline shows each series' average, or its value in the scrubbed bar, and the hidden table has a column per series (plus the total when stacked).
 - A scrubbed bar keeps its readout while a live window moves under it. Only a change of `period` is announced to screen readers, so a refreshing window stays quiet.
 - The value axis is fixed at four rows or fewer on 1/2/3/5 steps, so gridlines stay put across ranges.
-- Reads `--accent`, `--series-1` to `--series-4`, `--surface`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`.
+- Reads `--ramp-low`, `--ramp-mid`, `--ramp-high`, `--on-ramp`, `--series-1` to `--series-4`, `--surface`, `--ink`, `--line`, `--line-strong`, `--ink-2` and `--ink-3`; `flood` also reads `--flood-low`, `--flood-mid`, `--flood-high` and `--on-flood`.
