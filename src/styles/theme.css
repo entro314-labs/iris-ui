@@ -49,6 +49,14 @@
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
   --color-series-4: var(--series-4);
+  --color-ramp-low: var(--ramp-low);
+  --color-ramp-mid: var(--ramp-mid);
+  --color-ramp-high: var(--ramp-high);
+  --color-on-ramp: var(--on-ramp);
+  --color-flood-low: var(--flood-low);
+  --color-flood-mid: var(--flood-mid);
+  --color-flood-high: var(--flood-high);
+  --color-on-flood: var(--on-flood);
   --color-syntax-string: var(--syntax-string);
   --color-syntax-number: var(--syntax-number);
   --color-syntax-keyword: var(--syntax-keyword);

@@ -71,6 +71,16 @@
       "meta": { "kind": "lib" }
     },
     {
+      "name": "tiles",
+      "type": "registry:lib",
+      "title": "Tiles",
+      "description": "The drawing pieces of the chart style: soft-cornered blocks, the ramp that colours a value, and the flood surface that turns a chart into a coloured card.",
+      "categories": ["foundation"],
+      "registryDependencies": [],
+      "files": [{ "path": "src/lib/tiles.tsx", "type": "registry:lib" }],
+      "meta": { "kind": "lib", "status": "new" }
+    },
+    {
       "name": "aurora",
       "type": "registry:lib",
       "title": "Aurora",

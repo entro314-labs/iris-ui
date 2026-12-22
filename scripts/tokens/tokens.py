@@ -59,6 +59,15 @@ colors = [
  C("series-2", "#7128a5", "#9c37be", "Chart series 2. The four series are a validated set: every pair clears CVD ΔE 9."),
  C("series-3", "#e58f00", "#e66e00", "Chart series 3."),
  C("series-4", "#009e84", "#00a861", "Chart series 4."),
+ # chart ramp: a single measure takes its colour from its value
+ C("ramp-low", "oklch(0.55 0.2 257)", "oklch(0.74 0.14 250)", "Cool end of the chart ramp. A tile or area takes its colour from its value: `ramp-low` through `ramp-mid` to `ramp-high`, mixed in oklch. Text on it: `on-ramp`."),
+ C("ramp-mid", "oklch(0.47 0.22 302)", "oklch(0.7 0.17 308)", "Middle of the chart ramp."),
+ C("ramp-high", "oklch(0.56 0.19 38)", "oklch(0.78 0.15 55)", "Warm end of the chart ramp."),
+ C("on-ramp", "#ffffff", "{page}", "Text on any colour of the chart ramp: white in light, `page` in dark where the ramp is lighter (4.9:1 or better along its whole length)."),
+ C("flood-low", "oklch(0.49 0.19 257)", None, "Card colour of a chart on the `flood` surface when the value being read is low. The same in both themes. Text on it: `on-flood`."),
+ C("flood-mid", "oklch(0.42 0.21 302)", None, "Card colour of a flood chart at a middle value."),
+ C("flood-high", "oklch(0.5 0.17 38)", None, "Card colour of a flood chart at a high value."),
+ C("on-flood", "#ffffff", None, "Text and data on a flood chart (6.3:1 or better along the whole ramp, 4.5:1 on its resting tiles)."),
  # code syntax (CodeBlock and anything that colours source text); comments use `ink-3`, punctuation `ink-2`
  C("syntax-string", "oklch(46% .13 150)", "oklch(77% .15 150)", "Strings in highlighted code."),
  C("syntax-number", "oklch(50% .14 55)", "oklch(80% .14 75)", "Numbers and literals in highlighted code."),
