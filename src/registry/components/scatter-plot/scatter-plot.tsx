@@ -4,8 +4,9 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import { AURORA_HUES, AmbientLight, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, SERIES_HUES, floodStyle, rampColor, rampDomain, rampShare } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface ScatterPoint {
@@ -15,7 +16,10 @@ export interface ScatterPoint {
   label: string
   x: number
   y: number
-  /** A third measure drawn as the point's area, which makes the plot a bubble chart. */
+  /**
+   * A third measure drawn as the point's area, which makes the plot a bubble chart. Without
+   * `series` it colours the bubble too, along the chart ramp.
+   */
   size?: number
   /** The key of the series the point belongs to. */
   series?: string
@@ -75,15 +79,16 @@ export interface ScatterPlotProps {
   height?: number
   locale?: string
   labels?: Partial<ScatterPlotLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   className?: string
 }
 
 const { spring, duration, ease, stagger } = motionTokens
 const PAD = { top: 24, right: 16, bottom: 34, left: 48 }
-const PALETTE = [...AURORA_HUES, 'var(--series-3)']
 const MIN_R = 4,
   MAX_R = 26,
-  DOT_R = 5
+  DOT_R = 6
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 const subscribeNothing = () => () => {}
@@ -149,13 +154,12 @@ export function ScatterPlot({
   height = 320,
   locale = 'en-US',
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: ScatterPlotProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const reduced = useReducedMotionSafe()
   const id = useId()
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `sc${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -187,14 +191,11 @@ export function ScatterPlot({
   const valid = points.filter(
     (p) => Number.isFinite(p.x) && Number.isFinite(p.y) && (!log || p.x > 0),
   )
-  const colorOf = useMemo(() => {
-    const map = new Map(
-      (series ?? []).map((s, at) => [s.key, s.color ?? PALETTE[at % PALETTE.length]!]),
-    )
-    return (point: ScatterPoint) => (point.series && map.get(point.series)) || PALETTE[0]!
-  }, [series])
   const sizes = valid.flatMap((p) => (p.size !== undefined && p.size > 0 ? [p.size] : []))
   const maxSize = Math.max(0, ...sizes)
+  const flood = surface === 'flood'
+  const grouped = !!series?.length
+  const hueOf = (at: number) => series?.[at]?.color ?? SERIES_HUES[at % SERIES_HUES.length]!
   // Area, not radius, follows the size, so a bubble twice the value looks twice as big.
   const radiusOf = (point: ScatterPoint) =>
     sizes.length && point.size !== undefined && maxSize > 0
@@ -242,6 +243,36 @@ export function ScatterPlot({
   const qx = quadrants?.x === 'median' ? median(valid.map((p) => p.x)) : quadrants?.x
   const qy = quadrants?.y === 'median' ? median(valid.map((p) => p.y)) : quadrants?.y
 
+  // A quadrant's name stands in its outer corner, or in the first of its other corners clear of points.
+  const cornerOf = (name: string, at: number) => {
+    const left = at % 2 === 0,
+      top = at < 2
+    const x0 = left || qx === undefined ? PAD.left : tx(qx),
+      x1 = left && qx !== undefined ? tx(qx) : PAD.left + innerW
+    const y0 = top || qy === undefined ? PAD.top : ty(qy),
+      y1 = top && qy !== undefined ? ty(qy) : PAD.top + innerH
+    const w = name.length * 9
+    const corners = [
+      { left, top },
+      { left, top: !top },
+      { left: !left, top },
+      { left: !left, top: !top },
+    ].map((corner) => ({
+      x: corner.left ? x0 + 8 : x1 - 8,
+      y: corner.top ? y0 + 14 : y1 - 8,
+      left: corner.left,
+    }))
+    const clear = corners.find((corner) => {
+      const from = corner.left ? corner.x : corner.x - w
+      return valid.every((p) => {
+        const dx = tx(p.x) - clamp(tx(p.x), from, from + w),
+          dy = ty(p.y) - clamp(ty(p.y), corner.y - 10, corner.y)
+        return Math.hypot(dx, dy) > radiusOf(p) + 2
+      })
+    })
+    return clear ?? corners[0]!
+  }
+
   // The points named beside them: the biggest bubbles, or the points furthest from the middle.
   const named = useMemo(() => {
     if (labelPoints <= 0) return new Set<string>()
@@ -263,6 +294,17 @@ export function ScatterPlot({
   const ordered = useMemo(() => valid.toSorted((a, b) => a.x - b.x || a.y - b.y), [valid])
   const [active, setActive] = useState<string | null>(null)
   const current = active ? valid.find((p) => p.key === active) : undefined
+  // The flood surface follows the size of the point being read, or its y without sizes; at rest, the average.
+  const readValues = sizes.length ? sizes : valid.map((p) => p.y)
+  const shownValue =
+    (sizes.length ? current?.size : current?.y) ??
+    readValues.reduce((sum, value) => sum + value, 0) / Math.max(1, readValues.length)
+  const ramp = rampDomain(readValues)
+  // A group's colour names it. Bubbles without groups take the colour of their size instead.
+  const colorOf = (point: ScatterPoint) =>
+    !grouped && sizes.length && point.size !== undefined
+      ? rampColor(rampShare(point.size, ramp))
+      : hueOf(Math.max(0, series?.findIndex((s) => s.key === point.series) ?? 0))
   const [drag, setDrag] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
   const local = (event: PointerEvent<HTMLDivElement>) => {
     const rect = plotRef.current?.getBoundingClientRect()
@@ -359,7 +401,12 @@ export function ScatterPlot({
   return (
     <figure
       ref={rootRef}
-      className={cn('m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(rampShare(shownValue, ramp)) : undefined}
       aria-labelledby={`${id}-t`}
     >
       <figcaption id={`${id}-t`} className="sr-only">
@@ -374,26 +421,26 @@ export function ScatterPlot({
             series.length > 1 &&
             series.map((s, at) => (
               <span key={s.key} className="inline-flex items-center gap-1.5">
-                <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: s.color ?? PALETTE[at % PALETTE.length] }}
-                />
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: hueOf(at) }} />
                 {s.label}
               </span>
             ))}
           {sizes.length > 0 && sizeLabel && (
             <span className="inline-flex items-center gap-2">
               {sizeLabel}
-              <svg width={MAX_R * 2 + 4} height={MAX_R + 4} className="overflow-visible">
-                {[0.15, 0.5, 1].map((f) => {
+              <svg width={62} height={MAX_R} className="overflow-visible">
+                {[0.15, 0.5, 1].map((f, at) => {
                   const r = Math.max(MIN_R, Math.sqrt(f) * MAX_R) / 2
                   return (
                     <circle
                       key={f}
-                      cx={MAX_R + 2}
-                      cy={MAX_R + 2 - r}
+                      cx={[5, 23, 49][at]}
+                      cy={MAX_R / 2}
                       r={r}
-                      className="fill-none stroke-ink-3 stroke-1"
+                      className={cn(grouped && 'fill-ink-3')}
+                      style={
+                        grouped ? undefined : { fill: rampColor(rampShare(f * maxSize, ramp)) }
+                      }
                     />
                   )
                 })}
@@ -405,7 +452,6 @@ export function ScatterPlot({
       ) : null}
 
       <div className="relative isolate min-w-0">
-        <AmbientLight hues={[...new Set(valid.map(colorOf))]} className="-z-1" />
         <div
           ref={plotRef}
           className={cn(
@@ -425,15 +471,6 @@ export function ScatterPlot({
         >
           <svg className="block" width="100%" height={height}>
             <defs>
-              <GlowFilter id={`${uid}-glow`} blur={7} />
-              {/* Each colour as an orb: bright at its core, thinning to its edge. */}
-              {[...new Set(valid.map(colorOf))].map((color, at) => (
-                <radialGradient key={color} id={`${uid}-orb${at}`}>
-                  <stop offset={0} style={{ stopColor: color }} stopOpacity={0.95} />
-                  <stop offset={0.55} style={{ stopColor: color }} stopOpacity={0.55} />
-                  <stop offset={1} style={{ stopColor: color }} stopOpacity={0.14} />
-                </radialGradient>
-              ))}
               <clipPath id={`${id}-clip`}>
                 {/* Wide enough that a bubble at the edge of the domain is never cut. */}
                 <rect
@@ -499,7 +536,7 @@ export function ScatterPlot({
               className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
             />
             <g clipPath={`url(#${id}-clip)`}>
-              {/* Quadrant lines and their names, in the corners they name. */}
+              {/* Quadrant lines; the names stand over the guides, cased in the surface colour. */}
               {qx !== undefined && (
                 <line
                   x1={tx(qx)}
@@ -518,17 +555,6 @@ export function ScatterPlot({
                   className="stroke-ink-3 stroke-1 [stroke-dasharray:4_4]"
                 />
               )}
-              {quadrants?.labels?.map((name, at) => (
-                <text
-                  key={name}
-                  x={at % 2 ? PAD.left + innerW - 8 : PAD.left + 8}
-                  y={at < 2 ? PAD.top + 14 : PAD.top + innerH - 8}
-                  textAnchor={at % 2 ? 'end' : 'start'}
-                  className="fill-ink-3 text-[length:var(--text-xs)] font-medium tracking-wide uppercase"
-                >
-                  {name}
-                </text>
-              ))}
               {current && (
                 <g className="pointer-events-none">
                   <line
@@ -536,55 +562,55 @@ export function ScatterPlot({
                     x2={tx(current.x)}
                     y1={ty(current.y)}
                     y2={PAD.top + innerH}
-                    className="stroke-ink-2 stroke-1 [stroke-dasharray:2_3]"
+                    className="stroke-ink stroke-[1.5] [stroke-dasharray:3_3]"
                   />
                   <line
                     x1={PAD.left}
                     x2={tx(current.x)}
                     y1={ty(current.y)}
                     y2={ty(current.y)}
-                    className="stroke-ink-2 stroke-1 [stroke-dasharray:2_3]"
+                    className="stroke-ink stroke-[1.5] [stroke-dasharray:3_3]"
                   />
                 </g>
               )}
-              {/* A glow under the points, so clusters gather light where points crowd. */}
-              <g filter={`url(#${uid}-glow)`} opacity={shown ? 0.45 : 0}>
-                {valid.map((p) => (
-                  <motion.circle
-                    key={p.key}
-                    style={{ fill: colorOf(p) }}
-                    initial={false}
-                    animate={{ cx: tx(p.x), cy: ty(p.y), r: radiusOf(p) * 1.25 }}
-                    transition={reduced ? { duration: 0 } : spring.smooth}
-                  />
-                ))}
-              </g>
-              {/* Largest first, so small points stay on top of big bubbles. */}
+              {quadrants?.labels?.map((name, at) => {
+                const corner = cornerOf(name, at)
+                return (
+                  <text
+                    key={name}
+                    x={corner.x}
+                    y={corner.y}
+                    textAnchor={corner.left ? 'start' : 'end'}
+                    className="fill-ink-3 stroke-surface stroke-4 text-[length:var(--text-xs)] font-medium tracking-wide uppercase [paint-order:stroke]"
+                  >
+                    {name}
+                  </text>
+                )
+              })}
+              {/* Largest first, so small points stay on top of big bubbles, each cut out by a 2px ring of the surface. */}
               {valid
                 .toSorted((a, b) => radiusOf(b) - radiusOf(a))
                 .map((p) => {
-                  const color = colorOf(p)
                   const on = current?.key === p.key
                   const dim = current !== undefined && !on
-                  const orb = [...new Set(valid.map(colorOf))].indexOf(color)
+                  const color = on ? 'var(--ink)' : colorOf(p)
                   return (
                     <motion.circle
                       key={p.key}
-                      fill={`url(#${uid}-orb${orb})`}
+                      className="stroke-surface stroke-4 [paint-order:stroke]"
                       style={{
-                        stroke: `color-mix(in oklab, ${color} ${on ? 100 : 60}%, transparent)`,
+                        fill: color,
                         originX: '50%',
                         originY: '50%',
                         transformBox: 'fill-box',
                       }}
-                      strokeWidth={on ? 2 : 1}
                       initial={{ cx: tx(p.x), cy: ty(p.y), r: radiusOf(p), scale: 0, opacity: 0 }}
                       animate={{
                         cx: tx(p.x),
                         cy: ty(p.y),
                         r: radiusOf(p),
                         scale: shown ? (on ? 1.15 : 1) : 0,
-                        opacity: shown ? (dim ? 0.35 : 1) : 0,
+                        opacity: shown ? (dim && grouped ? 0.35 : 1) : 0,
                       }}
                       transition={pointTransition(ordered.indexOf(p))}
                     />

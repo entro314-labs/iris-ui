@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=460 -->
+<!-- @dsCard group="Charts" height=830 -->
 <!doctype html>
 <html>
   <head>
@@ -33,6 +33,16 @@
         align-items: flex-end;
         gap: 16px;
         flex-wrap: wrap;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        max-width: 912px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
       .ax-title {
         font: 500 var(--text-sm)/1.4 var(--font-body);
@@ -130,6 +140,21 @@
         ['90D', 90],
         ['1Y', 365],
       ]
+      function Chart(props) {
+        return h(
+          A.BrushChart,
+          Object.assign(
+            {
+              data: data,
+              label: 'MyRoomie daily active users',
+              unit: 'users',
+              annotations: annotations,
+              height: 220,
+            },
+            props,
+          ),
+        )
+      }
       function Demo() {
         var r = useState([end - 89 * DAY, end]),
           range = r[0],
@@ -167,18 +192,22 @@
               }),
             ),
           ),
-          h(A.BrushChart, {
-            data: data,
-            label: 'MyRoomie daily active users',
-            unit: 'users',
-            annotations: annotations,
-            range: range,
-            onRangeChange: setRange,
-            height: 220,
-          }),
+          h(Chart, { range: range, onRangeChange: setRange }),
         )
       }
-      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(Demo),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+            h(Chart, { surface: 'flood', defaultRange: [end - 89 * DAY, end] }),
+          ),
+        ),
+      )
     </script>
   </body>
 </html>

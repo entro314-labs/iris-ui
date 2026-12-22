@@ -11,8 +11,19 @@ import {
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import { AURORA_HUES, AmbientLight, GlowFilter, GLOW_OPACITY } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  SERIES_HUES,
+  TILE_GAP,
+  TILE_RADIUS,
+  floodStyle,
+  labelsFit,
+  rampDomain,
+  rampShare,
+  tileRadius,
+} from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface SankeyNode {
@@ -71,20 +82,25 @@ export interface SankeyProps {
   unit?: string
   /** Plot height in pixels. The width follows the container. */
   height?: number
-  /** Draws what leaves a node without going on as a band that fades out, with its count. */
+  /** Draws what leaves a node without going on as a short stub that ends there, with its count. */
   showExits?: boolean
   locale?: string
   formatValue?: (value: number) => string
   labels?: Partial<SankeyLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   className?: string
 }
 
 const { spring, duration, ease, stagger } = motionTokens
-const NODE_WIDTH = 10,
+const NODE_WIDTH = 20,
   NODE_GAP = 14,
-  LABEL_ROOM = 132,
-  EXIT_SPAN = 0.42
-const PALETTE = [...AURORA_HUES, 'var(--series-3)']
+  LABEL_ROOM = 136,
+  // How far an exit runs from its node, as a share of the way to the next column.
+  EXIT_SPAN = 0.36,
+  // Where a node's name starts, past the node, and how far apart it and an exit's count must stand.
+  LABEL_INSET = 12,
+  LABEL_LINE = 18
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 const subscribeNothing = () => () => {}
@@ -196,7 +212,7 @@ function layout(nodes: SankeyNode[], links: SankeyLink[], width: number, height:
       node.h = Math.max(1, node.value * k)
       node.y = y
       y += node.h + NODE_GAP
-      node.color ||= PALETTE[rank % PALETTE.length]!
+      node.color ||= SERIES_HUES[rank % SERIES_HUES.length]!
     })
   })
   const center = (node: LaidNode) => node.y + node.h / 2
@@ -271,6 +287,12 @@ function bandPath(x0: number, y0: number, x1: number, y1: number, w: number) {
   return `M${f(x0)} ${f(y0)}C${f(m)} ${f(y0)} ${f(m)} ${f(y1)} ${f(x1)} ${f(y1)}L${f(x1)} ${f(y1 + w)}C${f(m)} ${f(y1 + w)} ${f(m)} ${f(y0 + w)} ${f(x0)} ${f(y0 + w)}Z`
 }
 
+/** An exit as a block that is square where it leaves its node and has soft corners where it ends. */
+function exitPath(x: number, y: number, w: number, h: number) {
+  const r = tileRadius(w, h)
+  return `M${x} ${y}H${x + w - r}a${r} ${r} 0 0 1 ${r} ${r}V${y + h - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x}Z`
+}
+
 interface Tip {
   key: string
   primary: string
@@ -287,6 +309,7 @@ export function Sankey({
   locale = 'en-US',
   formatValue,
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: SankeyProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
@@ -380,10 +403,12 @@ export function Sankey({
     primary: `${format(link.value)}${suffix}`,
     secondary: `${labels.link(link.source.label, link.target.label)} · ${labels.shareOf(percent.format(link.value / Math.max(1, link.source.value)), link.source.label)}`,
   })
-  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse') return
     const target =
-      event.target instanceof Element ? event.target.closest<SVGElement>('[data-kind]') : null
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement | SVGElement>('[data-kind]')
+        : null
     const box = rootRef.current?.getBoundingClientRect()
     if (!target || !box) {
       setActive(null)
@@ -463,9 +488,26 @@ export function Sankey({
   const readout = cursor ? diagram.nodes.find((n) => n.id === cursor) : undefined
   const readingOrder = diagram.nodes.toSorted((a, b) => a.column - b.column || a.y - b.y)
 
+  // A traced path is drawn over the ribbons that step back.
+  const ribbons = traced
+    ? diagram.links.toSorted((a, b) => Number(isLit(a.key)) - Number(isLit(b.key)))
+    : diagram.links
+  // The flood surface takes the colour of the node or link being read, or of the average node.
+  const flood = surface === 'flood'
+  const nodeValues = diagram.nodes.map((node) => node.value)
+  const shownValue =
+    (active?.kind === 'link'
+      ? diagram.links.find((link) => link.key === active.key)
+      : diagram.nodes.find((node) => node.id === active?.key)
+    )?.value ?? nodeValues.reduce((sum, value) => sum + value, 0) / Math.max(1, nodeValues.length)
+  const ramp = rampDomain([...nodeValues, ...diagram.links.map((link) => link.value)])
+
   return (
-    <div ref={rootRef} className={cn('relative isolate grid min-w-0 text-ink', className)}>
-      <AmbientLight hues={AURORA_HUES} className="-z-1" />
+    <div
+      ref={rootRef}
+      className={cn('relative isolate grid min-w-0 text-ink', flood && FLOOD_CARD, className)}
+      style={flood ? floodStyle(rampShare(shownValue, ramp)) : undefined}
+    >
       <div
         ref={plotRef}
         // One tab stop that reads the nodes in turn, as the other Iris charts' scrubbers do.
@@ -491,43 +533,19 @@ export function Sankey({
             if (first) focusNode(first)
           }
         }}
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => {
+          setActive(null)
+          setTip(null)
+        }}
         onBlur={() => {
           setCursor(null)
           setActive(null)
           setTip(null)
         }}
       >
-        <svg
-          className="block overflow-visible"
-          width="100%"
-          height={height}
-          aria-hidden="true"
-          onPointerMove={onPointerMove}
-          onPointerLeave={() => {
-            setActive(null)
-            setTip(null)
-          }}
-        >
+        <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
           <defs>
-            <GlowFilter id={`${id}-glow`} blur={8} />
-            {diagram.links.map((link, at) => (
-              <linearGradient
-                key={link.key}
-                id={`${id}-g-${at}`}
-                gradientUnits="userSpaceOnUse"
-                x1={link.source.x + NODE_WIDTH}
-                x2={link.target.x}
-              >
-                <stop offset="0%" stopColor={link.source.color} />
-                <stop offset="100%" stopColor={link.target.color} />
-              </linearGradient>
-            ))}
-            {diagram.nodes.map((node, at) => (
-              <linearGradient key={node.id} id={`${id}-x-${at}`} x1="0" x2="1">
-                <stop offset="0%" stopColor={node.color} stopOpacity={0.32} />
-                <stop offset="100%" stopColor={node.color} stopOpacity={0} />
-              </linearGradient>
-            ))}
             {/* The flow sweeps in from the left the first time the chart is seen. */}
             <clipPath id={`${id}-reveal`}>
               <motion.rect
@@ -545,56 +563,12 @@ export function Sankey({
             </clipPath>
           </defs>
           <g clipPath={`url(#${id}-reveal)`}>
-            {/* Aurora: the flow glows beneath itself, brighter along a traced path. */}
-            <g
-              filter={`url(#${id}-glow)`}
-              opacity={traced ? GLOW_OPACITY : GLOW_OPACITY * 0.55}
-              aria-hidden="true"
-            >
-              {diagram.links.map((link, at) =>
-                isLit(link.key) ? (
-                  <path
-                    key={link.key}
-                    d={bandPath(
-                      link.source.x + NODE_WIDTH,
-                      link.sy,
-                      link.target.x,
-                      link.ty,
-                      link.width,
-                    )}
-                    fill={`url(#${id}-g-${at})`}
-                  />
-                ) : null,
-              )}
-            </g>
-            {diagram.links.map((link, at) => {
-              const d = bandPath(
-                link.source.x + NODE_WIDTH,
-                link.sy,
-                link.target.x,
-                link.ty,
-                link.width,
-              )
-              const lit = isLit(link.key)
-              return (
-                <motion.path
-                  key={link.key}
-                  data-kind="link"
-                  data-key={link.key}
-                  fill={`url(#${id}-g-${at})`}
-                  className="cursor-default transition-opacity duration-fast ease-standard motion-reduce:transition-none"
-                  initial={false}
-                  animate={{ d, opacity: lit ? (traced ? 0.72 : 0.42) : 0.08 }}
-                  transition={{ d: transitionFor(0), opacity: { duration: duration.fast } }}
-                />
-              )
-            })}
             {showExits &&
-              diagram.nodes.map((node, at) => {
+              diagram.nodes.map((node) => {
                 const exits = node.column < diagram.last ? node.inflow - node.outflow : 0
                 if (exits <= 0) return null
                 const h = exits * diagram.k,
-                  x = node.x + NODE_WIDTH,
+                  x = node.x + NODE_WIDTH + TILE_GAP,
                   y = node.y + node.h - h,
                   w = diagram.gapX * EXIT_SPAN
                 return (
@@ -602,40 +576,52 @@ export function Sankey({
                     key={`exit-${node.id}`}
                     data-kind="node"
                     data-key={node.id}
-                    fill={`url(#${id}-x-${at})`}
+                    className="fill-line"
                     initial={false}
                     animate={{
-                      d: `M${x} ${y}C${x + w * 0.6} ${y} ${x + w * 0.7} ${y + h * 0.35} ${x + w} ${y + h * 0.55}L${x + w} ${y + h}L${x} ${y + h}Z`,
-                      opacity: isLit(node.id) ? 1 : 0.2,
+                      d: exitPath(x, y, w, h),
+                      opacity: isLit(node.id) ? 1 : 0.35,
                     }}
                     transition={{ d: transitionFor(0), opacity: { duration: duration.fast } }}
                   />
                 )
               })}
+            {/* Ribbons cross, so at rest they are flat mixes of their source's colour that let each other show. A traced path is solid, cased in the surface colour. */}
+            {ribbons.map((link) => {
+              const d = bandPath(
+                link.source.x + NODE_WIDTH + TILE_GAP,
+                link.sy,
+                link.target.x - TILE_GAP,
+                link.ty,
+                link.width,
+              )
+              const lit = isLit(link.key)
+              const read = traced !== null && lit
+              return (
+                <motion.path
+                  key={link.key}
+                  data-kind="link"
+                  data-key={link.key}
+                  className={cn(
+                    'cursor-default stroke-surface [paint-order:stroke]',
+                    read ? 'stroke-2' : 'stroke-0',
+                  )}
+                  style={{ fill: link.source.color }}
+                  initial={false}
+                  animate={{ d, opacity: lit ? (read ? 1 : 0.4) : 0.12 }}
+                  transition={{ d: transitionFor(0), opacity: { duration: duration.fast } }}
+                />
+              )
+            })}
           </g>
           {diagram.nodes.map((node) => {
             const lit = isLit(node.id)
-            // Labels stand right of their node; the plot keeps room for the last column's.
-            const exits = node.column < diagram.last ? Math.max(0, node.inflow - node.outflow) : 0
             return (
               <g key={node.id} data-kind="node" data-key={node.id} className="cursor-default">
-                {/* A traced node glows behind itself. */}
-                {lit && traced && shown && (
-                  <rect
-                    x={node.x - 2}
-                    y={node.y}
-                    width={NODE_WIDTH + 4}
-                    height={node.h}
-                    rx={NODE_WIDTH / 2 + 2}
-                    style={{ fill: node.color }}
-                    filter={`url(#${id}-glow)`}
-                    opacity={GLOW_OPACITY}
-                  />
-                )}
                 <motion.rect
                   x={node.x}
                   width={NODE_WIDTH}
-                  rx={NODE_WIDTH / 2}
+                  rx={tileRadius(NODE_WIDTH * 2, node.h, TILE_RADIUS)}
                   style={{ fill: node.color }}
                   initial={{ y: node.y + node.h / 2, height: 0, opacity: 0 }}
                   animate={
@@ -654,43 +640,71 @@ export function Sankey({
                     y={node.y - 3}
                     width={NODE_WIDTH + 6}
                     height={node.h + 6}
-                    rx={5}
-                    className="fill-none stroke-ink stroke-[1.5]"
+                    rx={TILE_RADIUS + 1}
+                    className="fill-none stroke-ink stroke-2"
                   />
                 )}
-                <motion.text
-                  x={node.x + NODE_WIDTH + 8}
-                  // A halo in the surface colour keeps the label readable where it crosses a band.
-                  className="fill-ink stroke-surface stroke-[3px] text-xs font-medium [paint-order:stroke] [stroke-linejoin:round]"
-                  initial={false}
-                  animate={{ y: node.y + node.h / 2, opacity: shown ? (lit ? 1 : 0.4) : 0 }}
-                  transition={{
-                    y: transitionFor(node.column),
-                    opacity: {
-                      duration: duration.standard,
-                      delay: shown ? node.column * revealStep + 0.12 : 0,
-                    },
-                  }}
-                  dominantBaseline="middle"
-                >
-                  <tspan>{node.label}</tspan>
-                  <tspan className="fill-ink-3 font-normal tabular-nums" dx={6}>
-                    {format(node.value)}
-                  </tspan>
-                  {exits > 0 && node.h > 26 && (
-                    <tspan
-                      x={node.x + NODE_WIDTH + 8}
-                      dy="1.4em"
-                      className="fill-ink-3 font-normal tabular-nums"
-                    >
-                      {labels.left(format(exits))}
-                    </tspan>
-                  )}
-                </motion.text>
               </g>
             )
           })}
         </svg>
+        {/* Names stand right of their node on a chip of the surface, so they read over the ribbons; the plot keeps room for the last column's. What left is counted inside its exit. */}
+        {diagram.nodes.map((node) => {
+          const exits =
+            showExits && node.column < diagram.last ? Math.max(0, node.inflow - node.outflow) : 0
+          const exitHeight = exits * diagram.k
+          const left = labels.left(format(exits))
+          const counted =
+            exitHeight >= LABEL_LINE && labelsFit([left], diagram.gapX * EXIT_SPAN - LABEL_INSET)
+          const exitMiddle = node.y + node.h - exitHeight / 2
+          const middle = node.y + node.h / 2
+          const spot = {
+            x: node.x + NODE_WIDTH + LABEL_INSET,
+            opacity: shown ? (isLit(node.id) ? 1 : 0.4) : 0,
+          }
+          const transition = {
+            x: transitionFor(node.column),
+            y: transitionFor(node.column),
+            opacity: {
+              duration: duration.standard,
+              delay: shown ? node.column * revealStep + 0.12 : 0,
+            },
+          }
+          return (
+            <div
+              key={node.id}
+              data-kind="node"
+              data-key={node.id}
+              className="cursor-default text-xs leading-none whitespace-nowrap tabular-nums"
+              aria-hidden="true"
+            >
+              <motion.span
+                className="absolute top-0 left-0"
+                initial={false}
+                animate={{
+                  ...spot,
+                  y: counted ? Math.min(middle, exitMiddle - LABEL_LINE) : middle,
+                }}
+                transition={transition}
+              >
+                <span className="absolute left-0 -ml-1.5 flex -translate-y-1/2 gap-1.5 rounded-chip bg-surface px-1.5 py-1">
+                  <span className="font-medium text-ink">{node.label}</span>
+                  <span className="text-ink-3">{format(node.value)}</span>
+                </span>
+              </motion.span>
+              {counted && (
+                <motion.span
+                  className="absolute top-0 left-0"
+                  initial={false}
+                  animate={{ ...spot, y: exitMiddle }}
+                  transition={transition}
+                >
+                  <span className="absolute left-0 -translate-y-1/2 text-ink-2">{left}</span>
+                </motion.span>
+              )}
+            </div>
+          )
+        })}
       </div>
       <span id={`${id}-keys`} className="sr-only">
         {labels.keys}

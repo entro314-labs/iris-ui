@@ -20,8 +20,17 @@ import {
 } from 'react'
 import type { KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { AmbientLight, BeamGradient, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  RampGradient,
+  TILE_RADIUS,
+  floodStyle,
+  rampColor,
+  rampDomain,
+  rampShare,
+} from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface BrushChartDatum {
@@ -68,6 +77,8 @@ export interface BrushChartProps {
   /** Overview strip height in pixels. */
   overviewHeight?: number
   emptyLabel?: string
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -274,6 +285,7 @@ export function BrushChart({
   height = 240,
   overviewHeight = 52,
   emptyLabel = 'No data yet',
+  surface = 'plain',
   ref,
   className,
 }: BrushChartProps) {
@@ -408,35 +420,41 @@ export function BrushChart({
   const x = (t: number) => ((t - start) / span) * width
   const topNow = reduced ? scale.top : top
   const y = (value: number) => TOP + (1 - value / (topNow || 1)) * (plotH - TOP)
-  const line = width && !empty ? linePath(points, from, to, x, y, width) : ''
+  // How much of the raw values shows: all of it past about four pixels a point, none below about three.
+  const pxPerPoint = empty ? width : (width * (lastT - first)) / (points.length - 1) / span
+  const detail = clamp((pxPerPoint - 2.75) / 1.5, 0, 1)
+  // One line eases between the seven day average and the raw values as the window narrows.
+  const drawnValue = (index: number) =>
+    smooth[index]!.value + (points[index]!.value - smooth[index]!.value) * detail
+  const seen = points
+    .slice(from, to)
+    .map((point, at) => ({ t: point.t, value: drawnValue(from + at) }))
+  const line = width && !empty ? linePath(seen, 0, seen.length, x, y, width * 4) : ''
   const area = line
     ? `${line}L${x(points[to - 1]!.t).toFixed(1)},${plotH}L${x(points[from]!.t).toFixed(1)},${plotH}Z`
     : ''
-  const trend = width && !empty ? linePath(smooth, from, to, x, y, width * 4) : ''
-  const band = trend
-    ? `${linePath(
-        smooth.map((point) => ({ t: point.t, value: point.high })),
-        from,
-        to,
-        x,
-        y,
-        width * 4,
-      )}L${linePath(
-        smooth.map((point) => ({ t: point.t, value: point.low })),
-        from,
-        to,
-        x,
-        y,
-        width * 4,
-      )
-        .slice(1)
-        .split('L')
-        .toReversed()
-        .join('L')}Z`
-    : ''
-  // How much of the raw line shows: all of it past about four pixels a point, none below about three.
-  const pxPerPoint = empty ? width : (width * (lastT - first)) / (points.length - 1) / span
-  const detail = clamp((pxPerPoint - 2.75) / 1.5, 0, 1)
+  const band =
+    line && detail < 1
+      ? `${linePath(
+          smooth.map((point) => ({ t: point.t, value: point.high })),
+          from,
+          to,
+          x,
+          y,
+          width * 4,
+        )}L${linePath(
+          smooth.map((point) => ({ t: point.t, value: point.low })),
+          from,
+          to,
+          x,
+          y,
+          width * 4,
+        )
+          .slice(1)
+          .split('L')
+          .toReversed()
+          .join('L')}Z`
+      : ''
   const ticks =
     scale.top > 0
       ? Array.from({ length: Math.round(scale.top / scale.step) + 1 }, (_, index) =>
@@ -448,7 +466,7 @@ export function BrushChart({
   // Overview: the whole series, drawn once per width.
   const ox = (t: number) => ((t - first) / (lastT - first || 1)) * stripWidth
   const overview = useMemo(() => {
-    if (!stripWidth || empty) return { line: '', area: '', marks: [] }
+    if (!stripWidth || empty) return { area: '', marks: [], base: 0, rise: 0 }
     const max = niceTop(smooth.reduce((m, point) => Math.max(m, point.value), 0)).top || 1
     const oy = (value: number) => 4 + (1 - value / max) * (overviewHeight - 4)
     const path = linePath(smooth, 0, smooth.length, ox, oy, stripWidth * 4)
@@ -457,7 +475,9 @@ export function BrushChart({
       return { t: event.t, x: ox(event.t), y: oy(smooth[at]!.value) }
     })
     return {
-      line: path,
+      // Where a value stands in the strip: `base - value * rise`.
+      base: oy(0),
+      rise: oy(0) - oy(1),
       area: `${path}L${stripWidth},${overviewHeight}L0,${overviewHeight}Z`,
       marks,
     }
@@ -491,10 +511,7 @@ export function BrushChart({
     return clamp(t - points[at - 1]!.t < points[at]!.t - t ? at - 1 : at, Math.max(0, from), to - 1)
   }
   const cx = index === null ? 0 : x(points[index]!.t),
-    cy =
-      index === null
-        ? 0
-        : y(smooth[index]!.value + (points[index]!.value - smooth[index]!.value) * detail)
+    cy = index === null ? 0 : y(drawnValue(index))
   const eventAt =
     index === null
       ? null
@@ -699,10 +716,24 @@ export function BrushChart({
     ? `${label}. ${emptyLabel}.`
     : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`
 
+  // Colour follows the value over the whole history, so a stretch keeps its colour at every zoom.
+  const flood = surface === 'flood'
+  const ramp = useMemo(() => rampDomain(points.map((point) => point.value)), [points])
+  const shownValue = reading?.value ?? points[to - 1]?.value ?? 0
+  const paint = `url(#${uid}-ramp)`
+  // On the flood surface the ramp is a faint white, so the line and its marks draw in ink.
+  const markColor =
+    flood || index === null ? 'var(--ink)' : rampColor(rampShare(drawnValue(index), ramp))
+
   return (
     <figure
       ref={figure}
-      className={cn('m-0 grid min-w-0 font-body tracking-body text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 font-body tracking-body text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(rampShare(shownValue, ramp)) : undefined}
       aria-label={label}
     >
       {/* Plot with a right-hand value axis, the date axis beneath, and the overview strip under both. Series colors come from the series tokens. */}
@@ -741,7 +772,6 @@ export function BrushChart({
               setActive((current) => current ?? to - 1)
           }}
         >
-          <AmbientLight hues={['var(--series-1)', 'var(--series-2)']} className="-z-1" />
           <svg
             className="block overflow-visible"
             width="100%"
@@ -750,15 +780,14 @@ export function BrushChart({
             focusable="false"
           >
             <defs>
-              <GlowFilter id={`${uid}-glow`} />
-              <FadeMask id={`${uid}-fade`} width={width} height={plotH} from={0.34} />
-              <BeamGradient id={`${uid}-beam`} />
+              <RampGradient id={`${uid}-ramp`} low={y(ramp.low)} high={y(ramp.high)} />
               <clipPath id={`${uid}-plot`}>
                 <rect
                   x={0}
-                  y={-8}
+                  y={-16}
                   width={Math.max(0, width * (reduced ? 1 : reveal))}
                   height={plotH + 16}
+                  rx={TILE_RADIUS}
                 />
               </clipPath>
             </defs>
@@ -772,14 +801,16 @@ export function BrushChart({
                 y2={Math.round(y(value)) + 0.5}
               />
             ))}
-            <line
-              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
-              x1={0}
-              x2="100%"
-              y1={plotH - 0.5}
-              y2={plotH - 0.5}
-            />
-            {/* Events: a hairline through the plot, a dot in the second chart series on top, and a label when there is room for it. */}
+            {empty && (
+              <line
+                className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
+                x1={0}
+                x2="100%"
+                y1={plotH - 0.5}
+                y2={plotH - 0.5}
+              />
+            )}
+            {/* Events: an ink pin that stands on the area, and a label when there is room for it. */}
             {inWindow.map((event) => {
               const lit = shownEvent?.t === event.t || eventAt?.t === event.t
               return (
@@ -787,7 +818,7 @@ export function BrushChart({
                   key={event.t}
                   className={cn(
                     'stroke-1 transition-[stroke] duration-fast ease-standard [shape-rendering:crispEdges] motion-reduce:transition-none',
-                    lit ? 'stroke-series-2' : 'stroke-line-strong',
+                    lit ? 'stroke-ink' : 'stroke-ink-3',
                   )}
                   x1={Math.round(x(event.t)) + 0.5}
                   x2={Math.round(x(event.t)) + 0.5}
@@ -798,61 +829,30 @@ export function BrushChart({
               )
             })}
             <g clipPath={`url(#${uid}-plot)`}>
+              {/* Zoomed out, a flat tint spans the highs and lows around the average. */}
               <path
-                className="fill-[color-mix(in_oklab,var(--series-1)_14%,transparent)] stroke-none"
+                className="stroke-none"
                 d={band}
-                style={{ opacity: 1 - detail }}
+                style={{ fill: paint, opacity: 0.32 * (1 - detail) }}
               />
-              {/* The area under the line dissolves from its colour into the surface. */}
+              <path className="stroke-none" d={area} style={{ fill: paint }} />
               <path
-                className="fill-series-1 stroke-none"
-                d={area}
-                mask={`url(#${uid}-fade)`}
-                style={{ opacity: detail }}
-              />
-              {/* A soft glow under the crisp line. The empty rect spans the plot, so the blur has room even where the line runs flat. */}
-              <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
-                <rect width={width} height={plotH} fill="none" />
-                <path
-                  className="fill-none stroke-series-1 stroke-[6] [stroke-linejoin:round]"
-                  d={trend}
-                  style={{ opacity: 1 - detail }}
-                />
-                <path
-                  className="fill-none stroke-series-1 stroke-[6] [stroke-linejoin:round]"
-                  d={line}
-                  style={{ opacity: detail }}
-                />
-              </g>
-              <path
-                className="fill-none stroke-series-1 stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]"
-                d={trend}
-                style={{ opacity: 1 - detail }}
-              />
-              <path
-                className="fill-none stroke-series-1 stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]"
+                className="fill-none stroke-3 [stroke-linejoin:round]"
                 d={line}
-                style={{ opacity: detail }}
+                style={{ stroke: flood ? 'var(--ink)' : paint }}
               />
             </g>
-            {/* The read point stands in a soft column of light, with a fine line for its exact place. */}
+            {/* The value read stands on a stem through the area, under a ring in its colour. */}
             <g
               className={cn(
-                'pointer-events-none transition-opacity duration-instant ease-standard motion-reduce:transition-none',
-                tipOn ? 'opacity-100' : 'opacity-0',
+                'pointer-events-none',
+                index !== null
+                  ? 'opacity-100 transition-opacity duration-instant ease-standard motion-reduce:transition-none'
+                  : 'opacity-0',
               )}
             >
-              <rect x={cx - 12} y={0} width={24} height={plotH} fill={`url(#${uid}-beam)`} />
-              <line
-                className="stroke-ink stroke-1 [shape-rendering:crispEdges] [stroke-opacity:.3]"
-                x1={Math.round(cx) + 0.5}
-                x2={Math.round(cx) + 0.5}
-                y1={TOP - 10}
-                y2={plotH}
-              />
-              {/* The point is a ring in a soft halo. */}
-              <circle className="fill-series-1 opacity-16" cx={cx} cy={cy} r={11} />
-              <circle className="fill-surface stroke-series-1 stroke-2" cx={cx} cy={cy} r={4.5} />
+              <line className="stroke-on-ramp stroke-2" x1={cx} x2={cx} y1={cy} y2={plotH} />
+              <circle className="fill-surface stroke-4" cx={cx} cy={cy} r={6} stroke={markColor} />
             </g>
           </svg>
           {inWindow.map((event) => {
@@ -880,7 +880,7 @@ export function BrushChart({
               >
                 <span
                   className={cn(
-                    "grid size-6 flex-none place-items-center before:size-[7px] before:rounded-full before:bg-series-2 before:shadow-[0_0_0_2px_var(--surface)] before:transition-transform before:duration-fast before:ease-standard before:content-[''] motion-reduce:before:transition-none",
+                    "grid size-6 flex-none place-items-center before:size-2 before:rounded-full before:bg-ink before:transition-transform before:duration-fast before:ease-standard before:content-[''] motion-reduce:before:transition-none",
                     lit && 'before:transform-[scale(1.3)]',
                   )}
                 />
@@ -935,7 +935,7 @@ export function BrushChart({
                 )}
                 {eventAt && (
                   <p className="mx-0 mt-1 mb-0 flex items-center gap-[6px] text-xs leading-body text-ink">
-                    <span className="size-[7px] flex-none rounded-full bg-series-2" />
+                    <span className="size-[7px] flex-none rounded-full bg-ink" />
                     {eventAt.label}
                   </p>
                 )}
@@ -973,10 +973,10 @@ export function BrushChart({
             )
           })}
         </div>
-        {/* Overview: the whole history, with everything outside the window stepped back. */}
+        {/* Overview: the whole history, solid along the ramp inside the window and neutral outside it. */}
         <div
           ref={strip}
-          className="relative mt-2 min-w-0 cursor-crosshair touch-pan-y rounded-(--strip-radius) bg-[color-mix(in_oklab,var(--ink)_2.5%,transparent)] select-none [--strip-radius:10px] [-webkit-tap-highlight-color:transparent] [grid-area:3/1]"
+          className="relative mt-2 min-w-0 cursor-crosshair touch-pan-y rounded-(--strip-radius) bg-inset select-none [--strip-radius:9px] [-webkit-tap-highlight-color:transparent] [grid-area:3/1]"
           style={{ height: overviewHeight }}
           onPointerDown={onStripDown}
           onPointerMove={onStripMove}
@@ -995,52 +995,42 @@ export function BrushChart({
             focusable="false"
           >
             <defs>
+              <RampGradient
+                id={`${uid}-strip`}
+                low={overview.base - ramp.low * overview.rise}
+                high={overview.base - ramp.high * overview.rise}
+              />
               <clipPath id={`${uid}-window`}>
-                <rect x={wx0} y={-2} width={Math.max(0, wx1 - wx0)} height={overviewHeight + 4} />
+                <rect
+                  x={wx0}
+                  width={Math.max(0, wx1 - wx0)}
+                  height={overviewHeight}
+                  rx={TILE_RADIUS}
+                />
               </clipPath>
             </defs>
-            <path
-              className="fill-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
-              d={overview.area}
-            />
-            <path
-              className="fill-none stroke-[color-mix(in_oklab,var(--ink)_28%,var(--surface))] stroke-1 [stroke-linejoin:round]"
-              d={overview.line}
-            />
+            <path className={flood ? 'fill-line' : 'fill-line-strong'} d={overview.area} />
             <g clipPath={`url(#${uid}-window)`}>
+              <rect className="fill-surface" width="100%" height={overviewHeight} />
               <path
-                className="fill-[color-mix(in_oklab,var(--series-1)_12%,transparent)]"
                 d={overview.area}
-              />
-              <path
-                className="fill-none stroke-series-1 stroke-1 [stroke-linejoin:round]"
-                d={overview.line}
+                style={{ fill: flood ? 'var(--ink)' : `url(#${uid}-strip)` }}
               />
             </g>
             {overview.marks.map((mark) => (
               <circle
                 key={mark.t}
-                className="fill-series-2 stroke-surface stroke-[1.5]"
+                className="fill-ink stroke-surface stroke-2"
                 cx={mark.x}
                 cy={mark.y}
-                r={2.5}
+                r={4}
               />
             ))}
           </svg>
           {!empty && (
             <>
               <div
-                className="pointer-events-none absolute top-0 bottom-0 rounded-l-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]"
-                data-edge="start"
-                style={{ left: 0, width: Math.max(0, wx0) }}
-              />
-              <div
-                className="pointer-events-none absolute top-0 bottom-0 rounded-r-(--strip-radius) bg-[color-mix(in_oklab,var(--surface)_45%,transparent)]"
-                data-edge="end"
-                style={{ left: wx1, right: 0 }}
-              />
-              <div
-                className="absolute top-0 bottom-0 cursor-grab rounded-(--strip-radius) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--series-1)_45%,transparent)] transition-shadow duration-fast ease-standard outline-none active:cursor-grabbing motion-reduce:transition-none"
+                className="absolute top-0 bottom-0 cursor-grab rounded-(--strip-radius) shadow-[inset_0_0_0_2px_var(--ink)] outline-none active:cursor-grabbing"
                 style={{ left: wx0, width: Math.max(0, wx1 - wx0) }}
                 role="slider"
                 tabIndex={0}
@@ -1064,7 +1054,7 @@ export function BrushChart({
                 aria-valuetext={shortDate.format(start)}
                 onKeyDown={(event) => onHandleKey(event, 'start')}
               >
-                <span className="h-[22px] w-[6px] rounded-full bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
+                <span className="h-6 w-2 rounded-full bg-ink shadow-[0_0_0_2px_var(--surface)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
               </div>
               <div
                 className="group/handle absolute top-1/2 ml-[-14px] grid h-11 w-7 -translate-y-1/2 cursor-ew-resize touch-none place-items-center outline-none"
@@ -1078,7 +1068,7 @@ export function BrushChart({
                 aria-valuetext={shortDate.format(end)}
                 onKeyDown={(event) => onHandleKey(event, 'end')}
               >
-                <span className="h-[22px] w-[6px] rounded-full bg-surface shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_26%,transparent),var(--shadow-resting)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
+                <span className="h-6 w-2 rounded-full bg-ink shadow-[0_0_0_2px_var(--surface)] [transition:transform_var(--duration-instant)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard)] group-hover/handle:transform-[scaleY(1.12)] group-active/handle:transform-[scaleY(1.12)] motion-reduce:transition-none" />
               </div>
             </>
           )}

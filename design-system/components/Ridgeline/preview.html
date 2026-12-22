@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=470 -->
+<!-- @dsCard group="Charts" height=840 -->
 <!doctype html>
 <html>
   <head>
@@ -26,6 +26,16 @@
         border: 1px solid var(--line);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow-card);
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        width: 620px;
+        max-width: 100%;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
       .ax-title {
         font: 500 var(--text-sm)/1.4 var(--font-body);
@@ -75,6 +85,20 @@
         { id: 'ie', label: 'IE', values: sample(35, 10, 240) },
         { id: 'fr', label: 'FR', values: sample(25, 9, 240) },
       ]
+      function Chart(props) {
+        return h(
+          A.Ridgeline,
+          Object.assign(
+            {
+              series: series,
+              label: 'FairRent scores by country',
+              domain: [0, 100],
+              rowHeight: 30,
+            },
+            props,
+          ),
+        )
+      }
       function Demo() {
         return h(
           'div',
@@ -85,15 +109,22 @@
             h('div', { className: 'ax-title' }, 'FairRent scores by country'),
             h('div', { className: 'ax-sub' }, 'Country code · 240 scored rents each, 21 Oct 2026'),
           ),
-          h(A.Ridgeline, {
-            series: series,
-            label: 'FairRent scores by country',
-            domain: [0, 100],
-            rowHeight: 30,
-          }),
+          h(Chart),
         )
       }
-      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(Demo),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+            h(Chart, { surface: 'flood' }),
+          ),
+        ),
+      )
     </script>
   </body>
 </html>

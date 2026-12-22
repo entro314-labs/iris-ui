@@ -10,7 +10,6 @@ import {
 } from 'motion/react'
 import {
   useEffect,
-  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -18,10 +17,11 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
+import type { KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle, rampColor, rampDomain, rampShare } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface RidgelineSeries {
@@ -53,8 +53,8 @@ export interface RidgelineProps {
   /** Smoothing in value units. Defaults to Silverman's rule per series. */
   bandwidth?: number
   /**
-   * Shades each ridge by its median, from a light tint to the full first series color, and shows
-   * the scale under the axis.
+   * Colours each ridge by its median, along the chart ramp from the lowest median to the highest,
+   * and shows the scale under the axis. Turned off, every ridge takes the first series colour.
    */
   tint?: boolean
   /** Controlled id of the lifted ridge. */
@@ -62,6 +62,8 @@ export interface RidgelineProps {
   defaultActive?: string | null
   onActiveChange?: (id: string | null) => void
   emptyLabel?: string
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -105,7 +107,9 @@ const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: 
 const SAMPLES = 96,
   AXIS = 28,
   TIP = 14,
-  LIFT = 6
+  LIFT = 6,
+  // A ridge stands on a foot this thick, so its row still reads where its density is close to none.
+  FOOT = 2
 const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 0 })
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
@@ -195,6 +199,7 @@ export function Ridgeline({
   defaultActive = null,
   onActiveChange,
   emptyLabel = 'No data yet',
+  surface = 'plain',
   ref,
   className,
 }: RidgelineProps) {
@@ -203,19 +208,12 @@ export function Ridgeline({
   const plot = useRef<HTMLDivElement>(null)
   const tip = useRef<HTMLDivElement>(null)
   const fills = useRef(new Map<string, SVGPathElement>())
-  const lines = useRef(new Map<string, SVGPathElement>())
-  const glows = useRef(new Map<string, SVGPathElement>())
   const medians = useRef(new Map<string, SVGLineElement>())
   const lifted = useRef<{
     fill: SVGPathElement | null
     band: SVGPathElement | null
-    line: SVGPathElement | null
-    glow: SVGPathElement | null
     median: SVGLineElement | null
-    group: SVGGElement | null
-  }>({ fill: null, band: null, line: null, glow: null, median: null, group: null })
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `ridge${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  }>({ fill: null, band: null, median: null })
   const tickRefs = useRef(new Map<number, HTMLDivElement>())
   const cross = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => figure.current!)
@@ -319,7 +317,7 @@ export function Ridgeline({
       L = live.current
     const sx = (value: number) => L.gutter + ((value - d.lo) / (d.hi - d.lo || 1)) * L.plotWidth
     const lift = L.rowHeight * L.overlap
-    const curvePath = (shape: Shape, closed: boolean, from = -Infinity, to = Infinity) => {
+    const curvePath = (shape: Shape, from = -Infinity, to = Infinity) => {
       const base = L.top + (shape.row + 1) * L.rowHeight
       const points: string[] = []
       const push = (x: number, y: number) =>
@@ -332,17 +330,11 @@ export function Ridgeline({
       if (!points.length) return ''
       const first = from > -Infinity ? from : shape.xs[0],
         last = to < Infinity ? to : shape.xs.at(-1)
-      return closed
-        ? `M${sx(first!).toFixed(2)},${base}L${points.join('L')}L${sx(last!).toFixed(2)},${base}Z`
-        : `M${points.join('L')}`
+      return `M${sx(first!).toFixed(2)},${base + FOOT}L${points.join('L')}L${sx(last!).toFixed(2)},${base + FOOT}Z`
     }
     for (const [id, shape] of d.shapes) {
-      const fill = fills.current.get(id),
-        line = lines.current.get(id),
-        median = medians.current.get(id)
-      fill?.setAttribute('d', curvePath(shape, true))
-      line?.setAttribute('d', curvePath(shape, false))
-      glows.current.get(id)?.setAttribute('d', curvePath(shape, false))
+      const median = medians.current.get(id)
+      fills.current.get(id)?.setAttribute('d', curvePath(shape))
       if (median) {
         const x = sx(shape.median),
           base = L.top + (shape.row + 1) * L.rowHeight
@@ -354,11 +346,9 @@ export function Ridgeline({
     }
     const shape = L.current ? d.shapes.get(L.current) : undefined,
       lens = lifted.current
-    if (shape && lens.fill && lens.line && lens.band && lens.median) {
-      lens.fill.setAttribute('d', curvePath(shape, true))
-      lens.line.setAttribute('d', curvePath(shape, false))
-      lens.glow?.setAttribute('d', curvePath(shape, false))
-      lens.band.setAttribute('d', curvePath(shape, true, shape.q1, shape.q3))
+    if (shape && lens.fill && lens.band && lens.median) {
+      lens.fill.setAttribute('d', curvePath(shape))
+      lens.band.setAttribute('d', curvePath(shape, shape.q1, shape.q3))
       const x = sx(shape.median),
         base = L.top + (shape.row + 1) * L.rowHeight
       lens.median.setAttribute('x1', x.toFixed(2))
@@ -570,14 +560,17 @@ export function Ridgeline({
   }
 
   const empty = !series.length || series.every((entry) => !entry.values.length)
-  /**
-   * Ridge tone: one hue, the first series color, from a light tint (low median) to full strength
-   * (high median), so the scale never passes through a muddy middle.
-   */
-  const toneOf = (t: number) =>
-    `color-mix(in oklab, var(--series-1) ${Math.round(38 + clamp(t, 0, 1) * 62)}%, var(--surface))`
+  const flood = surface === 'flood'
+  const medianValues = [...model.stats.values()].flatMap((entry) =>
+    entry?.n ? [entry.median] : [],
+  )
+  const ramp = rampDomain(medianValues)
+  // At rest the flood surface takes the average of the medians.
+  const shownMedian =
+    activeStats?.median ??
+    medianValues.reduce((sum, value) => sum + value, 0) / Math.max(1, medianValues.length)
   const ridgeColor = (value: number) =>
-    tint ? toneOf((value - model.lo) / (model.hi - model.lo || 1)) : 'var(--series-1)'
+    tint ? rampColor(rampShare(value, ramp)) : 'var(--series-1)'
   const describe = (entry: RidgelineSeries) => {
     const s = model.stats.get(entry.id)!
     return `${entry.label}: median ${format(s.median)}, middle half ${format(s.q1)} to ${format(s.q3)}, range ${format(s.min)} to ${format(s.max)}, ${s.n} values`
@@ -586,7 +579,12 @@ export function Ridgeline({
   return (
     <figure
       ref={figure}
-      className={cn('m-0 grid min-w-0 font-body tracking-body text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 font-body tracking-body text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(rampShare(shownMedian, ramp)) : undefined}
       aria-label={label}
     >
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
@@ -635,16 +633,6 @@ export function Ridgeline({
             </div>
           ))}
         </div>
-        <div
-          ref={cross}
-          className={cn(
-            // A fine line of light that fades out at both ends. It sits under the opaque ridges, so a wider beam would only show in pieces.
-            'pointer-events-none absolute left-0 w-px bg-[linear-gradient(to_bottom,transparent,var(--ink)_20%,var(--ink)_80%,transparent)] transition-opacity duration-instant ease-standard motion-reduce:transition-none',
-            reading ? 'opacity-35' : 'opacity-0',
-          )}
-          style={{ top: top - rowHeight * 0.5, height: height - AXIS - top + rowHeight * 0.5 }}
-          aria-hidden="true"
-        />
         <svg
           className="absolute inset-0 block overflow-visible"
           width={width || undefined}
@@ -653,135 +641,73 @@ export function Ridgeline({
           aria-hidden="true"
           focusable="false"
         >
-          <defs>
-            <GlowFilter id={`${uid}-glow`} blur={4} />
-          </defs>
-          {/* Ridges are opaque, so each one hides the valleys of the row behind it. The lifted one hides while its copy rises above the rest. */}
-          {series.map((entry, index) => (
+          {/* Ridges are solid, so each one hides the valleys of the row behind it, across a 2px gap in the surface colour. */}
+          {series.map((entry) => (
             <g
               key={entry.id}
-              className={cn(
-                'transition-opacity duration-standard ease-standard motion-reduce:transition-none',
-                current === entry.id
-                  ? 'opacity-0 duration-instant'
-                  : current && current !== entry.id && 'opacity-38',
-              )}
-              data-dim={(current !== null && current !== entry.id) || undefined}
+              className={cn(current === entry.id && 'opacity-0')}
               data-lifted={current === entry.id || undefined}
-              style={
-                {
-                  '--ridge': ridgeColor(model.stats.get(entry.id)?.median ?? model.lo),
-                } as CSSProperties
-              }
             >
-              {/* The ridge fades from a tint of its colour at the crest to the surface at its foot, opaque all the way down. Defined in the row, so the stops read its --ridge. */}
-              <linearGradient id={`${uid}-r${index}`} x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0"
-                  className="transition-[stop-color] duration-considered ease-standard"
-                  style={{ stopColor: 'color-mix(in oklab, var(--ridge) 42%, var(--surface))' }}
-                />
-                <stop offset="1" style={{ stopColor: 'var(--surface)' }} />
-              </linearGradient>
-              {/* A glow under the ridge line; the ridge's own fill covers its lower half, so it reads as light on the crest. The rect gives the blur room where a ridge runs flat. */}
-              <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
-                <rect
-                  y={baselineOf(index) - rowHeight * overlap - 12}
-                  width={width}
-                  height={rowHeight * overlap + 24}
-                  fill="none"
-                />
-                <path
-                  ref={(element) => {
-                    if (element) glows.current.set(entry.id, element)
-                    else glows.current.delete(entry.id)
-                  }}
-                  className="fill-none stroke-(--ridge) stroke-[5] transition-[stroke] duration-considered ease-standard [stroke-linejoin:round]"
-                />
-              </g>
               <path
                 ref={(element) => {
                   if (element) fills.current.set(entry.id, element)
                   else fills.current.delete(entry.id)
                 }}
-                className="stroke-none"
-                fill={`url(#${uid}-r${index})`}
+                className="stroke-surface stroke-4 transition-[fill] duration-considered ease-standard [paint-order:stroke] [stroke-linejoin:round] motion-reduce:transition-none"
+                style={{ fill: ridgeColor(model.stats.get(entry.id)?.median ?? model.lo) }}
               />
               <line
                 ref={(element) => {
                   if (element) medians.current.set(entry.id, element)
                   else medians.current.delete(entry.id)
                 }}
-                className="stroke-[color-mix(in_oklab,var(--ridge)_55%,var(--surface))] stroke-1 transition-[stroke] duration-considered ease-standard"
-              />
-              <path
-                ref={(element) => {
-                  if (element) lines.current.set(entry.id, element)
-                  else lines.current.delete(entry.id)
-                }}
-                className="fill-none stroke-(--ridge) stroke-[1.5] transition-[stroke] duration-considered ease-standard [stroke-linecap:round] [stroke-linejoin:round]"
+                className="stroke-on-ramp stroke-2"
               />
             </g>
           ))}
-          {/* The lifted ridge is a copy drawn above the rest, so it can rise over its neighbours. */}
+          {/* The lifted ridge is a copy in ink drawn above the rest, so it can rise over its neighbours. Its middle half keeps the ridge's own colour. */}
           <g
-            ref={(element) => {
-              lifted.current.group = element
-            }}
             className={cn(
-              'pointer-events-none [transition:opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none',
+              'pointer-events-none [transition:opacity_var(--duration-instant)_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:transition-none',
               current
                 ? 'transform-[translateY(-6px)] opacity-100'
                 : 'transform-[translateY(0)] opacity-0',
             )}
             data-on={current ? true : undefined}
-            style={
-              tipStats ? ({ '--ridge': ridgeColor(tipStats.median) } as CSSProperties) : undefined
-            }
           >
-            <linearGradient id={`${uid}-lift`} x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0"
-                style={{ stopColor: 'color-mix(in oklab, var(--ridge) 30%, var(--surface))' }}
-              />
-              <stop offset="1" style={{ stopColor: 'var(--surface)' }} />
-            </linearGradient>
-            <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
-              <rect y={0} width={width} height={height} fill="none" />
-              <path
-                ref={(element) => {
-                  lifted.current.glow = element
-                }}
-                className="fill-none stroke-(--ridge) stroke-[7] [stroke-linejoin:round]"
-              />
-            </g>
             <path
               ref={(element) => {
                 lifted.current.fill = element
               }}
-              className="stroke-none"
-              fill={`url(#${uid}-lift)`}
+              className="fill-ink stroke-surface stroke-4 [paint-order:stroke] [stroke-linejoin:round]"
             />
             <path
               ref={(element) => {
                 lifted.current.band = element
               }}
-              className="fill-[color-mix(in_oklab,var(--ridge)_48%,var(--surface))] stroke-none"
+              className="stroke-none"
+              style={{ fill: tipStats ? ridgeColor(tipStats.median) : undefined }}
             />
             <line
               ref={(element) => {
                 lifted.current.median = element
               }}
-              className="stroke-ink stroke-[1.5] [stroke-linecap:round]"
-            />
-            <path
-              ref={(element) => {
-                lifted.current.line = element
-              }}
-              className="fill-none stroke-(--ridge) stroke-[2.25] [stroke-linecap:round] [stroke-linejoin:round]"
+              className="stroke-on-ramp stroke-2"
             />
           </g>
         </svg>
+        {/* The reading line is cased in the surface colour, so it reads over every ridge. */}
+        <div
+          ref={cross}
+          className={cn(
+            'pointer-events-none absolute left-0 -ml-px w-0.5 bg-ink shadow-[0_0_0_2px_var(--surface)]',
+            reading
+              ? 'opacity-100 transition-opacity duration-instant ease-standard motion-reduce:transition-none'
+              : 'opacity-0',
+          )}
+          style={{ top: top - rowHeight * 0.5, height: height - AXIS - top + rowHeight * 0.5 }}
+          aria-hidden="true"
+        />
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           {series.map((entry, index) => (
             <span
@@ -817,23 +743,25 @@ export function Ridgeline({
                 {tipSeries.label}
               </p>
               <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-body font-medium whitespace-nowrap text-tooltip-fg tabular-nums">
-                <span className="text-(length:--text-xs) font-normal text-ink-3">Median</span>
+                <span className="text-(length:--text-xs) font-normal text-tooltip-muted">
+                  Median
+                </span>
                 <span>{format(tipStats.median)}</span>
               </p>
               <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-tooltip-fg tabular-nums">
-                <span className="font-normal text-ink-3">Middle half</span>
+                <span className="font-normal text-tooltip-muted">Middle half</span>
                 <span>
                   {format(tipStats.q1)} to {format(tipStats.q3)}
                 </span>
               </p>
               <p className="m-0 flex items-baseline justify-between gap-3 text-xs leading-body whitespace-nowrap text-tooltip-fg tabular-nums">
-                <span className="font-normal text-ink-3">Range</span>
+                <span className="font-normal text-tooltip-muted">Range</span>
                 <span>
                   {format(tipStats.min)} to {format(tipStats.max)}
                 </span>
               </p>
               {held?.value != null && (
-                <p className="mx-0 mt-1 mb-0 text-xs leading-body text-ink-3 tabular-nums">
+                <p className="mx-0 mt-1 mb-0 text-xs leading-body text-tooltip-muted tabular-nums">
                   {percent.format(tipBelow)} at or below {format(held.value)}
                 </p>
               )}
@@ -841,23 +769,23 @@ export function Ridgeline({
           )}
         </motion.div>
       </div>
-      {tint && !empty && (
+      {tint && !flood && !empty && (
         <div
           className="mt-3 flex flex-wrap items-center justify-end gap-2 text-xs leading-body text-ink-3 tabular-nums"
           aria-hidden="true"
         >
           <span className="mr-1 text-ink-2">Median</span>
-          <span>{format(model.lo)}</span>
+          <span>{format(ramp.low)}</span>
           <span className="inline-flex gap-0.5">
             {[0, 0.25, 0.5, 0.75, 1].map((step) => (
               <span
                 key={step}
-                className="h-[10px] w-[18px] rounded-mark bg-(--ridge)"
-                style={{ '--ridge': toneOf(step) } as CSSProperties}
+                className="h-[10px] w-[18px] rounded-mark"
+                style={{ background: rampColor(step) }}
               />
             ))}
           </span>
-          <span>{format(model.hi)}</span>
+          <span>{format(ramp.high)}</span>
         </div>
       )}
       <p className="sr-only" aria-live="polite" aria-atomic="true">

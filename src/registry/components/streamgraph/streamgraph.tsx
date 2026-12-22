@@ -11,7 +11,6 @@ import {
 import {
   useCallback,
   useEffect,
-  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -21,8 +20,9 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { AmbientLight, BeamGradient, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, SERIES_HUES, floodStyle, rampDomain, rampShare } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface StreamgraphSeries {
@@ -33,10 +33,7 @@ export interface StreamgraphSeries {
   key: string
   /** Name in the legend, the direct label, the tooltip, and the data table. */
   label: string
-  /**
-   * Any CSS color. Defaults to the chart series for the first four layers (the first in the
-   * accent), then neutral steps.
-   */
+  /** Any CSS color. Defaults to the chart series for the first four layers, then neutral steps. */
   color?: string
 }
 
@@ -87,6 +84,8 @@ export interface StreamgraphProps {
   /** Header of the first column in the screen reader table. */
   categoryLabel?: string
   emptyLabel?: string
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -129,20 +128,18 @@ const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: 
 const N = 161
 const PAD = 10,
   GAP = 14
+/** The room a layer's name keeps on its chip, and the chip's height, in pixels. */
+const CHIP_PAD = 7,
+  CHIP_HEIGHT = 18
 /**
- * Neutral steps by layer. Stacked from the centre out, neighbours always sit at least ten steps
- * apart; the accent is kept for the layer in focus.
- */
-/**
- * The first four layers take the chart series in order (the first in the accent); later layers fall
- * back to neutral steps that alternate in lightness.
+ * The first four layers take the chart series in order; later layers fall back to neutral steps
+ * that alternate in lightness.
  */
 const SHADES = [30, 18, 24, 14]
 const colorOf = (item: StreamgraphSeries, index: number) =>
   item.color ??
-  (index < 4
-    ? `var(--series-${index + 1})`
-    : `color-mix(in oklab, var(--ink) ${SHADES[(index - 4) % SHADES.length]}%, var(--surface))`)
+  SERIES_HUES[index] ??
+  `color-mix(in oklab, var(--ink) ${SHADES[(index - SERIES_HUES.length) % SHADES.length]}%, var(--surface))`
 /**
  * The first layer sits in the middle of the stream and the rest alternate above and below it; a
  * flat baseline stacks them in order.
@@ -275,6 +272,7 @@ export function Streamgraph({
   directLabels = true,
   categoryLabel = 'Date',
   emptyLabel = 'No data for this range',
+  surface = 'plain',
   ref,
   className,
 }: StreamgraphProps) {
@@ -283,10 +281,7 @@ export function Streamgraph({
   const plot = useRef<HTMLDivElement>(null)
   const tip = useRef<HTMLDivElement>(null)
   const paths = useRef(new Map<string, SVGPathElement>())
-  const glows = useRef(new Map<string, SVGPathElement>())
-  const labels = useRef(new Map<string, SVGTextElement>())
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `stream${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const labels = useRef(new Map<string, SVGGElement>())
   useImperativeHandle(ref, () => figure.current!)
   const inView = useInView(figure, { once: true, amount: 0.3 })
   const last = data.length - 1
@@ -387,11 +382,11 @@ export function Streamgraph({
         for (let j = N - 1; j >= 0; j--)
           d += `L${xs[j]!.toFixed(1)},${yAt(bottom![j]!, j).toFixed(1)}`
         node.setAttribute('d', `${d}Z`)
-        glows.current.get(line.key)?.setAttribute('d', `${d}Z`)
       }
       // The label sits where its layer is thickest, and holds its spot until another stretch is clearly thicker.
-      const text = labels.current.get(line.key)
-      if (!text) return
+      const chip = labels.current.get(line.key)
+      const text = chip?.querySelector('text')
+      if (!chip || !text) return
       let best = 4
       for (let j = 4; j < N - 4; j++)
         if (top![j]! - bottom![j]! > top![best]! - bottom![best]!) best = j
@@ -402,11 +397,16 @@ export function Streamgraph({
           : best
       spots.current.set(line.key, j)
       const thickness = ((top![j]! - bottom![j]!) / span) * (height - PAD * 2) * s
-      const room = text.getComputedTextLength?.() ?? 60
+      const room = (text.getComputedTextLength?.() ?? 60) + CHIP_PAD * 2
       const x = clamp(xs[j]!, room / 2 + 6, w - room / 2 - 6)
-      text.setAttribute('x', x.toFixed(1))
-      text.setAttribute('y', yAt((top![j]! + bottom![j]!) / 2, j).toFixed(1))
-      text.style.opacity = thickness >= 19 && room + 16 < w ? '1' : '0'
+      const plate = chip.querySelector('rect')
+      plate?.setAttribute('x', (-room / 2).toFixed(1))
+      plate?.setAttribute('width', room.toFixed(1))
+      chip.setAttribute(
+        'transform',
+        `translate(${x.toFixed(1)} ${yAt((top![j]! + bottom![j]!) / 2, j).toFixed(1)})`,
+      )
+      chip.style.opacity = thickness >= CHIP_HEIGHT + 8 && room + 12 < w ? '1' : '0'
     })
   }, [grow, height])
 
@@ -635,13 +635,25 @@ export function Streamgraph({
     ? `${label}. ${emptyLabel}.`
     : `${label}, ${data[0]!.label} to ${data[last]!.label}. ${visible.map((line) => `${line.label}, latest ${format(data[last]!.values[line.key] ?? 0, line)}`).join('. ')}.`
   const picks = axisPicks(data, plotWidth)
+  // The flood surface takes the colour of the total being read, or of the latest one.
+  const flood = surface === 'flood'
+  // There the layers are strengths of white, so the one in focus turns to ink to stand out.
+  const hueOf = (line: StreamgraphSeries, at: number) =>
+    flood && activeKey === line.key ? 'var(--ink)' : colorOf(line, at)
+  const shownTotal = reading ?? data[last]
+  const floodShare = shownTotal ? rampShare(total(shownTotal), rampDomain(data.map(total))) : 0.5
   const tipLeft = reduced ? tipX : tipSpringX,
     tipTop = reduced ? tipY : tipSpringY
 
   return (
     <figure
       ref={figure}
-      className={cn('m-0 grid min-w-0 gap-4 font-body tracking-body text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 gap-4 font-body tracking-body text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(floodShare) : undefined}
       aria-label={label}
     >
       {/* Layer toggles: a rect swatch mirrors the area it names. Hover or focus previews that layer in the plot. */}
@@ -663,7 +675,7 @@ export function Streamgraph({
                   'inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-button border-0 bg-transparent py-0 pr-[10px] pl-2 text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:transform-[scale(.97)] motion-reduce:transition-none',
                   off ? 'text-ink-3' : lit ? 'text-ink' : 'text-ink-2',
                   lit && 'bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]',
-                  activeKey !== null && !lit && 'opacity-56',
+                  activeKey !== null && !lit && 'opacity-70',
                 )}
                 aria-pressed={!off}
                 data-active={activeKey === line.key || undefined}
@@ -676,7 +688,7 @@ export function Streamgraph({
                   if (event.currentTarget.matches(':focus-visible')) setLegendKey(line.key)
                 }}
                 onBlur={() => setLegendKey(null)}
-                style={{ '--series': colorOf(line, at) } as CSSProperties}
+                style={{ '--series': hueOf(line, at) } as CSSProperties}
               >
                 <span
                   className={cn(
@@ -729,13 +741,6 @@ export function Streamgraph({
               setHover((current) => current ?? { index: last, key: null, y: null })
           }}
         >
-          {/* Ambient light in the layers' own hues; the neutral steps after the fourth would only grey it. */}
-          <AmbientLight
-            hues={visible
-              .filter((line) => line.color || series.indexOf(line) < 4)
-              .map((line) => colorOf(line, series.indexOf(line)))}
-            className="-z-1"
-          />
           <svg
             className="block overflow-visible"
             width="100%"
@@ -743,30 +748,6 @@ export function Streamgraph({
             aria-hidden="true"
             focusable="false"
           >
-            <defs>
-              <GlowFilter id={`${uid}-glow`} blur={10} />
-              <BeamGradient id={`${uid}-beam`} peak={0.1} />
-            </defs>
-            {/* The stream glows beneath itself in its own colours; a layer in focus keeps the glow to itself. */}
-            <g
-              filter={`url(#${uid}-glow)`}
-              opacity={activeKey ? GLOW_OPACITY : GLOW_OPACITY * 0.55}
-            >
-              {series.map((line, at) => (
-                <path
-                  key={line.key}
-                  ref={(node) => {
-                    if (node) glows.current.set(line.key, node)
-                    else glows.current.delete(line.key)
-                  }}
-                  className={cn(
-                    'transition-opacity duration-fast ease-standard motion-reduce:transition-none',
-                    activeKey && activeKey !== line.key && 'opacity-0',
-                  )}
-                  style={{ fill: colorOf(line, at) }}
-                />
-              ))}
-            </g>
             {/* A 2px surface stroke is the gap between neighbouring layers. */}
             {series.map((line, at) => (
               <path
@@ -776,18 +757,15 @@ export function Streamgraph({
                   else paths.current.delete(line.key)
                 }}
                 className={cn(
-                  'stroke-surface stroke-2 [stroke-linejoin:round] [transition:opacity_var(--duration-fast)_var(--ease-standard),fill_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none',
-                  activeKey === line.key
-                    ? 'fill-(--series)'
-                    : 'fill-[color-mix(in_oklab,var(--series)_82%,var(--surface))]',
-                  activeKey && activeKey !== line.key && 'opacity-34',
+                  'fill-(--series) stroke-surface stroke-2 [stroke-linejoin:round] [transition:opacity_var(--duration-fast)_var(--ease-standard),fill_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none',
+                  activeKey && activeKey !== line.key && 'opacity-35',
                 )}
                 data-active={activeKey === line.key || undefined}
                 data-custom={line.color ? true : undefined}
-                style={{ '--series': colorOf(line, at) } as CSSProperties}
+                style={{ '--series': hueOf(line, at) } as CSSProperties}
               />
             ))}
-            {/* The read moment stands in a soft column of light, with a fine line for its exact place. */}
+            {/* The read moment is an ink line, cased in the surface colour so it reads over every layer. */}
             <motion.g
               className={cn(
                 'pointer-events-none transition-opacity duration-instant ease-standard motion-reduce:transition-none',
@@ -795,37 +773,40 @@ export function Streamgraph({
               )}
               style={{ x: reduced ? cursor : cursorSpring }}
             >
-              <rect x={-12} y={0} width={24} height={height} fill={`url(#${uid}-beam)`} />
-              <line
-                className="stroke-ink stroke-1 [shape-rendering:crispEdges] [stroke-opacity:.5]"
-                x1={0}
-                x2={0}
-                y1={0}
-                y2={height}
-              />
+              <line className="stroke-surface stroke-6" x1={0} x2={0} y1={0} y2={height} />
+              <line className="stroke-ink stroke-2" x1={0} x2={0} y1={0} y2={height} />
             </motion.g>
             {directLabels &&
               series.map((line) => (
-                <text
+                <g
                   key={line.key}
                   ref={(node) => {
                     if (node) labels.current.set(line.key, node)
                     else labels.current.delete(line.key)
                   }}
                   className={cn(
-                    'pointer-events-none fill-ink stroke-surface stroke-[3px] text-xs font-medium [paint-order:stroke] [stroke-linejoin:round] [stroke-opacity:.85] [transition:opacity_var(--duration-standard)_var(--ease-standard),fill_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                    'pointer-events-none [transition:opacity_var(--duration-standard)_var(--ease-standard)] motion-reduce:transition-none',
                     (hidden.includes(line.key) || (activeKey && activeKey !== line.key)) &&
                       'opacity-0!',
                   )}
                   data-active={activeKey === line.key || undefined}
-                  data-custom={line.color ? true : undefined}
                   data-hidden={hidden.includes(line.key) || undefined}
                   data-dim={(activeKey !== null && activeKey !== line.key) || undefined}
-                  textAnchor="middle"
-                  dominantBaseline="central"
                 >
-                  {line.label}
-                </text>
+                  <rect
+                    className="fill-surface"
+                    y={-CHIP_HEIGHT / 2}
+                    height={CHIP_HEIGHT}
+                    rx={CHIP_HEIGHT / 3}
+                  />
+                  <text
+                    className="fill-ink text-xs font-medium"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                  >
+                    {line.label}
+                  </text>
+                </g>
               ))}
           </svg>
           <motion.div
@@ -849,13 +830,13 @@ export function Streamgraph({
                   key={line!.key}
                   className={cn(
                     'm-0 flex min-w-0 items-center gap-2 text-sm leading-body transition-opacity duration-fast ease-standard motion-reduce:transition-none',
-                    activeKey !== null && activeKey !== line!.key && 'opacity-50',
+                    activeKey !== null && activeKey !== line!.key && 'opacity-70',
                   )}
                   data-active={activeKey === line!.key || undefined}
                   data-dim={(activeKey !== null && activeKey !== line!.key) || undefined}
-                  style={{ '--series': colorOf(line!, series.indexOf(line!)) } as CSSProperties}
+                  style={{ '--series': hueOf(line!, series.indexOf(line!)) } as CSSProperties}
                 >
-                  <span className="h-[2.5px] w-[10px] flex-none rounded-mark bg-(--series)" />
+                  <span className="h-1.5 w-[10px] flex-none rounded-mark bg-(--series)" />
                   <span
                     className={cn(
                       'min-w-0 flex-1 truncate',
