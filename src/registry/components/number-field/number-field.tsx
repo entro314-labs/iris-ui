@@ -1213,7 +1213,7 @@ export function NumberField({
       <FieldMessage
         id={hintId}
         text={description}
-        className="block pt-2 text-xs leading-body tracking-body text-ink-3 tabular-nums"
+        className="block pt-2 text-xs leading-body tracking-body text-ink-2 tabular-nums"
       />
       <FieldMessage
         id={errorId}

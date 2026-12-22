@@ -233,7 +233,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         </SelectPrimitive.Portal>
       </SelectPrimitive.Root>
       {description && (
-        <span id={hintId} className="text-xs/[inherit] text-ink-3">
+        <span id={hintId} className="text-xs/[inherit] text-ink-2">
           {description}
         </span>
       )}

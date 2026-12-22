@@ -121,7 +121,7 @@ export const Checkbox = forwardRef<HTMLSpanElement, CheckboxProps>(function Chec
             </label>
           ) : null}
           {description ? (
-            <span className="text-xs leading-body text-ink-3" id={`${controlId}-description`}>
+            <span className="text-xs leading-body text-ink-2" id={`${controlId}-description`}>
               {description}
             </span>
           ) : null}

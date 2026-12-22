@@ -134,7 +134,7 @@ export function CopyField({
         />
       </div>
       {description ? (
-        <span id={`${id}-description`} className="block pt-2 text-xs leading-body text-ink-3">
+        <span id={`${id}-description`} className="block pt-2 text-xs leading-body text-ink-2">
           {description}
         </span>
       ) : null}

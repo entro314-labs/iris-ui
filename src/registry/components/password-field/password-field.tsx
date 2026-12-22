@@ -261,7 +261,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         <FieldMessage
           id={hintId}
           text={description}
-          className="block pt-2 text-xs leading-body text-ink-3"
+          className="block pt-2 text-xs leading-body text-ink-2"
         />
         <FieldMessage
           id={errorId}

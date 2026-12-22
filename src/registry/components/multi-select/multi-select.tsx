@@ -445,7 +445,7 @@ export function MultiSelect({
           )}
         </AnimatePresence>
       </div>
-      {description && <span className="text-(length:--text-xs) text-ink-3">{description}</span>}
+      {description && <span className="text-(length:--text-xs) text-ink-2">{description}</span>}
     </div>
   )
 }

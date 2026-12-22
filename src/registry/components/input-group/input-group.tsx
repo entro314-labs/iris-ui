@@ -104,7 +104,7 @@ export function InputGroup({
           {children}
         </div>
         {description ? (
-          <span id={hintId} className="block pt-2 text-xs leading-body text-ink-3">
+          <span id={hintId} className="block pt-2 text-xs leading-body text-ink-2">
             {description}
           </span>
         ) : null}

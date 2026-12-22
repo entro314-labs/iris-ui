@@ -231,7 +231,7 @@ export function UrlList({
         </span>
       ) : null}
       {description ? (
-        <span id={descriptionId} className="block text-xs leading-body text-ink-3">
+        <span id={descriptionId} className="block text-xs leading-body text-ink-2">
           {description}
         </span>
       ) : null}
