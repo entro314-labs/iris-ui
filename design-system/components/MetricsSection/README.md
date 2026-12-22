@@ -24,17 +24,19 @@ h(MetricsSection, {
 
 ## Props
 
-| Prop         | Type                                                      | Default            | Description                                                                  |
-| ------------ | --------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `title`      | `string`                                                  | `"Insights"`       | The heading.                                                                 |
-| `range`      | `{ start: string; end: string }`                          | demo period        | The period, set beside the title.                                            |
-| `metrics`    | `{ key; label; value: string; change: number \| null }[]` | Entrolytics demo   | Up to four numbers, already formatted. `change` is a percent; null hides it. |
-| `data`       | `LineChartDatum[]`                                        | demo days          | The trend. Empty shows `emptyLabel`.                                         |
-| `series`     | `LineChartSeries[]`                                       | visitors, sessions | The lines.                                                                   |
-| `chartLabel` | `string`                                                  | —                  | Names the chart for assistive technology.                                    |
-| `emptyLabel` | `string`                                                  | —                  | Shown when there are no points.                                              |
+| Prop         | Type                                                      | Default            | Description                                                                                                                                                                    |
+| ------------ | --------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`      | `string`                                                  | `"Insights"`       | The heading.                                                                                                                                                                   |
+| `range`      | `{ start: string; end: string }`                          | demo period        | The period, set beside the title.                                                                                                                                              |
+| `metrics`    | `{ key; label; value: string; change: number \| null }[]` | Entrolytics demo   | Up to four numbers, already formatted. `change` is a percent; null hides it.                                                                                                   |
+| `data`       | `LineChartDatum[]`                                        | demo days          | The trend. Empty shows `emptyLabel`.                                                                                                                                           |
+| `series`     | `LineChartSeries[]`                                       | visitors, sessions | The lines.                                                                                                                                                                     |
+| `chartLabel` | `string`                                                  | —                  | Names the chart for assistive technology.                                                                                                                                      |
+| `emptyLabel` | `string`                                                  | —                  | Shown when there are no points.                                                                                                                                                |
+| `surface`    | `'plain' \| 'flood'`                                      | `'plain'`          | `flood` makes the whole card, numbers and chart together, take the ramp colour of the value being read: the first series on the latest day, or on the day under the crosshair. |
 
 ## Notes
 
 - A change assumes higher is better: a rise is green, a fall red. The arrow and the screen-reader text ("Up by 12.4% on the previous period") carry the direction too.
 - Four columns, two below 640px of container width. The chart is Iris's `LineChart`, so it scrubs and toggles series.
+- `surface: 'flood'` floods one card, not the chart inside it. Rises and falls are both white there, so the arrow carries the direction.

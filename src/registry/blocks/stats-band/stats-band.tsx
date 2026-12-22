@@ -14,6 +14,17 @@ import {
 import type { CSSProperties } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  RampGradient,
+  VERDICT_HUES,
+  floodStyle,
+  rampColor,
+  rampDomain,
+  rampShare,
+  straightPath,
+} from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
@@ -45,6 +56,11 @@ export interface StatsBandProps {
    * inside a page that already has one.
    */
   bare?: boolean
+  /**
+   * `flood` makes the band a card of its own, coloured from the middle of the ramp, with the
+   * numbers and visuals in white.
+   */
+  surface?: ChartSurface
   className?: string
 }
 
@@ -165,7 +181,7 @@ function CountUp({
         {suffix}
       </span>
       <span
-        className="inline-flex items-baseline font-display text-[clamp(2.5rem,1.4rem+3cqi,var(--text-4xl))] leading-none font-medium tracking-display whitespace-nowrap tabular-nums"
+        className="inline-flex items-baseline font-display text-[clamp(2.5rem,1.4rem+3cqi,var(--text-4xl))] leading-none font-semibold tracking-display whitespace-nowrap tabular-nums"
         aria-hidden="true"
       >
         {stat.prefix && (
@@ -184,117 +200,157 @@ function CountUp({
 }
 
 /*
- * Visuals. Each one is drawn at rest and hidden until the band is in view (`shown`), then draws in once its number has
- * landed: `--start` on the stat delays it by the stat's place in the sequence. Under reduced motion they show at once.
- * They paint with `--stat-ink` and `--stat-soft`, which the stat switches to the accent while hovered or focused.
+ * Visuals, drawn as small solid tiles. Each one is hidden until the band is in view (`shown`), then draws in once its
+ * number has landed: `--start` on the stat delays it by the stat's place in the sequence. Under reduced motion they show
+ * at once. On the flood surface the ramp is a faint white, so what stands out draws in ink instead.
  */
 const draw = (shown: boolean) =>
   cn(
-    'block h-full w-full overflow-visible [clip-path:inset(0_-4px_0_0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:delay-0 motion-reduce:duration-0',
-    !shown && '[clip-path:inset(0_100%_0_0)] motion-reduce:[clip-path:inset(0_-4px_0_0)]',
+    'block h-full w-full [clip-path:inset(0)] [transition:clip-path_1100ms_var(--ease-in-out)_var(--start)] motion-reduce:delay-0 motion-reduce:duration-0',
+    !shown && '[clip-path:inset(0_100%_0_0)] motion-reduce:[clip-path:inset(0)]',
   )
 
-function Trend({ values, shown }: { values: number[]; shown: boolean }) {
-  const min = Math.min(...values),
-    max = Math.max(...values)
-  const span = max - min || 1
+/** The lowest value still stands on a block of this height, in the figure's 40 units. */
+const TREND_LOW = 26,
+  TREND_HIGH = 5
+
+/**
+ * A solid area that takes the ramp's colour at the height it reaches, with a marker on the latest
+ * value.
+ */
+function Trend({ values, shown, flood }: { values: number[]; shown: boolean; flood: boolean }) {
+  const id = `trend${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const ramp = rampDomain(values)
+  const min = Math.min(...values)
+  const span = Math.max(...values) - min || 1
+  const yOf = (value: number) => TREND_LOW - ((value - min) / span) * (TREND_LOW - TREND_HIGH)
   const points = values.map(
     (value, index) =>
-      [
-        values.length > 1 ? (index / (values.length - 1)) * 100 : 100,
-        36 - ((value - min) / span) * 32,
-      ] as const,
+      [values.length > 1 ? (index / (values.length - 1)) * 100 : 100, yOf(value)] as const,
   )
-  const line = points
-    .map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`)
-    .join(' ')
-  const [endX, endY] = points.at(-1)!
+  const line = straightPath(points)
+  const last = values.at(-1) ?? 0
   return (
-    <div className="relative mr-[3px] h-full">
-      <svg className={draw(shown)} viewBox="0 0 100 40" preserveAspectRatio="none">
-        <path
-          className="fill-(--stat-soft) opacity-[.22] transition-[fill] duration-standard ease-standard"
-          d={`${line} L100 40 L0 40 Z`}
-        />
-        <path
-          className="fill-none stroke-(--stat-ink) stroke-[1.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round]"
-          d={line}
-          vectorEffect="non-scaling-stroke"
-        />
+    <div className="relative mr-1.5 h-full">
+      <svg
+        className={cn(draw(shown), 'overflow-hidden rounded-b-chip')}
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <RampGradient id={id} low={yOf(ramp.low)} high={yOf(ramp.high)} />
+        </defs>
+        <path d={`${line}L100 40L0 40Z`} fill={`url(#${id})`} />
+        {flood && (
+          <path
+            className="fill-none stroke-ink stroke-2 [stroke-linejoin:round]"
+            d={line}
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
       </svg>
       <span
         className={cn(
-          'absolute mt-[-3.5px] ml-[-3.5px] size-[7px] rounded-full bg-(--stat-ink) shadow-[0_0_0_2px_var(--page)] [transition:background-color_var(--duration-standard)_var(--ease-standard),opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:delay-0 motion-reduce:duration-0',
+          'absolute -mt-1.5 -ml-1.5 size-3 rounded-full border-[3px] bg-surface [transition:opacity_320ms_var(--ease-standard),transform_var(--duration-spring)_var(--ease-spring)] motion-reduce:delay-0 motion-reduce:duration-0',
           shown
-            ? 'delay-[0ms,calc(var(--start)+1000ms),calc(var(--start)+1000ms)]'
+            ? 'delay-[calc(var(--start)+1000ms)]'
             : 'transform-[scale(.3)] opacity-0 motion-reduce:transform-none motion-reduce:opacity-100',
         )}
-        style={{ left: `${endX}%`, top: `${(endY / 40) * 100}%` }}
+        style={{
+          left: '100%',
+          top: `${(yOf(last) / 40) * 100}%`,
+          borderColor: flood ? 'var(--ink)' : rampColor(rampShare(last, ramp)),
+        }}
       />
     </div>
   )
 }
 
-/**
- * One bar of a strip. `--h` is its height as a share of the strip, `--j` its place along it (0 to 1)
- * for the stagger.
- */
-const bar = (shown: boolean, inked: boolean, dense?: boolean) =>
+/** One tile of a strip. `--j` is its place along it (0 to 1), for the stagger. */
+const tile = (shown: boolean) =>
   cn(
-    'h-full flex-[1_1_0] origin-bottom transform-[scaleY(var(--h))] rounded-mark bg-(--stat-soft) [transition:background-color_var(--duration-standard)_var(--ease-standard),transform_560ms_var(--ease-enter)] motion-reduce:delay-0 motion-reduce:duration-0',
-    inked && 'bg-(--stat-ink)',
-    dense && 'rounded-none [clip-path:inset(0_22%_0_22%)]',
+    'origin-bottom rounded-[calc(var(--radius-chip)/2)] [transition:transform_560ms_var(--ease-enter)] motion-reduce:delay-0 motion-reduce:duration-0',
     shown
-      ? 'delay-[0ms,calc(var(--start)+var(--j)*420ms)]'
-      : 'transform-[scaleY(0)] motion-reduce:transform-[scaleY(var(--h))]',
+      ? 'delay-[calc(var(--start)+var(--j)*420ms)]'
+      : 'transform-[scaleY(0)] motion-reduce:transform-none',
   )
 
-function Uptime({ days, shown }: { days: number[]; shown: boolean }) {
-  /* 90 days never fit 90 fixed gaps in a narrow column, so dense bars carve their gap out of their own slot. */
+/** One tile a day, read down each column and then across. A short run stays in a single row. */
+function Uptime({ days, shown, flood }: { days: number[]; shown: boolean; flood: boolean }) {
+  const rows = Math.min(5, Math.max(1, Math.round(days.length / 18)))
   return (
-    <div className="relative flex h-[56%] items-end gap-0" data-dense="">
-      {days.map((uptime, index) => (
-        <span
-          key={index}
-          className={bar(shown, uptime < 100, true)}
-          data-ink={uptime < 100 ? '' : undefined}
-          style={
-            {
-              '--j': index / days.length,
-              '--h': Math.min(1, Math.max(0.3, 1 - (100 - uptime) * 0.7)),
-            } as CSSProperties
-          }
-        />
-      ))}
+    <div
+      className="grid h-full auto-cols-fr grid-flow-col gap-[3px] @max-[520px]/stats:gap-0.5"
+      style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+    >
+      {days.map((uptime, index) => {
+        const whole = uptime >= 100
+        return (
+          <span
+            key={index}
+            className={cn(tile(shown), 'self-end')}
+            style={
+              {
+                '--j': index / days.length,
+                height: whole ? '100%' : `${Math.max(0.5, 1 - (100 - uptime) * 0.7) * 100}%`,
+                backgroundColor: whole
+                  ? flood
+                    ? rampColor(0)
+                    : VERDICT_HUES.good
+                  : VERDICT_HUES.warning,
+              } as CSSProperties
+            }
+          />
+        )
+      })}
     </div>
   )
 }
 
+/**
+ * A histogram: the bins below the marker take the ramp's colour at their count, the rest stay
+ * quiet.
+ */
 function Distribution({
   bins,
   max,
   marker,
   shown,
+  flood,
 }: {
   bins: number[]
   max: number
   marker: number
   shown: boolean
+  flood: boolean
 }) {
   const peak = Math.max(...bins) || 1
   const width = max / bins.length
+  const ramp = rampDomain(bins)
   return (
-    <div className="relative flex h-full items-end gap-[3px]">
-      {bins.map((count, index) => (
-        <span
-          key={index}
-          className={bar(shown, index * width < marker)}
-          data-ink={index * width < marker ? '' : undefined}
-          style={
-            { '--j': index / bins.length, '--h': Math.max(0.04, count / peak) } as CSSProperties
-          }
-        />
-      ))}
+    <div className="flex h-full items-end gap-1">
+      {bins.map((count, index) => {
+        const below = index * width < marker
+        return (
+          <span
+            key={index}
+            className={cn(tile(shown), 'min-h-1 flex-[1_1_0]')}
+            style={
+              {
+                '--j': index / bins.length,
+                height: `${(count / peak) * 100}%`,
+                backgroundColor: flood
+                  ? below
+                    ? 'var(--ink)'
+                    : rampColor(0)
+                  : below
+                    ? rampColor(rampShare(count, ramp))
+                    : 'var(--line-strong)',
+              } as CSSProperties
+            }
+          />
+        )
+      })}
     </div>
   )
 }
@@ -310,7 +366,7 @@ const cellOf = (lon: number, lat: number) => {
   ] as const
 }
 
-/** Snaps a point to the nearest land dot, so a coastal city never lights a dot in the sea. */
+/** Snaps a point to the nearest land cell, so a coastal city never lights a tile in the sea. */
 function nearestLand(lon: number, lat: number) {
   const [x, y] = cellOf(lon, lat)
   let best = y * WORLD.columns + x,
@@ -340,62 +396,100 @@ function nearestLand(lon: number, lat: number) {
 const captionLine =
   'min-w-0 text-pretty [grid-area:1/1] [transition:opacity_var(--duration-standard)_var(--ease-standard),transform_var(--duration-standard)_var(--ease-standard)] motion-reduce:duration-0'
 
-function WorldMap({ points, shown }: { points: Array<[number, number]>; shown: boolean }) {
-  const lit = useMemo(() => new Set(points.map(([lon, lat]) => nearestLand(lon, lat))), [points])
+/** The map draws two by two cells as one tile, so each is large enough to read as a block. */
+const MAP = { columns: WORLD.columns / 2, rows: WORLD.rows / 2 }
+const tileOf = (cell: number) =>
+  Math.floor(cell / WORLD.columns / 2) * MAP.columns + Math.floor((cell % WORLD.columns) / 2)
+/** A tile is land when half of its cells are. */
+const mapLand = worldLand
+  .reduce<number[]>(
+    (cells, land, cell) => {
+      if (land) cells[tileOf(cell)]! += 1
+      return cells
+    },
+    Array.from({ length: MAP.columns * MAP.rows }, () => 0),
+  )
+  .map((cells) => cells >= 2)
+
+function WorldMap({
+  points,
+  shown,
+  flood,
+}: {
+  points: Array<[number, number]>
+  shown: boolean
+  flood: boolean
+}) {
+  // Points that share a tile add up, and the tile warms with their number.
+  const lit = useMemo(() => {
+    const counts = new Map<number, number>()
+    for (const [lon, lat] of points) {
+      const at = tileOf(nearestLand(lon, lat))
+      counts.set(at, (counts.get(at) ?? 0) + 1)
+    }
+    return counts
+  }, [points])
+  const ramp = rampDomain([...lit.values()])
   return (
-    <div className="relative flex h-full @max-[520px]/stats:justify-end">
+    <div className="flex h-full @max-[520px]/stats:justify-end">
       <svg
         className={cn(draw(shown), 'aspect-80/30 w-auto')}
-        viewBox={`0 0 ${WORLD.columns} ${WORLD.rows}`}
+        viewBox={`0 0 ${MAP.columns} ${MAP.rows}`}
       >
-        {worldLand.map(
-          (land, index) =>
-            land &&
-            !lit.has(index) && (
-              <circle
-                key={index}
-                className="fill-(--stat-soft) transition-[fill] duration-standard ease-standard"
-                cx={(index % WORLD.columns) + 0.5}
-                cy={Math.floor(index / WORLD.columns) + 0.5}
-                r={0.3}
-              />
-            ),
-        )}
-        {[...lit].map((index) => (
-          <circle
-            key={index}
-            className="fill-(--stat-ink) transition-[fill] duration-standard ease-standard"
-            cx={(index % WORLD.columns) + 0.5}
-            cy={Math.floor(index / WORLD.columns) + 0.5}
-            r={0.5}
-          />
-        ))}
+        {mapLand.map((land, index) => {
+          const count = lit.get(index)
+          if (!land && !count) return null
+          const color = count
+            ? flood
+              ? 'var(--ink)'
+              : rampColor(rampShare(count, ramp))
+            : flood
+              ? rampColor(0)
+              : 'var(--line-strong)'
+          return (
+            <rect
+              key={index}
+              x={(index % MAP.columns) + 0.07}
+              y={Math.floor(index / MAP.columns) + 0.07}
+              width={0.86}
+              height={0.86}
+              rx={0.26}
+              fill={color}
+            />
+          )
+        })}
       </svg>
     </div>
   )
 }
 
-function Visual({ visual, shown }: { visual: StatVisual; shown: boolean }) {
+function Visual({ visual, shown, flood }: { visual: StatVisual; shown: boolean; flood: boolean }) {
   switch (visual.kind) {
     case 'trend':
-      return <Trend values={visual.values} shown={shown} />
+      return <Trend values={visual.values} shown={shown} flood={flood} />
     case 'uptime':
-      return <Uptime days={visual.days} shown={shown} />
+      return <Uptime days={visual.days} shown={shown} flood={flood} />
     case 'distribution':
       return (
-        <Distribution bins={visual.bins} max={visual.max} marker={visual.marker} shown={shown} />
+        <Distribution
+          bins={visual.bins}
+          max={visual.max}
+          marker={visual.marker}
+          shown={shown}
+          flood={flood}
+        />
       )
     case 'map':
-      return <WorldMap points={visual.points} shown={shown} />
+      return <WorldMap points={visual.points} shown={shown} flood={flood} />
   }
 }
 
 /**
  * A band of three or four headline numbers, each with an optional tiny visual that proves it: a
- * trend, an uptime strip, a latency histogram, or a dotted world. The numbers count up in a
- * staggered sequence the first time the band is in view, then the visuals draw in. Hovering or
- * focusing a stat swaps its detail line for one line of context and gives its visual the accent.
- * Numbers use tabular figures and reserve their final width; screen readers get final values.
+ * trend, a grid of days, a latency histogram, or a tiled world. The numbers count up in a staggered
+ * sequence the first time the band is in view, then the visuals draw in. Hovering or focusing a
+ * stat swaps its detail line for one line of context, and the other visuals step back. Numbers use
+ * tabular figures and reserve their final width; screen readers get final values.
  */
 export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsBand(
   {
@@ -407,6 +501,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
     locale = 'en-US',
     label = 'Key numbers',
     bare = false,
+    surface = 'plain',
     className,
   },
   ref,
@@ -419,14 +514,18 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
   const shown = inView || reduced
   const count = Math.min(stats.length, 4)
   const divided = layout === 'divided'
+  const flood = surface === 'flood'
   return (
     <section
       ref={ref}
       className={cn(
         'group/band @container/stats font-body tracking-body text-ink',
-        !bare && 'bg-page',
+        !bare && !flood && 'bg-page',
+        flood && FLOOD_CARD,
+        flood && !bare && 'p-0',
         className,
       )}
+      style={flood ? floodStyle(0.5) : undefined}
       data-layout={layout}
       data-in-view={shown ? '' : undefined}
       aria-labelledby={title ? `${id}-title` : undefined}
@@ -472,7 +571,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
         <dl
           ref={list}
           className={cn(
-            'relative m-0 grid grid-cols-[repeat(var(--count),minmax(0,1fr))] @max-[800px]/stats:grid-cols-2 @max-[520px]/stats:grid-cols-[minmax(0,1fr)]',
+            'group/list relative m-0 grid grid-cols-[repeat(var(--count),minmax(0,1fr))] @max-[800px]/stats:grid-cols-2 @max-[520px]/stats:grid-cols-[minmax(0,1fr)]',
             count === 3 && '@max-[800px]/stats:grid-cols-[minmax(0,1fr)]',
             divided
               ? cn(
@@ -494,9 +593,8 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
               <div
                 key={`${stat.label}-${index}`}
                 className={cn(
-                  /* Hover or focus: the context line fades in and the visual takes the accent. The other stats stay neutral. */
-                  'group/stat relative flex min-w-0 cursor-default flex-col [--start:calc(var(--i)*90ms+var(--draw))] [--stat-ink:var(--ink-2)] [--stat-soft:var(--line-strong)] [-webkit-tap-highlight-color:transparent] focus:outline-none',
-                  'hover:[--stat-ink:var(--accent)] hover:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] focus-visible:[--stat-ink:var(--accent)] focus-visible:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))] [@media(hover:none)]:focus:[--stat-ink:var(--accent)] [@media(hover:none)]:focus:[--stat-soft:color-mix(in_oklab,var(--accent)_42%,var(--page))]',
+                  /* Hover or focus: the context line fades in and the visuals of the other stats step back. */
+                  'group/stat relative flex min-w-0 cursor-default flex-col [--start:calc(var(--i)*90ms+var(--draw))] [-webkit-tap-highlight-color:transparent] focus:outline-none',
                   /* Entry: stats rise in sequence while the numbers count. */
                   'transform-[translateY(8px)] opacity-0 delay-[calc(var(--i)*90ms)] [transition:opacity_var(--duration-considered)_var(--ease-enter),transform_640ms_var(--ease-enter)] motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:delay-0 motion-reduce:duration-0',
                   shown && 'transform-none opacity-100',
@@ -528,6 +626,7 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                 style={{ '--i': index } as CSSProperties}
                 // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a stat with context is focusable so keyboard users can reveal its context line, as hover does
                 tabIndex={stat.context ? 0 : undefined}
+                data-stat=""
                 data-context={hasContext ? '' : undefined}
               >
                 <dt className="text-sm leading-body font-medium text-pretty text-ink @max-[520px]/stats:[grid-area:label]">
@@ -573,10 +672,10 @@ export const StatsBand = forwardRef<HTMLElement, StatsBandProps>(function StatsB
                 {/* Visuals sit on the bottom row, all the same height, so they line up whatever the copy above them does. */}
                 {withVisuals && (
                   <dd
-                    className="relative m-0 mt-auto flex h-[calc(56px+var(--space-8))] flex-none flex-col justify-end pt-8 @max-[520px]/stats:m-0 @max-[520px]/stats:mb-3 @max-[520px]/stats:h-10 @max-[520px]/stats:self-end @max-[520px]/stats:p-0 @max-[520px]/stats:[grid-area:visual]"
+                    className="relative m-0 mt-auto flex h-[calc(72px+var(--space-8))] flex-none flex-col justify-end pt-8 transition-opacity duration-fast ease-standard motion-reduce:transition-none @max-[520px]/stats:m-0 @max-[520px]/stats:mb-3 @max-[520px]/stats:h-12 @max-[520px]/stats:self-end @max-[520px]/stats:p-0 @max-[520px]/stats:[grid-area:visual] group-has-[[data-stat]:is(:hover,:focus-visible)]/list:[&:not([data-stat]:is(:hover,:focus-visible)_*)]:opacity-35"
                     aria-hidden="true"
                   >
-                    {stat.visual && <Visual visual={stat.visual} shown={shown} />}
+                    {stat.visual && <Visual visual={stat.visual} shown={shown} flood={flood} />}
                   </dd>
                 )}
               </div>

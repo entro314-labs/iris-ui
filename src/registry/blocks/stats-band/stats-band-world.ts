@@ -1,7 +1,6 @@
 /**
- * A coarse dotted world for the map visual: 80 columns by 30 rows, from 168° W to 192° E and 76° N
- * to 56° S (Antarctica left out). Each row is hex, four columns per digit, most significant bit
- * first.
+ * A coarse world for the map visual: 80 columns by 30 rows, from 168° W to 192° E and 76° N to 56°
+ * S (Antarctica left out). Each row is hex, four columns per digit, most significant bit first.
  */
 const ROWS = [
   '001f007f800020fc0000',

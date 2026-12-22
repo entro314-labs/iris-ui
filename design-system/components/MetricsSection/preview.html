@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" height=560 width=1200 -->
+<!-- @dsCard group="Blocks" height=1172 width=1200 -->
 <!doctype html>
 <html>
   <head>
@@ -40,7 +40,17 @@
         h = React.createElement,
         useState = React.useState
       function Demo() {
-        return h('div', { style: { width: '100%' } }, h(A.MetricsSection))
+        return h(
+          'div',
+          { style: { width: '100%' } },
+          h(A.MetricsSection),
+          h(
+            'div',
+            { style: { maxWidth: 1072, margin: '0 auto' } },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+          ),
+          h('div', { style: { marginTop: -40 } }, h(A.MetricsSection, { surface: 'flood' })),
+        )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
     </script>

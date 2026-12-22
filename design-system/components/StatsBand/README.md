@@ -66,13 +66,17 @@ h(StatsBand, {
 | `locale`                | `string`               | `"en-US"`                                    | Number formatting locale (fixed so server and client agree).                                                                                    |
 | `label`                 | `string`               | `"Key numbers"`                              | Accessible name of the band when it has no `title`.                                                                                             |
 | `bare`                  | `boolean`              | `false`                                      | Drops the band's own page frame (the `page` ground, 1120px width, gutters and vertical padding), for a band inside a page that already has one. |
+| `surface`               | `'plain' \| 'flood'`   | `'plain'`                                    | `flood` makes the band a card of its own in the middle colour of the ramp, with the numbers and visuals in white. Do not wrap it in a `Card`.   |
 | `className`             | `string`               | none                                         | Extra class.                                                                                                                                    |
 
-`visual` is one of `{ kind: "trend", values }` (sparkline, oldest first), `{ kind: "uptime", days }` (one bar per day as a percentage), `{ kind: "distribution", bins, max, marker }` (histogram with bars below the marker inked) or `{ kind: "map", points: [lng, lat][] }` (dotted world map).
+`visual` is one of `{ kind: "trend", values }` (solid area, oldest first), `{ kind: "uptime", days }` (one tile per day as a percentage, read down each column), `{ kind: "distribution", bins, max, marker }` (histogram with the bins below the marker coloured) or `{ kind: "map", points: [lng, lat][] }` (tiled world map; points close enough to share a tile warm it).
 
 ## Notes
 
 - Numbers count up once, the first time 40% of the list is in view; the visual draws in after the number lands.
 - `context` replaces `detail` while the stat is hovered or focused, so keep it to one line.
 - The list is a `dl`; final values are present for screen readers. Reduced motion shows final numbers and visuals immediately.
-- Visuals draw in `ink-2` and `line-strong` and take the accent while their stat is hovered or focused; the layout follows the band's own width (container queries at 800 and 520 px), not the viewport.
+- Style: Tiles (see `@/lib/tiles`): every visual is made of solid blocks. The trend, the histogram and the map take the ramp's colours by value; a full day in the uptime grid is green, a day with downtime orange and shorter. While a stat is hovered or focused, the visuals of the others step back.
+- `surface: 'flood'` keeps one colour, since the stats share no scale, and draws what stands out (the trend's edge, days with downtime, the bins below the marker, the points) in white on faint tiles.
+- The layout follows the band's own width (container queries at 800 and 520 px), not the viewport.
+- Reads `--ramp-low`, `--ramp-mid`, `--ramp-high`, `--green`, `--orange`, `--line`, `--line-strong`, `--page`, `--surface`, `--ink`, `--ink-2` and `--ink-3`; `flood` also reads `--flood-low`, `--flood-mid`, `--flood-high` and `--on-flood`.

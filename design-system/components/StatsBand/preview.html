@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" width=1200 height=700 -->
+<!-- @dsCard group="Blocks" width=1200 height=1144 -->
 <!doctype html>
 <html>
   <head>
@@ -18,6 +18,10 @@
         overflow: hidden;
         border: 1px solid var(--line);
         border-radius: var(--radius-window);
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
     </style>
   </head>
@@ -82,14 +86,20 @@
       ]
       function Demo() {
         return h(
-          'div',
-          { className: 'ax-frame' },
-          h(A.StatsBand, {
-            layout: 'divided',
-            stats: stats,
-            title: 'Verification at a glance',
-            description: 'Rentals GR workspace, sessions from 1 to 22 Oct 2026.',
-          }),
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-frame' },
+            h(A.StatsBand, {
+              layout: 'divided',
+              stats: stats,
+              title: 'Verification at a glance',
+              description: 'Rentals GR workspace, sessions from 1 to 22 Oct 2026.',
+            }),
+          ),
+          h('span', { className: 'ax-label' }, 'On the flood surface'),
+          h(A.StatsBand, { stats: stats, label: 'Verification, flood', surface: 'flood' }),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

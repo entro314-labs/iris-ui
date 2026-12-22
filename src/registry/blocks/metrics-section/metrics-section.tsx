@@ -1,5 +1,10 @@
-import { TrendingDown, TrendingUp } from 'lucide-react'
+'use client'
 
+import { TrendingDown, TrendingUp } from 'lucide-react'
+import { useState } from 'react'
+
+import { FLOOD_CARD, floodStyle, rampDomain, rampShare } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 import { LineChart } from '@/registry/components/line-chart/line-chart'
 import type { LineChartDatum, LineChartSeries } from '@/registry/components/line-chart/line-chart'
@@ -27,6 +32,11 @@ export interface MetricsSectionProps {
   chartLabel?: string
   /** Shown in place of the chart when there are no points. */
   emptyLabel?: string
+  /**
+   * `flood` makes the whole card, numbers and chart, a coloured one that takes the colour of the
+   * value being read: the first series on the latest day, or on the day under the crosshair.
+   */
+  surface?: ChartSurface
   className?: string
 }
 
@@ -70,8 +80,18 @@ export function MetricsSection({
   series = metricsSectionSeries,
   chartLabel = 'Visitors and sessions per day',
   emptyLabel = 'No visits in this period yet.',
+  surface = 'plain',
   className,
 }: MetricsSectionProps) {
+  const flood = surface === 'flood'
+  const [active, setActive] = useState<number | null>(null)
+  const [hidden, setHidden] = useState<string[]>([])
+  // The chart floods by its first series; the card reads the same value, so the two stay one colour.
+  const lead = series[0]
+  const values = lead ? data.map((datum) => datum.values[lead.key] ?? 0) : []
+  const scrubbed =
+    lead && !hidden.includes(lead.key) && active !== null ? values[active] : undefined
+  const share = rampShare(scrubbed ?? values.at(-1) ?? 0, rampDomain(values))
   return (
     <section
       className={cn(
@@ -80,7 +100,15 @@ export function MetricsSection({
       )}
     >
       <div className="mx-auto max-w-[1120px] px-6 py-12 @max-[640px]/metrics:px-4">
-        <div className="overflow-hidden rounded-card border border-line bg-surface">
+        <div
+          className={cn(
+            flood
+              ? cn(FLOOD_CARD, 'border-transparent p-0')
+              : 'rounded-card border-line bg-surface',
+            'overflow-hidden border',
+          )}
+          style={flood ? floodStyle(share) : undefined}
+        >
           <h2 className="m-0 border-b border-line px-5 py-4 font-display text-2xl leading-display font-medium tracking-display">
             {title}
             {range && (
@@ -103,7 +131,7 @@ export function MetricsSection({
                   {metric.label}
                   <Change value={metric.change} />
                 </dt>
-                <dd className="m-0 font-display text-xl leading-none font-medium tracking-display tabular-nums">
+                <dd className="m-0 font-display text-xl leading-none font-semibold tracking-display tabular-nums">
                   {metric.value}
                 </dd>
               </div>
@@ -117,6 +145,10 @@ export function MetricsSection({
               height={240}
               emptyLabel={emptyLabel}
               categoryLabel="Day"
+              surface={surface}
+              onActiveChange={setActive}
+              onHiddenSeriesChange={setHidden}
+              className={flood ? 'bg-transparent p-0' : undefined}
             />
           </div>
         </div>

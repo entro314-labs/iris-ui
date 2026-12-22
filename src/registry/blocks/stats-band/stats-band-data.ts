@@ -2,12 +2,12 @@
  * A small visual that proves the number beside it. Every kind is optional; a stat without one is
  * just the number.
  *
- * - `trend`: a sparkline of a series, oldest first, such as twelve monthly totals.
- * - `uptime`: one bar per day as a percentage. Full days are full height; a day with downtime is
- *   visibly shorter.
- * - `distribution`: a histogram of equal width bins across `0..max`, with the bars below `marker`
- *   (the median) inked.
- * - `map`: a dotted world with a dot lit for each [longitude, latitude] point.
+ * - `trend`: a solid area of a series, oldest first, such as twelve monthly totals.
+ * - `uptime`: one tile per day as a percentage. Full days are green; a day with downtime is orange
+ *   and visibly shorter.
+ * - `distribution`: a histogram of equal width bins across `0..max`, with the bins below `marker`
+ *   (the median) coloured.
+ * - `map`: a tiled world with the tile of each [longitude, latitude] point coloured.
  */
 export type StatVisual =
   | { kind: 'trend'; values: number[] }
