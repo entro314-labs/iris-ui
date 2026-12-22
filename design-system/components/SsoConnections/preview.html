@@ -1,0 +1,154 @@
+<!-- @dsCard group="Blocks" height=560 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>SsoConnections — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+      .ax-label {
+        width: min(100%, 880px);
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Stands in for a backend: every call takes a moment.
+      function soon(result) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            resolve(result)
+          }, 500)
+        })
+      }
+      // An error about one field of the form: the block shows it under that field.
+      function fieldError(field, message) {
+        var error = new Error(message)
+        error.name = 'FieldError'
+        error.field = field
+        return error
+      }
+      var base = 'https://app.capydb.example/api/auth'
+      function records(id, domain) {
+        return [
+          {
+            type: 'TXT',
+            name: '_auth-token-' + id + '.' + domain,
+            value: 'k3QmZ7vRtX2pLw9sNc4yHd8f',
+          },
+        ]
+      }
+      function Demo() {
+        var state = React.useState([
+          {
+            id: 'sso-studio',
+            domain: 'studio.example',
+            type: 'oidc',
+            provider: 'https://login.studio.example',
+            domainVerified: true,
+            detail: 'Client ID ending 4f2a',
+          },
+          {
+            id: 'sso-kypseli',
+            domain: 'kypseli.example',
+            type: 'saml',
+            provider: 'https://idp.kypseli.example/metadata',
+            domainVerified: false,
+          },
+        ])
+        var connections = state[0],
+          setConnections = state[1]
+        // The first check finds no record yet; the second does.
+        var checks = React.useRef(0)
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-label' },
+            'An admin of the organization · the handlers change this sample',
+          ),
+          h(A.SsoConnections, {
+            connections: connections,
+            appValues: function (key, type) {
+              var id = 'sso-' + key
+              return type === 'oidc'
+                ? { redirectUrl: base + '/sso/callback/' + id }
+                : {
+                    acsUrl: base + '/sso/saml2/sp/acs/' + id,
+                    entityId: base + '/sso/saml2/sp/metadata?providerId=' + id,
+                    metadataUrl: base + '/sso/saml2/sp/metadata?providerId=' + id,
+                  }
+            },
+            onAdd: function (input) {
+              return soon().then(function () {
+                var taken = connections.some(function (item) {
+                  return item.domain === input.domain
+                })
+                if (taken) throw fieldError('domain', input.domain + ' already has a connection.')
+                if (input.type === 'oidc' && input.issuer.indexOf('localhost') > -1)
+                  throw fieldError('issuer', 'This app does not trust that issuer yet.')
+                var id = 'sso-' + input.key
+                setConnections(function (list) {
+                  return list.concat({
+                    id: id,
+                    domain: input.domain,
+                    type: input.type,
+                    provider: input.type === 'oidc' ? input.issuer : input.idpEntityId,
+                    domainVerified: false,
+                  })
+                })
+                return { id: id, dnsRecords: records(id, input.domain) }
+              })
+            },
+            onRequestDomainVerification: function (id) {
+              var found = connections.find(function (item) {
+                return item.id === id
+              })
+              return soon(records(id, found ? found.domain : ''))
+            },
+            onVerifyDomain: function (id) {
+              return soon().then(function () {
+                checks.current += 1
+                if (checks.current === 1)
+                  throw new Error('No record found yet. DNS changes can take a few minutes.')
+                setConnections(function (list) {
+                  return list.map(function (item) {
+                    return item.id === id ? Object.assign({}, item, { domainVerified: true }) : item
+                  })
+                })
+              })
+            },
+            onTest: function () {
+              return soon()
+            },
+            onRemove: function (id) {
+              return soon().then(function () {
+                setConnections(function (list) {
+                  return list.filter(function (item) {
+                    return item.id !== id
+                  })
+                })
+              })
+            },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+<!-- @dsCard group="Blocks" width=1200 height=860 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AuditLog — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      var chrome =
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+      var firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0'
+      var katerina = { id: 'usr_8f2k', name: 'Katerina Vlachou' }
+      var stelios = { id: 'usr_3m9q', name: 'Stelios Antoniou' }
+      var ioanna = { id: 'usr_5t1x', name: 'Ioanna Sarri' }
+      var org = { id: 'org_kypseli', name: 'Kypseli portfolio' }
+      // The log as an administrator reads it: addresses where a person acted from a browser,
+      // none for server code, and each payload as the server keeps it.
+      var log = [
+        {
+          id: 'evt_0018',
+          occurredAt: '2026-12-22T09:41:07Z',
+          type: 'organization.member_role_changed',
+          actor: 'other',
+          actorId: katerina.id,
+          actorName: katerina.name,
+          user: stelios,
+          organization: org,
+          ipAddress: '203.0.113.24',
+          userAgent: chrome,
+          payload: { role: 'admin', actorId: katerina.id },
+        },
+        {
+          id: 'evt_0017',
+          occurredAt: '2026-12-22T09:38:52Z',
+          type: 'session.created',
+          actor: 'self',
+          actorId: katerina.id,
+          actorName: katerina.name,
+          user: katerina,
+          ipAddress: '203.0.113.24',
+          userAgent: chrome,
+          payload: { sessionId: 'ses_q7Lw2' },
+        },
+        {
+          id: 'evt_0016',
+          occurredAt: '2026-12-21T18:05:13Z',
+          type: 'organization.member_added',
+          actor: null,
+          user: ioanna,
+          organization: org,
+          payload: { role: 'member', via: 'add' },
+        },
+        {
+          id: 'evt_0015',
+          occurredAt: '2026-12-21T16:22:40Z',
+          type: 'user.password_changed',
+          actor: 'self',
+          actorId: stelios.id,
+          actorName: stelios.name,
+          user: stelios,
+          ipAddress: '2001:db8:4a::17',
+          userAgent: firefox,
+          payload: { method: 'change' },
+        },
+        {
+          id: 'evt_0014',
+          occurredAt: '2026-12-21T11:03:09Z',
+          type: 'two_factor.enabled',
+          actor: 'self',
+          actorId: ioanna.id,
+          actorName: ioanna.name,
+          user: ioanna,
+          ipAddress: '198.51.100.8',
+          userAgent: chrome,
+        },
+        {
+          id: 'evt_0013',
+          occurredAt: '2026-12-20T15:47:31Z',
+          type: 'user.updated',
+          actor: 'self',
+          actorId: katerina.id,
+          actorName: katerina.name,
+          user: katerina,
+          ipAddress: '203.0.113.24',
+          userAgent: chrome,
+          payload: { fields: 'image,name' },
+        },
+        {
+          id: 'evt_0012',
+          occurredAt: '2026-12-19T08:30:00Z',
+          type: 'session.ended',
+          actor: 'self',
+          actorId: stelios.id,
+          actorName: stelios.name,
+          user: stelios,
+          ipAddress: '2001:db8:4a::17',
+          userAgent: firefox,
+          payload: { sessionId: 'ses_m3Kd8' },
+        },
+        {
+          id: 'evt_0011',
+          occurredAt: '2026-12-18T12:14:55Z',
+          type: 'user.banned',
+          actor: 'other',
+          actorId: 'usr_admin1',
+          user: { id: 'usr_9w4r' },
+          payload: { reason: 'Shared credentials with an outside contractor, against policy' },
+          truncated: true,
+        },
+      ]
+      var types = [
+        { value: 'session.created', label: 'Signed in' },
+        { value: 'session.ended', label: 'Signed out' },
+        { value: 'user.updated', label: 'Account changed' },
+        { value: 'user.password_changed', label: 'Password changed' },
+        { value: 'two_factor.enabled', label: 'Two-factor turned on' },
+        { value: 'user.banned', label: 'Banned' },
+        { value: 'organization.member_added', label: 'Member added' },
+        { value: 'organization.member_role_changed', label: 'Member role changed' },
+      ]
+      var page = 5
+      // Stands in for a backend that pages newest first, with a cursor.
+      function onLoad(query) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            var matching = log.filter(function (entry) {
+              var at = new Date(entry.occurredAt)
+              return (
+                (!query.type || entry.type === query.type) &&
+                (!query.from || at >= query.from) &&
+                (!query.to || at <= query.to)
+              )
+            })
+            var start = query.cursor ? Number(query.cursor) : 0
+            var end = start + page
+            resolve({
+              entries: matching.slice(start, end),
+              nextCursor: end < matching.length ? String(end) : null,
+            })
+          }, 500)
+        })
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-label' },
+            'An administrator reading every entry · five entries a page',
+          ),
+          h(A.AuditLog, { onLoad: onLoad, eventTypes: types }),
+        ),
+      )
+    </script>
+  </body>
+</html>

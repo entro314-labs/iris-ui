@@ -299,6 +299,12 @@ export { defaultAccountSecurityLabels } from "./registry/blocks/account-security
 export { AccountSecurity } from "./registry/blocks/account-security/account-security";
 export { defaultOrganizationMembersLabels } from "./registry/blocks/organization-members/organization-members";
 export { OrganizationMembers } from "./registry/blocks/organization-members/organization-members";
+export { defaultSsoConnectionsLabels } from "./registry/blocks/sso-connections/sso-connections";
+export { SsoConnections } from "./registry/blocks/sso-connections/sso-connections";
+export { defaultScimTokensLabels } from "./registry/blocks/scim-tokens/scim-tokens";
+export { ScimTokens } from "./registry/blocks/scim-tokens/scim-tokens";
+export { defaultAuditLogLabels } from "./registry/blocks/audit-log/audit-log";
+export { AuditLog } from "./registry/blocks/audit-log/audit-log";
 export { defaultAppShellLabels } from "./registry/blocks/app-shell/app-shell";
 export { AppShell } from "./registry/blocks/app-shell/app-shell";
 export { PageHeader } from "./registry/blocks/page-header/page-header";

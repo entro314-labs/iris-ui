@@ -3876,6 +3876,54 @@
       "dir": "src/registry/blocks/organization-members"
     },
     {
+      "name": "sso-connections",
+      "type": "registry:block",
+      "title": "SSO connections",
+      "description": "An organization's connections to its identity provider over OpenID Connect or SAML: add one with the app's own values to copy beside the form, prove the domain with a DNS record, test and remove.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "SsoConnections",
+        "tags": ["auth", "sso", "saml", "oidc", "admin"],
+        "status": "new"
+      },
+      "dir": "src/registry/blocks/sso-connections"
+    },
+    {
+      "name": "scim-tokens",
+      "type": "registry:block",
+      "title": "SCIM tokens",
+      "description": "Directory sync over SCIM: the base URL to copy, tokens that are shown once when created, when each was last used, and revoking one.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "ScimTokens",
+        "tags": ["auth", "scim", "directory", "admin"],
+        "status": "new"
+      },
+      "dir": "src/registry/blocks/scim-tokens"
+    },
+    {
+      "name": "audit-log",
+      "type": "registry:block",
+      "title": "Audit log",
+      "description": "An audit log to read: entries newest first with time to the second, event, actor, subject and source address, filtered by event and dates, searched, paged back, expanded and exported.",
+      "categories": ["blocks"],
+      "registryDependencies": ["foundation"],
+      "meta": {
+        "kind": "block",
+        "group": "Blocks",
+        "export": "AuditLog",
+        "tags": ["auth", "audit", "log", "admin", "table"],
+        "status": "new"
+      },
+      "dir": "src/registry/blocks/audit-log"
+    },
+    {
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",

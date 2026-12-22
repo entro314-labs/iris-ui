@@ -1,0 +1,124 @@
+<!-- @dsCard group="Blocks" height=760 -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ScimTokens — preview</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .ax-stage {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+      .ax-label {
+        width: min(100%, 640px);
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="ax-stage"></div>
+    <script>
+      var A = window.Iris,
+        h = React.createElement
+      // Stands in for a backend: every call takes a moment.
+      function soon(result) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            resolve(result)
+          }, 500)
+        })
+      }
+      var alphabet = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+      function random(length) {
+        var bytes = crypto.getRandomValues(new Uint8Array(length))
+        return Array.from(bytes, function (byte) {
+          return alphabet[byte % alphabet.length]
+        }).join('')
+      }
+      function Demo() {
+        var state = React.useState([
+          {
+            id: 't1',
+            name: 'Okta production',
+            hint: 'scim_cred_7Hq2mWx',
+            createdAt: '2026-10-14T09:12:00Z',
+            expiresAt: '2027-10-14T09:12:00Z',
+            lastUsedAt: '2026-12-22T07:41:00Z',
+            state: 'active',
+          },
+          {
+            id: 't2',
+            name: 'Entra ID trial',
+            hint: 'scim_cred_c4Rt9Lp',
+            createdAt: '2026-09-02T14:30:00Z',
+            expiresAt: '2026-12-01T14:30:00Z',
+            lastUsedAt: null,
+            state: 'expired',
+          },
+        ])
+        var tokens = state[0],
+          setTokens = state[1]
+        var domains = React.useState(['studio.example'])
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-label' },
+            'An admin of the organization · the handlers change this sample',
+          ),
+          h(A.ScimTokens, {
+            baseUrl: 'https://app.capydb.example/api/auth/scim/v2',
+            tokens: tokens,
+            onCreate: function (input) {
+              return soon().then(function () {
+                var hint = 'scim_cred_' + random(7)
+                var created = new Date()
+                setTokens(function (list) {
+                  return [
+                    {
+                      id: 't' + Date.now(),
+                      name: input.name,
+                      hint: hint,
+                      createdAt: created.toISOString(),
+                      expiresAt:
+                        input.expiresInDays === null
+                          ? null
+                          : new Date(created.getTime() + input.expiresInDays * 86400000).toISOString(),
+                      lastUsedAt: null,
+                      state: 'active',
+                    },
+                  ].concat(list)
+                })
+                return { token: hint + '.' + random(40) }
+              })
+            },
+            onRevoke: function (id) {
+              return soon().then(function () {
+                setTokens(function (list) {
+                  return list.map(function (item) {
+                    return item.id === id ? Object.assign({}, item, { state: 'revoked' }) : item
+                  })
+                })
+              })
+            },
+            allowedDomains: domains[0],
+            onChangeAllowedDomains: function (next) {
+              return soon().then(function () {
+                domains[1](next)
+              })
+            },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+    </script>
+  </body>
+</html>
