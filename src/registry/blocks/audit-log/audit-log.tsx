@@ -531,7 +531,7 @@ export function AuditLog({
       <span className="grid min-w-0 gap-0.5">
         {who ? (
           entry.actorName ? (
-            <span className="truncate text-ink">{entry.actorName}</span>
+            <span className="wrap-break-word text-ink">{entry.actorName}</span>
           ) : (
             <Id>{who}</Id>
           )
@@ -549,13 +549,13 @@ export function AuditLog({
       <span className="grid min-w-0 gap-0.5">
         {entry.user &&
           (entry.user.name ? (
-            <span className="truncate text-ink">{entry.user.name}</span>
+            <span className="wrap-break-word text-ink">{entry.user.name}</span>
           ) : (
             <Id>{entry.user.id}</Id>
           ))}
         {entry.organization &&
           (entry.organization.name ? (
-            <span className="truncate text-xs text-ink-2">{entry.organization.name}</span>
+            <span className="text-xs wrap-break-word text-ink-2">{entry.organization.name}</span>
           ) : (
             <span className="text-ink-2">
               <Id>{entry.organization.id}</Id>
@@ -689,18 +689,22 @@ export function AuditLog({
                 placeholder={labels.searchPlaceholder}
                 value={search}
                 onValueChange={setSearch}
-                aria-describedby={`${id}-search-hint`}
+                aria-describedby={
+                  status === 'ready' && entries.length > 0 ? `${id}-search-hint` : undefined
+                }
               />
             </div>
           </div>
-          <p id={`${id}-search-hint`} className="m-0 text-xs leading-body text-ink-2">
-            {labels.searchHint(entries.length)}
-          </p>
+          {status === 'ready' && entries.length > 0 && (
+            <p id={`${id}-search-hint`} className="m-0 text-xs leading-body text-ink-2">
+              {labels.searchHint(entries.length)}
+            </p>
+          )}
         </div>
 
         <div className="flex min-h-control-sm flex-wrap items-center gap-2">
           <p
-            className="m-0 mr-auto text-sm leading-body text-ink-2 tabular-nums"
+            className="m-0 mr-auto text-sm leading-body text-ink-2 tabular-nums @max-[560px]/audit:basis-full"
             aria-live="polite"
           >
             {status === 'ready' ? labels.shown(shown.length, entries.length) : ''}

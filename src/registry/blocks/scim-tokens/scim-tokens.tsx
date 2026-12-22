@@ -299,6 +299,11 @@ function CreateTokenForm({
     ...(neverExpires ? [{ value: 'never', label: labels.never }] : []),
   ]
   const [expiry, setExpiry] = useState(options[0]?.value ?? 'never')
+  const form = useRef<HTMLFormElement>(null)
+  // The form opens from a button that then goes away: its first control takes focus in its place.
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>('input, button')?.focus()
+  }, [])
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -320,6 +325,7 @@ function CreateTokenForm({
 
   return (
     <form
+      ref={form}
       className="grid gap-4 rounded-card border border-line bg-canvas p-4"
       onSubmit={(event) => {
         void submit(event)
@@ -504,15 +510,15 @@ export function ScimTokens({
         className,
       )}
     >
-      <AccountSection title={labels.title} intro={labels.intro}>
-        {baseUrl && (
+      {baseUrl && (
+        <AccountSection title={labels.title} intro={labels.intro}>
           <CopyField
             label={labels.baseUrl}
             description={labels.baseUrlDescription}
             value={baseUrl}
           />
-        )}
-      </AccountSection>
+        </AccountSection>
+      )}
 
       <AccountSection
         title={labels.tokensTitle}
@@ -599,9 +605,11 @@ export function ScimTokens({
                       <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle>
+                      <ItemTitle className="flex-wrap gap-y-1">
                         <span>{name}</span>
-                        <StatusPill tone={tone[token.state]}>{labels[token.state]}</StatusPill>
+                        <StatusPill tone={tone[token.state]} className="flex-none">
+                          {labels[token.state]}
+                        </StatusPill>
                       </ItemTitle>
                       {token.hint && (
                         <span className="flex min-w-0 items-baseline gap-1.5 text-xs text-ink-2">
@@ -612,7 +620,7 @@ export function ScimTokens({
                       <ItemDescription lines={false}>{facts(token)}</ItemDescription>
                     </ItemContent>
                     {onRevoke && token.state === 'active' && (
-                      <ItemActions>
+                      <ItemActions className="@max-[480px]/scim:basis-full @max-[480px]/scim:pl-12">
                         <AlertDialog
                           tone="danger"
                           trigger={
@@ -633,6 +641,8 @@ export function ScimTokens({
                             setStatus('')
                             await onRevoke(token.id)
                             setStatus(labels.revokedStatus(name))
+                            // Its button goes: focus lands on the list, not the page.
+                            setTimeout(() => list.current?.focus())
                           }}
                         />
                       </ItemActions>

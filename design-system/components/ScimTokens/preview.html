@@ -91,7 +91,9 @@
                       expiresAt:
                         input.expiresInDays === null
                           ? null
-                          : new Date(created.getTime() + input.expiresInDays * 86400000).toISOString(),
+                          : new Date(
+                              created.getTime() + input.expiresInDays * 86400000,
+                            ).toISOString(),
                       lastUsedAt: null,
                       state: 'active',
                     },

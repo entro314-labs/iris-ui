@@ -345,6 +345,10 @@ function AddConnectionForm({
     idpEntityId: '',
     certificate: '',
   })
+  // The form opens from a button that then goes away: the first field takes focus in its place.
+  useEffect(() => {
+    document.getElementById(`${formId}-domain`)?.focus()
+  }, [formId])
   const app = appValues?.(key, type)
   const shown: Array<[string, string | undefined]> =
     type === 'oidc'
@@ -699,6 +703,7 @@ export function SsoConnections({
   const [records, setRecords] = useState<Record<string, SsoDnsRecord[]>>({})
   const [status, setStatus] = useState('')
   const addButton = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLDivElement>(null)
 
   function setOpen(id: string, open: boolean) {
     setVerifying((current) => {
@@ -745,125 +750,133 @@ export function SsoConnections({
             {status}
           </p>
         )}
-        {loading ? (
-          <Skeleton label={labels.loading} lines={3} />
-        ) : loadError ? (
-          <Alert tone="danger" title={loadError}>
-            {onRetry && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="mt-2"
-                onClick={onRetry}
-              >
-                {labels.retry}
-              </Button>
-            )}
-          </Alert>
-        ) : connections.length === 0 ? (
-          !adding && <p className="m-0 text-sm leading-body text-ink-2">{labels.empty}</p>
-        ) : (
-          <ItemGroup divided>
-            {connections.map((connection) => {
-              const open = verifying.has(connection.id)
-              const canVerify = connection.domainVerified === false && !!onRequestDomainVerification
-              return (
-                <Item key={connection.id} as="li" size="sm" className="gap-y-3">
-                  <ItemMedia variant="icon">
-                    <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle>
-                      <span>{connection.domain.split(',').join(', ')}</span>
-                      {connection.domainVerified !== undefined && (
-                        <StatusPill tone={connection.domainVerified ? 'green' : 'orange'}>
-                          {connection.domainVerified ? labels.verified : labels.unverified}
-                        </StatusPill>
-                      )}
-                    </ItemTitle>
-                    <ItemDescription lines={false}>
-                      {[labels[connection.type], connection.provider, connection.detail]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions className="flex-wrap">
-                    {canVerify && (
-                      <Button
-                        type="button"
-                        variant={open ? 'ghost' : 'secondary'}
-                        size="sm"
-                        aria-expanded={open}
-                        aria-label={labels.verifyDomainOf(connection.domain)}
-                        onClick={() => setOpen(connection.id, !open)}
-                      >
-                        {open ? labels.cancel : labels.verify}
-                      </Button>
-                    )}
-                    {onTest && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label={labels.testOf(connection.domain)}
-                        loading={listTask.busy === `test:${connection.id}`}
-                        onClick={() => {
-                          setStatus('')
-                          void listTask
-                            .run(`test:${connection.id}`, async () => onTest(connection.id))
-                            .then((done) => {
-                              if (done) setStatus(labels.testPassed(connection.domain))
-                            })
-                        }}
-                      >
-                        {labels.test}
-                      </Button>
-                    )}
-                    {onRemove && (
-                      <AlertDialog
-                        tone="danger"
-                        trigger={
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            aria-label={labels.removeOf(connection.domain)}
+        <div ref={list} tabIndex={-1} className="grid gap-4 focus:outline-none">
+          {loading ? (
+            <Skeleton label={labels.loading} lines={3} />
+          ) : loadError ? (
+            <Alert tone="danger" title={loadError}>
+              {onRetry && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="mt-2"
+                  onClick={onRetry}
+                >
+                  {labels.retry}
+                </Button>
+              )}
+            </Alert>
+          ) : connections.length === 0 ? (
+            !adding && <p className="m-0 text-sm leading-body text-ink-2">{labels.empty}</p>
+          ) : (
+            <ItemGroup divided>
+              {connections.map((connection) => {
+                const open = verifying.has(connection.id)
+                const canVerify =
+                  connection.domainVerified === false && !!onRequestDomainVerification
+                return (
+                  <Item key={connection.id} as="li" size="sm" className="gap-y-3">
+                    <ItemMedia variant="icon">
+                      <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle className="flex-wrap gap-y-1">
+                        <span>{connection.domain.split(',').join(', ')}</span>
+                        {connection.domainVerified !== undefined && (
+                          <StatusPill
+                            tone={connection.domainVerified ? 'green' : 'orange'}
+                            className="flex-none"
                           >
-                            {labels.remove}
-                          </Button>
-                        }
-                        title={labels.removeQuestion(connection.domain)}
-                        description={labels.removeWarning}
-                        confirmLabel={labels.remove}
-                        cancelLabel={labels.cancel}
-                        confirmPhrase={connection.domain}
-                        confirmPhraseLabel={labels.removePhraseLabel(connection.domain)}
-                        onConfirm={async () => {
-                          setStatus('')
-                          await onRemove(connection.id)
+                            {connection.domainVerified ? labels.verified : labels.unverified}
+                          </StatusPill>
+                        )}
+                      </ItemTitle>
+                      <ItemDescription lines={false} className="wrap-anywhere">
+                        {[labels[connection.type], connection.provider, connection.detail]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions className="flex-wrap @max-[560px]/sso:basis-full @max-[560px]/sso:pl-12">
+                      {canVerify && (
+                        <Button
+                          type="button"
+                          variant={open ? 'ghost' : 'secondary'}
+                          size="sm"
+                          aria-expanded={open}
+                          aria-label={labels.verifyDomainOf(connection.domain)}
+                          onClick={() => setOpen(connection.id, !open)}
+                        >
+                          {open ? labels.cancel : labels.verify}
+                        </Button>
+                      )}
+                      {onTest && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          aria-label={labels.testOf(connection.domain)}
+                          loading={listTask.busy === `test:${connection.id}`}
+                          onClick={() => {
+                            setStatus('')
+                            void listTask
+                              .run(`test:${connection.id}`, async () => onTest(connection.id))
+                              .then((done) => {
+                                if (done) setStatus(labels.testPassed(connection.domain))
+                              })
+                          }}
+                        >
+                          {labels.test}
+                        </Button>
+                      )}
+                      {onRemove && (
+                        <AlertDialog
+                          tone="danger"
+                          trigger={
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              aria-label={labels.removeOf(connection.domain)}
+                            >
+                              {labels.remove}
+                            </Button>
+                          }
+                          title={labels.removeQuestion(connection.domain)}
+                          description={labels.removeWarning}
+                          confirmLabel={labels.remove}
+                          cancelLabel={labels.cancel}
+                          confirmPhrase={connection.domain}
+                          confirmPhraseLabel={labels.removePhraseLabel(connection.domain)}
+                          onConfirm={async () => {
+                            setStatus('')
+                            await onRemove(connection.id)
+                            // The row and its button go: focus lands on the list, not the page.
+                            setTimeout(() => list.current?.focus())
+                          }}
+                        />
+                      )}
+                    </ItemActions>
+                    {open && canVerify && (
+                      <VerifyDomain
+                        labels={labels}
+                        connection={connection}
+                        records={records[connection.id]}
+                        onRequestDomainVerification={onRequestDomainVerification}
+                        onVerifyDomain={onVerifyDomain}
+                        onVerified={() => {
+                          setOpen(connection.id, false)
+                          setStatus(labels.domainProven(connection.domain))
                         }}
                       />
                     )}
-                  </ItemActions>
-                  {open && canVerify && (
-                    <VerifyDomain
-                      labels={labels}
-                      connection={connection}
-                      records={records[connection.id]}
-                      onRequestDomainVerification={onRequestDomainVerification}
-                      onVerifyDomain={onVerifyDomain}
-                      onVerified={() => {
-                        setOpen(connection.id, false)
-                        setStatus(labels.domainProven(connection.domain))
-                      }}
-                    />
-                  )}
-                </Item>
-              )
-            })}
-          </ItemGroup>
-        )}
+                  </Item>
+                )
+              })}
+            </ItemGroup>
+          )}
+        </div>
         {adding && onAdd && (
           <AddConnectionForm
             labels={labels}
