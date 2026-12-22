@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=460 -->
+<!-- @dsCard group="Charts" height=900 -->
 <!doctype html>
 <html>
   <head>
@@ -88,6 +88,23 @@
                 closingLabel: 'This week',
                 height: 200,
                 labels: { end: 'Visitors this week' },
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+            h(
+              'div',
+              { style: { width: 520 } },
+              h(A.WaterfallChart, {
+                steps: mrr,
+                label: 'MRR movements, November 2026, flood',
+                unit: 'EUR',
+                closingLabel: 'Closing MRR',
+                baseline: 'fit',
+                surface: 'flood',
               }),
             ),
           ),

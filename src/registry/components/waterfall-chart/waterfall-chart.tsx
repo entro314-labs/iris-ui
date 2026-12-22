@@ -4,17 +4,18 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import {
-  AURORA_HUES,
-  AmbientLight,
-  BeamGradient,
-  FadeMask,
-  GlowFilter,
-  GLOW_OPACITY,
-  SweepGradient,
-  smoothPath,
-} from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  TILE_GAP,
+  floodStyle,
+  labelsFit,
+  rampColor,
+  rampDomain,
+  rampShare,
+  tilePath,
+} from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface WaterfallStep {
@@ -79,11 +80,17 @@ export interface WaterfallChartProps {
   locale?: string
   formatValue?: (value: number) => string
   labels?: Partial<WaterfallChartLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the running total being read. */
+  surface?: ChartSurface
   className?: string
 }
 
 const { spring, duration, ease } = motionTokens
+/** Room above the highest level for a number that does not fit its tile. */
 const TOP = 22
+/** The widest a tile grows, and the shortest one that holds its number. */
+const MAX_TILE = 96,
+  LABEL_HEIGHT = 26
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 const subscribeNothing = () => () => {}
@@ -130,13 +137,12 @@ export function WaterfallChart({
   locale = 'en-US',
   formatValue,
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: WaterfallChartProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const reduced = useReducedMotionSafe()
   const id = useId()
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `wf${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -199,11 +205,14 @@ export function WaterfallChart({
   const centerOf = (at: number) => at * slot + slot / 2
   const y = (v: number) =>
     TOP + (1 - (Math.max(v, min) - min) / Math.max(1e-9, max - min)) * (height - TOP)
-  // The running total through every step's level, held flat out to both edges of the plot.
-  const levelsAt = laid.map((l, at) => [centerOf(at), y(l.to)] as const)
-  const ribbon = levelsAt.length
-    ? `M0 ${levelsAt[0]![1].toFixed(2)}${smoothPath(levelsAt, false)}L${width} ${levelsAt.at(-1)![1].toFixed(2)}`
-    : ''
+  const tileWidth = Math.min(slot - Math.min(TILE_GAP, slot / 5), MAX_TILE)
+  const textOf = (l: Laid) =>
+    l.total
+      ? compact.format(l.to)
+      : `${l.to >= l.from ? '+' : '−'}${compact.format(Math.abs(l.to - l.from))}`
+  const labelled = labelsFit(laid.map(textOf), tileWidth)
+  const ramp = rampDomain(levels.length ? laid.map((l) => l.to) : [])
+  const flood = surface === 'flood'
 
   const [active, setActive] = useState<number | null>(null)
   const index = active === null ? null : Math.min(active, laid.length - 1)
@@ -244,7 +253,12 @@ export function WaterfallChart({
   return (
     <figure
       ref={rootRef}
-      className={cn('m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(rampShare((reading ?? closing)?.to ?? 0, ramp)) : undefined}
       aria-labelledby={`${id}-t`}
     >
       <figcaption id={`${id}-t`} className="sr-only">
@@ -254,7 +268,7 @@ export function WaterfallChart({
         <span className="text-sm leading-body text-ink-2">
           {reading ? labels.runningTotal : labels.end}
         </span>
-        <span className="flex items-baseline gap-[6px] font-display text-3xl leading-display font-medium tracking-display tabular-nums">
+        <span className="flex items-baseline gap-[6px] font-display text-4xl leading-display font-semibold tracking-display tabular-nums">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={reading ? reading.step.key : 'end'}
@@ -291,41 +305,8 @@ export function WaterfallChart({
       </div>
 
       <div className="relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)_48px] grid-rows-[auto_24px]">
-        <AmbientLight hues={AURORA_HUES} className="-z-1" />
         <div ref={plotRef} className="relative min-w-0 [grid-area:1/1]" style={{ height }}>
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
-            <defs>
-              <SweepGradient id={`${uid}-hue`} stops={AURORA_HUES} width={width} />
-              <GlowFilter id={`${uid}-glow`} />
-              <FadeMask id={`${uid}-fade`} width={width} height={height} from={0.55} />
-              <BeamGradient id={`${uid}-beam`} />
-              {(['up', 'down', 'total'] as const).map((kind) => (
-                <linearGradient key={kind} id={`${uid}-${kind}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="0"
-                    stopColor={
-                      kind === 'total'
-                        ? 'var(--ink)'
-                        : kind === 'up'
-                          ? 'var(--green)'
-                          : 'var(--red)'
-                    }
-                    stopOpacity={kind === 'total' ? 0.18 : 0.9}
-                  />
-                  <stop
-                    offset="1"
-                    stopColor={
-                      kind === 'total'
-                        ? 'var(--ink)'
-                        : kind === 'up'
-                          ? 'var(--green)'
-                          : 'var(--red)'
-                    }
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              ))}
-            </defs>
             {ticks.map((t) => (
               <line
                 key={t}
@@ -333,178 +314,99 @@ export function WaterfallChart({
                 x2="100%"
                 y1={Math.round(y(t)) + 0.5}
                 y2={Math.round(y(t)) + 0.5}
-                className="stroke-line stroke-1 opacity-60 [shape-rendering:crispEdges]"
+                className="stroke-line stroke-1 [shape-rendering:crispEdges]"
               />
             ))}
-            {/* The scrubbed step stands in a soft column of light. */}
-            {reading && index !== null && (
-              <rect
-                x={centerOf(index) - slot / 2}
-                y={0}
-                width={slot}
-                height={height}
-                fill={`url(#${uid}-beam)`}
-              />
-            )}
-            {/* Totals rise as pillars of light from the foot of the plot to their level. */}
-            {laid.map((l, at) =>
-              l.total ? (
-                <motion.rect
-                  key={`p${l.step.key}`}
-                  x={centerOf(at) - 9}
-                  width={18}
-                  rx={9}
-                  fill={`url(#${uid}-total)`}
-                  initial={{ y: height, height: 0 }}
-                  animate={
-                    shown ? { y: y(l.to), height: height - y(l.to) } : { y: height, height: 0 }
-                  }
-                  transition={
-                    reduced
-                      ? { duration: 0 }
-                      : { ...spring.morph, delay: shown ? at * stepDelay : 0 }
-                  }
-                />
-              ) : null,
-            )}
-            {/* The running total as one ribbon: an area that dissolves into the surface, a glow, and a crisp line. */}
-            <motion.path
-              fill={`url(#${uid}-hue)`}
-              mask={`url(#${uid}-fade)`}
-              initial={{ opacity: 0 }}
-              animate={{ d: `${ribbon}L${width} ${height}L0 ${height}Z`, opacity: shown ? 1 : 0 }}
-              transition={
-                reduced
-                  ? { duration: 0 }
-                  : {
-                      d: spring.smooth,
-                      opacity: { duration: duration.considered, delay: shown ? 0.3 : 0 },
-                    }
-              }
-            />
-            {/* The unfilled rect gives the glow room where the total runs level. */}
-            <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
-              <rect width={width} height={height} fill="none" />
-              <motion.path
-                fill="none"
-                stroke={`url(#${uid}-hue)`}
-                strokeWidth={7}
-                initial={{ pathLength: reduced ? 1 : 0 }}
-                animate={{ d: ribbon, pathLength: shown ? 1 : 0 }}
-                transition={
-                  reduced
-                    ? { duration: 0 }
-                    : {
-                        d: spring.smooth,
-                        pathLength: { duration: duration.considered * 2, ease: [...ease.inOut] },
-                      }
-                }
-              />
-            </g>
-            <motion.path
-              fill="none"
-              stroke={`url(#${uid}-hue)`}
-              strokeWidth={2.5}
-              strokeLinecap="round"
-              initial={{ pathLength: reduced ? 1 : 0 }}
-              animate={{ d: ribbon, pathLength: shown ? 1 : 0 }}
-              transition={
-                reduced
-                  ? { duration: 0 }
-                  : {
-                      d: spring.smooth,
-                      pathLength: { duration: duration.considered * 2, ease: [...ease.inOut] },
-                    }
-              }
-            />
             {laid.map((l, at) => {
-              const lit = index === null || index === at
-              const x = centerOf(at)
+              const lit = index === at
+              const x = centerOf(at) - tileWidth / 2
               const up = l.to >= l.from
-              const color = l.total ? 'var(--ink)' : up ? 'var(--green)' : 'var(--red)'
-              const delay = shown ? at * stepDelay + 0.2 : 0
+              // A change stands a hair clear of the level it starts from, a total on the foot of the plot.
+              const start = l.total ? y(Math.max(0, min)) : y(l.from)
+              const head = Math.min(start, y(l.to)),
+                size = Math.max(2, Math.abs(start - y(l.to)))
+              const inside = size >= LABEL_HEIGHT
+              const outlined = flood && !l.total && !up
+              const delay = shown ? at * stepDelay : 0
+              const move = reduced ? { duration: 0 } : { ...spring.morph, delay }
+              const fill = lit
+                ? 'var(--ink)'
+                : outlined
+                  ? 'transparent'
+                  : l.total || flood
+                    ? rampColor(rampShare(l.to, ramp))
+                    : up
+                      ? 'var(--green)'
+                      : 'var(--red)'
+              const text = lit
+                ? 'var(--surface)'
+                : l.total || flood
+                  ? 'var(--on-ramp)'
+                  : 'var(--on-status)'
               return (
                 <g key={l.step.key}>
-                  {/* A change is a wash of light from the level before to the level after. */}
-                  {!l.total && (
-                    <>
-                      <motion.line
-                        x1={x}
-                        x2={x}
-                        strokeWidth={12}
-                        strokeLinecap="round"
-                        style={{ stroke: color }}
-                        initial={{ y1: y(l.from), y2: y(l.from), opacity: 0 }}
-                        animate={
-                          shown
-                            ? { y1: y(l.from), y2: y(l.to), opacity: lit ? 0.2 : 0.07 }
-                            : { y1: y(l.from), y2: y(l.from), opacity: 0 }
-                        }
-                        transition={reduced ? { duration: 0 } : { ...spring.morph, delay }}
-                      />
-                      <motion.line
-                        x1={x}
-                        x2={x}
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        style={{ stroke: color }}
-                        initial={{ y1: y(l.from), y2: y(l.from) }}
-                        animate={
-                          shown
-                            ? { y1: y(l.from), y2: y(l.to), opacity: lit ? 1 : 0.35 }
-                            : { y1: y(l.from), y2: y(l.from) }
-                        }
-                        transition={reduced ? { duration: 0 } : { ...spring.morph, delay }}
-                      />
-                    </>
-                  )}
-                  {index === at && (
-                    <motion.circle
-                      cx={x}
-                      cy={y(l.to)}
-                      r={15}
-                      style={{ fill: color }}
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      animate={{ opacity: 0.16, scale: 1 }}
-                      transition={reduced ? { duration: 0 } : spring.snappy}
+                  {/* The running total carries over to the next tile. */}
+                  {at < laid.length - 1 && (
+                    <motion.line
+                      className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
+                      x1={x + tileWidth}
+                      x2={centerOf(at + 1) - tileWidth / 2}
+                      initial={false}
+                      animate={{
+                        y1: Math.round(y(l.to)) + 0.5,
+                        y2: Math.round(y(l.to)) + 0.5,
+                        opacity: shown ? 1 : 0,
+                      }}
+                      transition={move}
                     />
                   )}
-                  <motion.circle
-                    r={index === at ? 6 : 4.5}
-                    className="fill-surface"
-                    style={{ stroke: color }}
-                    strokeWidth={2}
-                    initial={{ cx: x, cy: y(l.to), opacity: 0 }}
-                    animate={{ cx: x, cy: y(l.to), opacity: shown ? 1 : 0 }}
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : {
-                            cx: spring.smooth,
-                            cy: spring.smooth,
-                            opacity: { duration: duration.fast, delay },
-                          }
-                    }
+                  <motion.path
+                    className="transition-[fill] duration-fast ease-standard motion-reduce:transition-none"
+                    style={{
+                      fill,
+                      stroke: outlined && !lit ? 'var(--ink-2)' : 'none',
+                      strokeWidth: 1.5,
+                    }}
+                    initial={{ d: tilePath(x, start - 2, tileWidth, 2), opacity: 0 }}
+                    animate={{
+                      d: shown
+                        ? tilePath(x, head, tileWidth, size)
+                        : tilePath(x, start - 2, tileWidth, 2),
+                      opacity: shown ? 1 : 0,
+                    }}
+                    transition={move}
                   />
-                  <motion.text
-                    x={x}
-                    textAnchor="middle"
-                    className={cn(
-                      'stroke-surface stroke-[3px] text-[length:var(--text-xs)] font-semibold tabular-nums [paint-order:stroke]',
-                      l.total ? 'fill-ink' : up ? 'fill-green' : 'fill-red',
-                    )}
-                    initial={false}
-                    animate={{ y: y(l.to) - 13, opacity: shown ? (lit ? 1 : 0.4) : 0 }}
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : { y: spring.smooth, opacity: { duration: duration.standard, delay } }
-                    }
-                  >
-                    {l.total
-                      ? compact.format(l.to)
-                      : `${up ? '+' : '−'}${compact.format(Math.abs(l.to - l.from))}`}
-                  </motion.text>
+                  {/* A slanted cut across a total says its tile does not start at zero. */}
+                  {l.total && min > 0 && size > 40 && (
+                    <path
+                      className="fill-none stroke-surface transition-colors duration-standard ease-standard motion-reduce:transition-none"
+                      strokeWidth={4}
+                      d={`M${x - 2} ${start - 12}L${x + tileWidth + 2} ${start - 20}`}
+                    />
+                  )}
+                  {labelled && (
+                    <motion.text
+                      x={x + tileWidth / 2}
+                      textAnchor="middle"
+                      className={cn(
+                        'font-display text-label-sm font-semibold tabular-nums',
+                        !inside && 'stroke-surface stroke-4 [paint-order:stroke]',
+                      )}
+                      style={{ fill: inside ? text : 'var(--ink)' }}
+                      initial={false}
+                      animate={{
+                        y: inside ? head + 19 : up ? head - 7 : head + size + 17,
+                        opacity: shown ? 1 : 0,
+                      }}
+                      transition={
+                        reduced
+                          ? { duration: 0 }
+                          : { y: spring.smooth, opacity: { duration: duration.standard, delay } }
+                      }
+                    >
+                      {textOf(l)}
+                    </motion.text>
+                  )}
                 </g>
               )
             })}
@@ -526,7 +428,7 @@ export function WaterfallChart({
             <span
               key={l.step.key}
               className={cn(
-                'absolute top-2 -translate-x-1/2 truncate text-center text-(length:--text-xs) leading-none',
+                'absolute top-1 -translate-x-1/2 truncate text-center text-(length:--text-xs) leading-body',
                 l.total ? 'font-medium text-ink-2' : 'text-ink-3',
               )}
               style={{ left: centerOf(at), maxWidth: slot - 4 }}
