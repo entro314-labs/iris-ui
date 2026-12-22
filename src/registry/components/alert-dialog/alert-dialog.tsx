@@ -103,6 +103,7 @@ export function AlertDialog({
     }
   }
   const cancelRef = useRef<HTMLButtonElement>(null)
+  const phraseRef = useRef<HTMLInputElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const pointerFocus = usePointerFocus(triggerRef)
   const setOpen = (next: boolean) => {
@@ -191,7 +192,8 @@ export function AlertDialog({
             />
             <AlertDialogPrimitive.Popup
               // Focus starts on Cancel, the safe answer; Base UI moves it outside the press, so a click open shows no ring.
-              initialFocus={cancelRef}
+              // The phrase guards the action, so the field to type it in comes first.
+              initialFocus={confirmPhrase === undefined ? cancelRef : phraseRef}
               finalFocus={pointerFocus.content.finalFocus}
               className="fixed inset-0 z-51 m-auto h-fit max-h-[calc(100dvh-var(--space-8))] w-[min(calc(100vw-var(--space-8)),400px)] overflow-auto rounded-surface border border-line bg-surface p-6 text-ink shadow-floating focus:outline-none data-closed:pointer-events-none!"
               render={
@@ -240,6 +242,7 @@ export function AlertDialog({
               {confirmPhrase === undefined ? null : (
                 <div className="mt-4">
                   <Input
+                    ref={phraseRef}
                     label={confirmPhraseLabel ?? `Type ${confirmPhrase} to confirm`}
                     value={typed}
                     disabled={busy}

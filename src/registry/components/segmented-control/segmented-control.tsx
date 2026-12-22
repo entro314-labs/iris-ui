@@ -136,7 +136,7 @@ export default function SegmentedControl({
               key={option.value}
               id={`${id}-${option.value}`}
               className={cn(
-                'relative flex-none cursor-pointer rounded-button border-0 bg-transparent text-sm/[inherit] font-medium whitespace-nowrap text-ink-3 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none',
+                'relative flex-none cursor-pointer rounded-button border-0 bg-transparent text-sm/[inherit] font-medium whitespace-nowrap text-ink-2 transition-[color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] hover:text-ink active:text-ink aria-pressed:text-ink motion-reduce:transition-none',
                 // `sm`: 24px segments in the 3px padding and the hairline make a 32px control.
                 size === 'sm' ? 'min-h-6' : 'min-h-control-sm',
                 option.icon ? (size === 'sm' ? 'px-2' : 'px-2.5') : 'px-3 max-[380px]:px-2.5',
