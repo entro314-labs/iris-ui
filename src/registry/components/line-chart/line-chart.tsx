@@ -1358,19 +1358,22 @@ export function LineChart({
   const ramp = rampDomain(firstValues)
   const shown = readValue ?? firstValues.at(-1) ?? 0
   const ramped = !!first && !first.color && !tinted
+  // Ink is the first series' colour on the flood surface, so the second takes a quieter white.
+  const hueOf = (line: LineChartSeries, at: number) =>
+    flood && at === 1 && !line.color ? 'var(--series-2)' : colorOf(line, at)
   const paintOf = (line: LineChartSeries, at: number) =>
     at === 0 && tinted && !flood
       ? tint
       : at === 0 && ramped
         ? `url(#${uid}-ramp)`
-        : colorOf(line, at)
+        : hueOf(line, at)
   const filled = (line: LineChartSeries, at: number) => (line.area ?? at === 0) && !line.dashed
   const layered = visible.filter((line) => filled(line, series.indexOf(line))).length > 1
   // On the flood surface the ramp is a faint white, so the line and its marks draw in ink.
   const strokeOf = (line: LineChartSeries, at: number) =>
     flood && at === 0 && !line.color ? 'var(--ink)' : paintOf(line, at)
   const markOf = (line: LineChartSeries, at: number) => {
-    if (at !== 0) return colorOf(line, at)
+    if (at !== 0) return hueOf(line, at)
     if (flood) return line.color ?? 'var(--ink)'
     if (tinted && readBand) return VERDICT_HUES[readBand.tone]
     return ramped ? rampColor(rampShare(shown, ramp)) : colorOf(line, at)
@@ -1633,7 +1636,7 @@ export function LineChart({
                     if (node) groups.current.set(line.key, node)
                     else groups.current.delete(line.key)
                   }}
-                  style={{ '--series': colorOf(line, at) } as CSSProperties}
+                  style={{ '--series': hueOf(line, at) } as CSSProperties}
                   mask={comparing && at === 0 ? `url(#${uid}-since)` : undefined}
                 >
                   {at === 0 && ahead.length > 0 && (
