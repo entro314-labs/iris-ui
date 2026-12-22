@@ -1362,11 +1362,7 @@ export function LineChart({
   const hueOf = (line: LineChartSeries, at: number) =>
     flood && at === 1 && !line.color ? 'var(--series-2)' : colorOf(line, at)
   const paintOf = (line: LineChartSeries, at: number) =>
-    at === 0 && tinted && !flood
-      ? tint
-      : at === 0 && ramped
-        ? `url(#${uid}-ramp)`
-        : hueOf(line, at)
+    at === 0 && tinted && !flood ? tint : at === 0 && ramped ? `url(#${uid}-ramp)` : hueOf(line, at)
   const filled = (line: LineChartSeries, at: number) => (line.area ?? at === 0) && !line.dashed
   const layered = visible.filter((line) => filled(line, series.indexOf(line))).length > 1
   // On the flood surface the ramp is a faint white, so the line and its marks draw in ink.
