@@ -27,15 +27,15 @@ An entry is `{ id, occurredAt, type, actor: 'self' | 'other' | null, actorId?, a
 
 ## Props
 
-| Prop            | Type                                               | Description                                                                                                                                                                     |
-| --------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onLoad`        | `(query) => Promise<{ entries, nextCursor? }>`     | Reads a page, newest first. Called on mount, again from the top when the event or the dates change, and with `cursor` for "Load earlier entries". Throw an `Error` to show it. |
-| `eventTypes`    | `{ value, label }[]`                               | The kinds of event and how each reads. Shows the event filter; a type not listed is shown as it is, in the code face.                                                          |
-| `timeZone`      | `string` (`"UTC"`)                                 | The IANA zone every time is shown in, named in the time column's heading. The date filter counts whole days in it.                                                             |
-| `locale`        | `string` (`"en-GB"`)                               | How dates are written.                                                                                                                                                          |
-| `exportFormats` | `("csv" \| "json")[]` (both)                       | Save the entries shown (after the search) as a file, in the browser. An empty list hides the buttons.                                                                          |
-| `fileName`      | `string` (`"audit-log"`)                           | The saved file's name, before the date and extension.                                                                                                                          |
-| `labels`        | `Partial<AuditLogLabels>`                          | Every word the block draws or announces.                                                                                                                                        |
+| Prop            | Type                                           | Description                                                                                                                                                                    |
+| --------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onLoad`        | `(query) => Promise<{ entries, nextCursor? }>` | Reads a page, newest first. Called on mount, again from the top when the event or the dates change, and with `cursor` for "Load earlier entries". Throw an `Error` to show it. |
+| `eventTypes`    | `{ value, label }[]`                           | The kinds of event and how each reads. Shows the event filter; a type not listed is shown as it is, in the code face.                                                          |
+| `timeZone`      | `string` (`"UTC"`)                             | The IANA zone every time is shown in, named in the time column's heading. The date filter counts whole days in it.                                                             |
+| `locale`        | `string` (`"en-GB"`)                           | How dates are written.                                                                                                                                                         |
+| `exportFormats` | `("csv" \| "json")[]` (both)                   | Save the entries shown (after the search) as a file, in the browser. An empty list hides the buttons.                                                                          |
+| `fileName`      | `string` (`"audit-log"`)                       | The saved file's name, before the date and extension.                                                                                                                          |
+| `labels`        | `Partial<AuditLogLabels>`                      | Every word the block draws or announces.                                                                                                                                       |
 
 ## Notes
 
