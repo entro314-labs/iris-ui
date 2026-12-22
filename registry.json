@@ -81,16 +81,6 @@
       "meta": { "kind": "lib", "status": "new" }
     },
     {
-      "name": "aurora",
-      "type": "registry:lib",
-      "title": "Aurora",
-      "description": "The drawing pieces of the Aurora chart style: glowing strokes, fading areas, hue sweeps, a smooth monotone curve and ambient light.",
-      "categories": ["foundation"],
-      "registryDependencies": [],
-      "files": [{ "path": "src/lib/aurora.tsx", "type": "registry:lib" }],
-      "meta": { "kind": "lib" }
-    },
-    {
       "name": "use-pointer-focus",
       "type": "registry:lib",
       "title": "Pointer focus hook",
