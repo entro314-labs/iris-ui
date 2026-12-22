@@ -187,7 +187,7 @@ export interface TilePaint {
  */
 export const floodTile = (strength: number): TilePaint => ({
   fill: solidWhite(Number(strength.toFixed(1))),
-  text: strength < 25 ? 'var(--ink)' : 'color-mix(in oklab, var(--surface) 45%, black)',
+  text: strength < 25 ? 'var(--ink)' : 'color-mix(in oklab, var(--surface) 20%, black)',
 })
 
 /**
@@ -197,7 +197,7 @@ export const floodTile = (strength: number): TilePaint => ({
  */
 export const rampTile = (share: number, flood: boolean): TilePaint =>
   flood
-    ? floodTile(share < 0.2 ? 14 + share * 20 : 34 + (share - 0.2) * 62)
+    ? floodTile(share < 0.2 ? 14 + share * 20 : 44 + (share - 0.2) * 50)
     : { fill: rampColor(share), text: 'var(--on-ramp)' }
 
 /**
