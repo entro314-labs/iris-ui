@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=750 -->
+<!-- @dsCard group="Charts" height=1032 -->
 <!doctype html>
 <html>
   <head>
@@ -153,6 +153,19 @@
                 }),
               }),
             ),
+          ),
+          h(
+            'div',
+            { className: 'ax-section' },
+            h('div', { className: 'ax-label' }, 'On the flood surface'),
+            h(A.ActivityHeatmap, {
+              days: days,
+              label: 'Document changes in notdocs, last 12 months, flood',
+              period: 'the last year',
+              unit: { one: 'change', other: 'changes' },
+              weekStartsOn: 1,
+              surface: 'flood',
+            }),
           ),
         )
       }

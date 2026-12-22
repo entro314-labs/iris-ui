@@ -20,8 +20,9 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { AURORA_HUES } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, SERIES_HUES, TILE_GAP, floodStyle } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface WaffleCategory {
@@ -35,8 +36,8 @@ export interface WaffleCategory {
   /** Raw amount. Shares are computed from the total; negatives count as zero. */
   value: number
   /**
-   * Any CSS color. Defaults to the Aurora hues: the first series for accentKey, then the fourth,
-   * second and third series for the next three, then neutral steps.
+   * Any CSS color. Defaults to the series palette: `--series-1` for `accentKey`, `--series-2` to
+   * `--series-4` for the next three categories, then neutral steps.
    */
   color?: string
 }
@@ -60,8 +61,8 @@ export interface WaffleChartProps {
   rows?: number
   columns?: number
   /**
-   * The category painted in the accent. Pass null to keep every category neutral. Defaults to the
-   * first category.
+   * The category painted in `--series-1`. Pass null to leave that colour out. Defaults to the first
+   * category.
    */
   accentKey?: string | null
   /** Controlled focused category. Others dim while one is focused. */
@@ -73,6 +74,8 @@ export interface WaffleChartProps {
   /** Decimal places for shares. */
   decimals?: number
   emptyLabel?: string
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -85,12 +88,7 @@ interface Cell {
 type Pointer = { key: string; slot: number } | null
 
 const { spring } = motionTokens
-const GAP = 3
-/**
- * AccentKey takes the first Aurora hue and the next three categories the rest, in Aurora order.
- * Anything past that falls back to neutral steps that alternate in lightness.
- */
-const PALETTE = [...AURORA_HUES, 'var(--series-3)'] as const
+/** Categories past the series colours take neutral steps that alternate in lightness. */
 const SHADES = [40, 20, 30, 14]
 /**
  * A second, colour-free channel: neutral categories cycle through square, round, and framed cells,
@@ -102,12 +100,12 @@ const cellShape = {
   square: '',
   // tokens-allow: a proportional radius, so a cell morphs smoothly between its square and round shapes
   round: 'rounded-[50%]',
-  framed: '[--inner:inset_0_0_0_2.5px_var(--cell),inset_0_0_0_3.25px_var(--surface)]',
+  framed: '[--inner:inset_0_0_0_3px_var(--cell),inset_0_0_0_5px_var(--surface)]',
 } as const
 const swatchShape = {
   square: '',
   round: 'rounded-full',
-  framed: 'shadow-[inset_0_0_0_2px_var(--cell),inset_0_0_0_3px_var(--surface)]',
+  framed: 'shadow-[inset_0_0_0_2px_var(--cell),inset_0_0_0_3.5px_var(--surface)]',
 } as const
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
@@ -202,6 +200,7 @@ export function WaffleChart({
   legend = true,
   decimals = 0,
   emptyLabel = 'No data',
+  surface = 'plain',
   ref,
   className,
 }: WaffleChartProps) {
@@ -270,26 +269,29 @@ export function WaffleChart({
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
-  const size = side ? (side - GAP * (columns - 1)) / columns : 0
-  const height = size ? size * rows + GAP * (rows - 1) : 0
+  const size = side ? (side - TILE_GAP * (columns - 1)) / columns : 0
+  const height = size ? size * rows + TILE_GAP * (rows - 1) : 0
   // Column by column from the bottom-left corner, like a glass filling up.
   const place = (slot: number) => ({
-    x: Math.floor(slot / rows) * (size + GAP),
-    y: (rows - 1 - (slot % rows)) * (size + GAP),
+    x: Math.floor(slot / rows) * (size + TILE_GAP),
+    y: (rows - 1 - (slot % rows)) * (size + TILE_GAP),
   })
 
+  const flood = surface === 'flood'
   const colorOf = (key: string | null) => {
     if (key === null) return 'transparent'
+    // On the flood card the hues are strengths of white, so the category read takes full white to stand clear of the dimmed rest.
+    if (flood && key === active) return 'var(--ink)'
     const index = data.findIndex((item) => item.key === key),
       item = data[index]
     if (!item) return 'transparent'
     if (item.color) return item.color
-    if (key === accent) return PALETTE[0]
+    if (key === accent) return SERIES_HUES[0]
     const rank = data
       .filter((entry) => entry.key !== accent)
       .findIndex((entry) => entry.key === key)
     return rank < 3
-      ? (PALETTE[rank + 1] ?? PALETTE[0])
+      ? SERIES_HUES[rank + 1]!
       : `color-mix(in oklab, var(--ink) ${SHADES[(rank - 3) % SHADES.length]}%, var(--surface))`
   }
 
@@ -338,8 +340,8 @@ export function WaffleChart({
   const slotAt = (clientX: number, clientY: number) => {
     const box = grid.current?.getBoundingClientRect()
     if (!box || !size) return null
-    const col = clamp(Math.floor((clientX - box.left) / (size + GAP)), 0, columns - 1)
-    const row = clamp(Math.floor((clientY - box.top) / (size + GAP)), 0, rows - 1)
+    const col = clamp(Math.floor((clientX - box.left) / (size + TILE_GAP)), 0, columns - 1)
+    const row = clamp(Math.floor((clientY - box.top) / (size + TILE_GAP)), 0, rows - 1)
     return col * rows + (rows - 1 - row)
   }
   const pointAt = (slot: number | null): Pointer => {
@@ -405,6 +407,11 @@ export function WaffleChart({
   const summary = empty
     ? `${label}. ${emptyLabel}.`
     : `${label}. ${data.map((item) => `${item.label} ${share(item).toFixed(decimals)}%`).join(', ')}.`
+  // The flood card takes the colour of the share being read: the category in focus, else the leading one.
+  const lead =
+    data.find((item) => item.key === (active ?? accent)) ??
+    data.toSorted((a, b) => b.value - a.value)[0]
+  const floodShare = lead ? share(lead) / 100 : 0
   const shownX = reduced ? tipX : glideX,
     shownY = reduced ? tipY : glideY
   const settle = reduced ? { duration: 0 } : spring.morph
@@ -413,10 +420,19 @@ export function WaffleChart({
     <figure
       ref={figure}
       className={cn(
-        // The glow is subtle on a light surface and stronger on a dark one.
-        '@container relative m-0 min-w-0 font-body tracking-body text-ink [--aurora-glow:45%] dark:[--aurora-glow:100%]',
+        '@container relative m-0 min-w-0 font-body tracking-body text-ink',
+        flood && FLOOD_CARD,
         className,
       )}
+      style={
+        flood
+          ? ({
+              ...floodStyle(floodShare),
+              // The fourth series is framed, so its thin parts need more strength than a solid tile.
+              '--series-4': 'color-mix(in srgb, var(--on-flood) 48%, transparent)',
+            } as CSSProperties)
+          : undefined
+      }
       aria-label={label}
       data-legend={legend || undefined}
     >
@@ -470,18 +486,14 @@ export function WaffleChart({
                   <motion.span
                     key={cell.id}
                     className={cn(
-                      // Aurora: a sheen of light across every cell; the active category glows in its own colour.
                       // tokens-allow: the corner scales with the cell and morphs to the round shape's 50%
-                      'absolute top-0 left-0 rounded-[22%] bg-(--cell) bg-[linear-gradient(160deg,color-mix(in_oklab,white_24%,transparent),transparent_58%)] shadow-[var(--inner),var(--outer)] will-change-transform [--inner:0_0_0_0_transparent] [--outer:0_0_0_0_transparent] [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),box-shadow_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+                      'absolute top-0 left-0 rounded-[28%] bg-(--cell) shadow-[var(--inner),var(--outer)] will-change-transform [--inner:0_0_0_0_transparent] [--outer:0_0_0_0_transparent] [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),box-shadow_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
                       cellShape[shapeOf(cell.key)!],
                       active &&
                         !on &&
-                        'opacity-26! [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-standard)_var(--ease-standard)]',
-                      on &&
-                        pointer?.slot !== cell.slot &&
-                        '[--outer:0_0_10px_color-mix(in_oklab,var(--cell)_calc(var(--aurora-glow)*0.6),transparent)]',
+                        'opacity-35! [transition:background-color_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),border-radius_var(--duration-considered)_var(--ease-standard)_var(--delay,0s),opacity_var(--duration-standard)_var(--ease-standard)]',
                       pointer?.slot === cell.slot &&
-                        '[--outer:0_0_0_2px_var(--surface),0_0_0_3.5px_color-mix(in_oklab,var(--ink)_55%,transparent),0_0_14px_color-mix(in_oklab,var(--cell)_calc(var(--aurora-glow)*0.7),transparent)]',
+                        '[--outer:0_0_0_2px_var(--surface),0_0_0_4px_var(--ink)]',
                     )}
                     aria-hidden="true"
                     data-on={on || undefined}
@@ -541,7 +553,7 @@ export function WaffleChart({
               <p className="m-0 flex min-w-0 items-center gap-2 text-sm leading-snug">
                 <span
                   className={cn(
-                    'size-[10px] flex-none rounded-mark bg-(--cell) transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
+                    'size-3 flex-none rounded-mark bg-(--cell) transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
                     swatchShape[shapeOf(reading?.key ?? null)!],
                   )}
                   data-shape={shapeOf(reading?.key ?? null)}
@@ -552,7 +564,7 @@ export function WaffleChart({
                   {reading ? `${share(reading).toFixed(decimals)}%` : ''}
                 </span>
               </p>
-              <p className="my-0 mr-0 ml-[18px] text-xs leading-body whitespace-nowrap text-ink-3 tabular-nums">
+              <p className="my-0 mr-0 ml-5 text-xs leading-body whitespace-nowrap text-ink-3 tabular-nums">
                 {reading ? format(reading.value, reading) : ''}
               </p>
             </motion.div>
@@ -575,7 +587,7 @@ export function WaffleChart({
                 <button
                   type="button"
                   className={cn(
-                    'grid min-h-9 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-[10px] rounded-button border-0 bg-transparent px-[10px] py-1 text-left text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:transform-[scale(.98)] motion-reduce:transition-none',
+                    'grid min-h-9 w-full cursor-pointer grid-cols-[12px_minmax(0,1fr)_auto] items-center gap-[10px] rounded-button border-0 bg-transparent px-[10px] py-1 text-left text-sm leading-body [-webkit-tap-highlight-color:transparent] [transition:color_var(--duration-fast)_var(--ease-standard),background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:text-ink active:transform-[scale(.98)] motion-reduce:transition-none',
                     active === item.key || pinned === item.key ? 'text-ink' : 'text-ink-2',
                     active === item.key && 'bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]',
                     active !== null && active !== item.key && 'opacity-50',
@@ -594,7 +606,7 @@ export function WaffleChart({
                 >
                   <span
                     className={cn(
-                      'size-[10px] rounded-mark bg-(--cell)',
+                      'size-3 rounded-mark bg-(--cell)',
                       swatchShape[shapeOf(item.key)!],
                     )}
                     data-shape={shapeOf(item.key)}
@@ -602,7 +614,7 @@ export function WaffleChart({
                     aria-hidden="true"
                   />
                   <span className="min-w-0 truncate">{item.label}</span>
-                  <span className="min-w-[3.2em] text-right text-(length:--text-base) font-medium text-ink tabular-nums">
+                  <span className="min-w-[3.2em] text-right font-display text-(length:--text-base) font-semibold text-ink tabular-nums">
                     <Rolling value={share(item)} decimals={decimals} reduced={reduced} />
                   </span>
                 </button>

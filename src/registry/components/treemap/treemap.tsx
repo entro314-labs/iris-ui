@@ -20,8 +20,19 @@ import {
 } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { AURORA_HUES } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  SERIES_HUES,
+  TILE_GAP,
+  floodStyle,
+  floodTile,
+  rampDomain,
+  rampShare,
+  rampTile,
+  tileRadius,
+} from '@/lib/tiles'
+import type { ChartSurface, TilePaint } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface TreemapNode {
@@ -73,6 +84,10 @@ const defaultLabels: TreemapLabels = {
 /**
  * Use a treemap for a hierarchy of parts, such as revenue by region, country, and plan, when sizes
  * matter more than exact comparisons.
+ *
+ * Colour follows what the data says: the shading measure along the ramp when `colorLabel` names
+ * one, a series colour for each top level branch when the tree has groups, and each tile's own size
+ * along the ramp when it is one flat list.
  */
 export interface TreemapProps {
   /** The root. Its label names the whole in the first breadcrumb. */
@@ -81,9 +96,9 @@ export interface TreemapProps {
   label: string
   formatValue?: (value: number) => string
   /**
-   * Names the shading measure in the tooltip and scale, such as "Growth". Tiles take the hue of
-   * their top level branch and grow deeper with the measure. Leave it out to draw every tile at one
-   * depth.
+   * Names the shading measure in the tooltip and scale, such as "Growth". Tiles then take the
+   * ramp's colour for the measure, in five steps. Leave it out to colour the tiles by group, or by
+   * size in a flat list.
    */
   colorLabel?: string
   formatColor?: (value: number) => string
@@ -106,6 +121,8 @@ export interface TreemapProps {
   /** Locale of the default value and percentage formats. */
   locale?: string
   labels?: Partial<TreemapLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -146,25 +163,40 @@ const zoom = physical({ visualDuration: 0.62, bounce: 0.06 })
 const reveal = physical({ visualDuration: 0.9, bounce: 0 })
 const glide = physical(spring.snappy, 0.01)
 const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: 0.01 }
-/**
- * Top level branches take the four series hues in Aurora order; a fifth and beyond stay neutral
- * rather than reuse a hue. Aurora: every tile carries the same faint sheen of light from its top
- * edge, so the shade that encodes the colour measure still compares across tiles.
- */
 const TILE =
-  'group/tile invisible absolute top-0 left-0 flex cursor-pointer flex-col gap-px overflow-hidden rounded-chip bg-(--fill) bg-[linear-gradient(170deg,color-mix(in_oklab,white_12%,transparent),transparent_45%)] px-2 py-[6px] text-ink will-change-[transform,width,height] [transition:background-color_var(--duration-considered)_var(--ease-standard),color_var(--duration-considered)_var(--ease-standard),filter_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] data-[level=2]:px-[7px] data-[level=2]:py-[5px] motion-reduce:transition-none'
+  'group/tile invisible absolute top-0 left-0 flex cursor-pointer flex-col gap-px overflow-hidden bg-(--fill) px-2 py-[7px] data-[room=none]:p-0! text-(--on-fill) will-change-[transform,width,height] [transition:background-color_var(--duration-fast)_var(--ease-standard),color_var(--duration-fast)_var(--ease-standard),filter_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none'
+/** A group on the top level is a quiet frame around its tiles, with its name and total on one line. */
 const BRANCH =
-  'data-[level=1]:cursor-zoom-in data-[level=1]:flex-row data-[level=1]:items-baseline data-[level=1]:justify-between data-[level=1]:gap-2 data-[level=1]:rounded-control data-[level=1]:bg-[color-mix(in_oklab,var(--hue)_9%,var(--surface))] data-[level=1]:px-2 data-[level=1]:py-[3px]'
-const PALETTE = [...AURORA_HUES, 'var(--series-3)'] as const
-const hueOf = (index: number) =>
-  index < 0 ? PALETTE[0] : index < PALETTE.length ? (PALETTE[index] ?? PALETTE[0]) : 'var(--ink)'
-const GAP = 2,
-  PAD = 3,
-  HEADER = 22,
+  'data-[level=1]:cursor-zoom-in data-[level=1]:flex-row data-[level=1]:items-start data-[level=1]:justify-between data-[level=1]:gap-2 data-[level=1]:bg-(--frame) data-[level=1]:px-2 data-[level=1]:py-[5px] data-[level=1]:text-(--on-frame)'
+
+const INK: TilePaint = { fill: 'var(--ink)', text: 'var(--surface)' }
+/** Text in a deep tone of the tile's own colour, for tiles too light for white. */
+const deep = (color: string) => `color-mix(in oklab, ${color} 22%, black)`
+/** The series colours, each with the text that reads on it in both themes. */
+const HUES: TilePaint[] = [
+  { fill: SERIES_HUES[0], text: 'var(--on-ramp)' },
+  { fill: SERIES_HUES[1], text: 'var(--on-flood)' },
+  { fill: SERIES_HUES[2], text: deep(SERIES_HUES[2]) },
+  { fill: SERIES_HUES[3], text: deep(SERIES_HUES[3]) },
+]
+const FLOOD_HUES = [88, 62, 40, 18].map(floodTile)
+/** A fifth branch and beyond stay neutral rather than reuse a colour. */
+const huePaint = (index: number, flood: boolean) =>
+  (flood ? FLOOD_HUES : HUES)[index] ??
+  (flood ? floodTile(10) : { fill: 'var(--ink-2)', text: 'var(--surface)' })
+/** The frame of a group, one step stronger while a tile in it is read. */
+const frame = (reading: boolean, flood: boolean) =>
+  flood
+    ? `color-mix(in oklab, var(--surface) ${reading ? 68 : 85}%, black)`
+    : reading
+      ? 'var(--line-strong)'
+      : 'var(--line)'
+const PAD = 3,
+  HEADER = 26,
   TIP = 14,
   STEPS = 5
 const numberFormats = (locale: string) => ({
-  grouped: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+  amount: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
   percent: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }),
 })
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
@@ -294,10 +326,10 @@ function layoutFrom(flat: Map<string, Flat>, focus: string, view: Rect) {
     )
     for (const [child, r] of placed) {
       const gapped = {
-        x: r.x + GAP / 2,
-        y: r.y + GAP / 2,
-        w: Math.max(0, r.w - GAP),
-        h: Math.max(0, r.h - GAP),
+        x: r.x + TILE_GAP / 2,
+        y: r.y + TILE_GAP / 2,
+        w: Math.max(0, r.w - TILE_GAP),
+        h: Math.max(0, r.h - TILE_GAP),
       }
       out.set(child, gapped)
       nest(child, gapped, false)
@@ -339,13 +371,14 @@ export function Treemap({
   emptyLabel = 'No data yet',
   locale = 'en-US',
   labels: givenLabels,
+  surface = 'plain',
   ref,
   className,
 }: TreemapProps) {
   const labels = { ...defaultLabels, ...givenLabels }
-  const { grouped, percent } = useMemo(() => numberFormats(locale), [locale])
-  const formatValue = givenFormatValue ?? ((value: number) => grouped.format(value))
-  const formatColor = givenFormatColor ?? ((value: number) => grouped.format(value))
+  const { amount, percent } = useMemo(() => numberFormats(locale), [locale])
+  const formatValue = givenFormatValue ?? ((value: number) => amount.format(value))
+  const formatColor = givenFormatColor ?? ((value: number) => amount.format(value))
   const reduced = useReducedMotionSafe()
   const figure = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -377,11 +410,20 @@ export function Treemap({
     setWidth(node.clientWidth)
     return () => observer.disconnect()
   }, [])
-  const view = useMemo<Rect>(() => ({ x: 0, y: 0, w: width, h: height }), [width, height])
+  // Half a gap wider than the stage on every side, so the outer tiles sit flush with its edges.
+  const view = useMemo<Rect>(
+    () => ({
+      x: -TILE_GAP / 2,
+      y: -TILE_GAP / 2,
+      w: width ? width + TILE_GAP : 0,
+      h: height + TILE_GAP,
+    }),
+    [width, height],
+  )
   const target = useMemo(() => layoutFrom(flat, center.id, view), [flat, center.id, view])
   const levelOf = (node: Flat) => node.depth - center.depth
 
-  // Color scale: a few neutral steps from light to dark, so shade reads as more without adding a hue.
+  // Color scale: the shading measure in a few steps, so tiles of one step read as one colour.
   const leaves = nodes.filter((node) => !node.children.length && node.color !== null)
   const [lo, hi] =
     colorDomain ??
@@ -392,11 +434,8 @@ export function Treemap({
         ]
       : [0, 1])
   const colored = colorLabel !== undefined && leaves.length > 0
-  const shade = (value: number | null) => {
-    if (!colored || value === null) return 34
-    const t = clamp((value - lo) / (hi - lo || 1), 0, 1)
-    return Math.round(14 + (Math.round(t * (STEPS - 1)) / (STEPS - 1)) * 44)
-  }
+  const grouped = root.children.some((id) => flat.get(id)!.children.length > 0)
+  const flood = surface === 'flood'
   const branchOf = useMemo(() => {
     const map = new Map<string, number>()
     root.children.forEach((id, index) => {
@@ -408,6 +447,21 @@ export function Treemap({
     })
     return map
   }, [flat, root])
+
+  const sizes = rampDomain(
+    center.children.map((id) => flat.get(id)!.value).filter((value) => value > 0),
+  )
+  const paintOf = (node: Flat): TilePaint => {
+    if (colored) {
+      if (node.color === null)
+        return flood ? floodTile(8) : { fill: 'var(--line)', text: 'var(--ink)' }
+      const share = rampShare(node.color, { low: lo, high: hi })
+      return rampTile(Math.round(share * (STEPS - 1)) / (STEPS - 1), flood)
+    }
+    return grouped
+      ? huePaint(branchOf.get(node.id) ?? 0, flood)
+      : rampTile(rampShare(node.value, sizes), flood)
+  }
 
   // Every tile keeps its on screen rect; a spring carries it to the new layout. Tiles entering or leaving ride the same zoom as the tile they belong to.
   const drawn = useRef(new Map<string, Drawn>())
@@ -430,6 +484,9 @@ export function Treemap({
       el.style.opacity = d.o.toFixed(3)
       el.style.pointerEvents = d.o > 0.6 ? 'auto' : 'none'
       const level = levels.current.get(node.id) ?? 0
+      // A frame's corners run concentric with those of the tiles inside it.
+      const radius = tileRadius(d.w, d.h)
+      el.style.borderRadius = `${(level === 1 && node.children.length ? radius + PAD : radius).toFixed(2)}px`
       el.dataset.level = String(level)
       el.dataset.room = d.w > 64 && d.h > 38 ? (d.h > 54 ? 'full' : 'name') : 'none'
     }
@@ -664,14 +721,21 @@ export function Treemap({
     `${node.path.join(', ')}, ${formatValue(node.value)}, ${labels.share(percent.format(share(node, parentOf(node))), parentOf(node).label)}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ''}${selected === node.id ? `, ${labels.selected}` : ''}`
   const focusTop = topOf(activeNode)
 
+  // The flood card takes the colour of the tile read out: its measure, or its size among the tiles
+  // on view. At rest it takes the average.
+  const floodShare = colored
+    ? rampShare(activeNode?.color ?? center.color ?? lo, { low: lo, high: hi })
+    : rampShare(activeNode?.value ?? center.value / Math.max(1, topTiles.length), sizes)
+
   return (
     <figure
       ref={figure}
       className={cn(
-        // The glow is subtle on a light surface and stronger on a dark one.
-        'm-0 grid min-w-0 gap-3 font-body tracking-body text-ink [--aurora-glow:45%] dark:[--aurora-glow:100%]',
+        'm-0 grid min-w-0 gap-3 font-body tracking-body text-ink',
+        flood && FLOOD_CARD,
         className,
       )}
+      style={flood ? floodStyle(floodShare) : undefined}
       aria-label={label}
     >
       {/* Breadcrumb on the left, the total of what fills the view on the right. The trail is pulled back by the crumb padding, so the first label lines up with the tiles. */}
@@ -748,7 +812,7 @@ export function Treemap({
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys; <fieldset> would add form semantics */}
       <div
         ref={stage}
-        className="relative min-w-0 overflow-hidden rounded-card outline-none select-none [-webkit-tap-highlight-color:transparent]"
+        className="relative min-w-0 overflow-hidden rounded-control outline-none select-none [-webkit-tap-highlight-color:transparent]"
         style={{ height }}
         data-active={activeNode ? true : undefined}
         role="group"
@@ -766,7 +830,8 @@ export function Treemap({
         {nodes.map((node) => {
           const top = topOf(node),
             isBranch = node.children.length > 0,
-            lineage = focusTop?.id === node.id && active !== node.id
+            lineage = focusTop?.id === node.id && active !== node.id,
+            { fill, text } = active === node.id ? INK : paintOf(node)
           return (
             // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- a pointer shortcut; the stage handles arrow keys, Enter and Escape for the tiles
             <div
@@ -778,19 +843,17 @@ export function Treemap({
               className={cn(
                 TILE,
                 isBranch && BRANCH,
-                // Aurora: the tile read out and the group it belongs to light up from inside in their hue.
-                active === node.id &&
-                  'shadow-[inset_0_0_0_2px_var(--ink),inset_0_0_18px_color-mix(in_oklab,var(--hue)_calc(var(--aurora-glow)*0.6),transparent)]',
+                // A ring in the accent with a clear channel inside it, so it shows on any fill.
                 selected === node.id &&
                   active !== node.id &&
-                  'shadow-[inset_0_0_0_2px_var(--accent)]',
-                lineage &&
-                  'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--hue)_70%,transparent),inset_0_0_24px_color-mix(in_oklab,var(--hue)_calc(var(--aurora-glow)*0.45),transparent)]',
-                activeNode &&
+                  'shadow-[inset_0_0_0_2px_var(--accent),inset_0_0_0_4px_var(--surface)]',
+                // Groups are told apart by colour, so the others step back while one is read.
+                !colored &&
+                  grouped &&
                   focusTop !== null &&
                   top !== null &&
                   focusTop.id !== top.id &&
-                  'filter-[opacity(.5)]',
+                  'filter-[opacity(.35)]',
               )}
               data-branch={isBranch || undefined}
               data-active={active === node.id || undefined}
@@ -799,8 +862,10 @@ export function Treemap({
               data-dim={(focusTop !== null && top !== null && focusTop.id !== top.id) || undefined}
               style={
                 {
-                  '--hue': hueOf(branchOf.get(node.id) ?? -1),
-                  '--fill': `color-mix(in oklab, ${hueOf(branchOf.get(node.id) ?? -1)} ${shade(node.color)}%, var(--surface))`,
+                  '--fill': fill,
+                  '--on-fill': text,
+                  '--frame': active === node.id ? fill : frame(lineage, flood),
+                  '--on-frame': active === node.id ? text : 'var(--ink)',
                   zIndex: node.depth,
                 } as CSSProperties
               }
@@ -813,17 +878,19 @@ export function Treemap({
                 onTileClick(node)
               }}
             >
-              <span className="truncate text-xs leading-4 font-medium opacity-0 transition-opacity duration-fast ease-standard group-data-[room=full]/tile:opacity-100 group-data-[room=name]/tile:opacity-100 motion-reduce:transition-none">
+              <span className="min-h-4 truncate text-label-sm leading-4 font-medium opacity-0 transition-opacity duration-fast ease-standard group-data-[room=full]/tile:opacity-100 group-data-[room=name]/tile:opacity-100 motion-reduce:transition-none">
                 {node.label}
               </span>
               <span
                 className={cn(
-                  'truncate text-xs leading-4 tabular-nums opacity-0 transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+                  'flex h-4 flex-none flex-wrap overflow-hidden font-display text-label-sm leading-4 font-semibold whitespace-nowrap tabular-nums opacity-0 transition-opacity duration-fast ease-standard motion-reduce:transition-none',
                   isBranch
-                    ? 'group-data-[level=1]/tile:flex-none group-data-[level=1]/tile:not-group-data-[room=none]/tile:opacity-60 not-group-data-[level=1]/tile:group-data-[room=full]/tile:opacity-72'
-                    : 'group-data-[room=full]/tile:opacity-72',
+                    ? 'group-data-[level=1]/tile:not-group-data-[room=none]/tile:opacity-100 not-group-data-[level=1]/tile:group-data-[room=full]/tile:opacity-100'
+                    : 'group-data-[room=full]/tile:opacity-100',
                 )}
               >
+                {/* A number too wide for its tile wraps past this strut, out of the clipped line, so it shows whole or not at all. */}
+                <span className="h-4" />
                 {formatValue(node.value)}
               </span>
             </div>
@@ -837,7 +904,7 @@ export function Treemap({
         <motion.div
           ref={tip}
           className={cn(
-            'pointer-events-none absolute top-0 left-0 z-50 grid max-w-[min(240px,100%)] min-w-[160px] grid-cols-[minmax(0,1fr)] gap-0.5 rounded-card border border-line bg-surface px-3 py-[10px] shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
+            'pointer-events-none absolute top-0 left-0 z-50 grid max-w-[min(240px,100%)] min-w-[160px] grid-cols-[minmax(0,1fr)] gap-0.5 rounded-card border border-tooltip-border bg-tooltip-bg px-3 py-[10px] text-tooltip-fg shadow-floating [transition:opacity_var(--duration-fast)_var(--ease-standard),scale_var(--duration-fast)_var(--ease-standard)] motion-reduce:transition-none',
             activeNode ? 'scale-[1] opacity-100' : 'scale-[.96] opacity-0',
           )}
           style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }}
@@ -845,23 +912,23 @@ export function Treemap({
         >
           {activeNode && (
             <>
-              <p className="m-0 truncate text-xs leading-body text-ink-3">
+              <p className="m-0 truncate text-xs leading-body text-tooltip-muted">
                 {activeNode.path.slice(0, -1).join(' / ') || root.label}
               </p>
               <p className="m-0 flex items-baseline justify-between gap-3 text-sm leading-snug">
-                <span className="min-w-0 truncate text-ink">{activeNode.label}</span>
-                <span className="flex-none font-medium text-ink tabular-nums">
+                <span className="min-w-0 truncate">{activeNode.label}</span>
+                <span className="flex-none font-medium tabular-nums">
                   {formatValue(activeNode.value)}
                 </span>
               </p>
-              <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">
+              <p className="m-0 text-xs leading-body text-tooltip-muted tabular-nums">
                 {labels.share(
                   percent.format(share(activeNode, parentOf(activeNode))),
                   parentOf(activeNode).label,
                 )}
               </p>
               {colored && activeNode.color !== null && (
-                <p className="m-0 text-xs leading-body text-ink-3 tabular-nums">
+                <p className="m-0 text-xs leading-body text-tooltip-muted tabular-nums">
                   {colorLabel} {formatColor(activeNode.color)}
                 </p>
               )}
@@ -869,7 +936,7 @@ export function Treemap({
           )}
         </motion.div>
       </div>
-      {/* The color scale: stepped swatches from light to dark, never a gradient. */}
+      {/* The color scale: the same five steps the tiles take. */}
       {colored && (
         <div
           className="flex min-w-0 flex-wrap items-center gap-2 text-xs leading-body text-ink-3 tabular-nums"
@@ -881,12 +948,8 @@ export function Treemap({
             {Array.from({ length: STEPS }, (_, i) => (
               <span
                 key={i}
-                className="h-[10px] w-[18px] rounded-mark bg-(--fill)"
-                style={
-                  {
-                    '--fill': `color-mix(in oklab, ${center.depth === 0 ? 'var(--ink)' : hueOf(branchOf.get(center.id) ?? -1)} ${Math.round(14 + (i / (STEPS - 1)) * 44)}%, var(--surface))`,
-                  } as CSSProperties
-                }
+                className="h-3 w-5 rounded-mark"
+                style={{ background: rampTile(i / (STEPS - 1), flood).fill }}
               />
             ))}
           </span>

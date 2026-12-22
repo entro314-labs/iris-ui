@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=380 -->
+<!-- @dsCard group="Charts" height=687 -->
 <!doctype html>
 <html>
   <head>
@@ -26,6 +26,16 @@
         border: 1px solid var(--line);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow-card);
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+        width: 600px;
+        max-width: 100%;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
       .ax-head {
         display: flex;
@@ -97,7 +107,7 @@
         var m = useState('sep'),
           month = m[0],
           setMonth = m[1]
-        return h(
+        var panel = h(
           'div',
           { className: 'ax-panel' },
           h(
@@ -137,6 +147,22 @@
             label: 'Duplicate pairs by outcome, ' + months[month].label,
             unit: 'pairs',
           }),
+        )
+        return h(
+          React.Fragment,
+          null,
+          panel,
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('div', { className: 'ax-label' }, 'On the flood surface'),
+            h(A.WaffleChart, {
+              data: months[month].data,
+              label: 'Duplicate pairs by outcome, ' + months[month].label + ', flood',
+              unit: 'pairs',
+              surface: 'flood',
+            }),
+          ),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

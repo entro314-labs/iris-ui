@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=528 -->
+<!-- @dsCard group="Charts" height=1426 -->
 <!doctype html>
 <html>
   <head>
@@ -15,9 +15,21 @@
         gap: 16px;
         align-items: flex-start;
       }
+      .ax-section {
+        display: grid;
+        gap: 8px;
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .ax-half {
+        flex: 1 1 400px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
       .ax-panel {
         box-sizing: border-box;
-        flex: 1 1 100%;
         min-width: 0;
         padding: 20px;
         background: var(--surface);
@@ -78,23 +90,93 @@
           },
         ],
       }
+      // The same listings by city, as one flat list.
+      var cities = {
+        id: 'cities',
+        label: 'Cities',
+        children: [
+          { id: 'athens', label: 'Athens', value: 901 },
+          { id: 'thessaloniki-city', label: 'Thessaloniki', value: 456 },
+          { id: 'heraklion-city', label: 'Heraklion', value: 164 },
+          { id: 'patras-city', label: 'Patras', value: 121 },
+          { id: 'chania-city', label: 'Chania', value: 98 },
+          { id: 'rethymno-city', label: 'Rethymno', value: 52 },
+        ],
+      }
+      function count(v) {
+        return v.toLocaleString('en-US')
+      }
       function listings(v) {
-        return v.toLocaleString('en-US') + ' listings'
+        return count(v) + ' listings'
+      }
+      function rent(v) {
+        return '€' + Math.round(v) + '/month'
       }
       function Demo() {
         return h(
-          'div',
-          { className: 'ax-panel' },
-          h(A.Treemap, {
-            data: data,
-            label: 'MyRoomie listings by area',
-            formatValue: listings,
-            colorLabel: 'Median rent',
-            formatColor: function (v) {
-              return '€' + Math.round(v) + '/month'
-            },
-            height: 360,
-          }),
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-section' },
+            h('div', { className: 'ax-label' }, 'Coloured by a measure · median rent'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.Treemap, {
+                data: data,
+                label: 'MyRoomie listings by area',
+                formatValue: listings,
+                colorLabel: 'Median rent',
+                formatColor: rent,
+                height: 360,
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-section ax-half' },
+            h('div', { className: 'ax-label' }, 'Coloured by group'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.Treemap, {
+                data: data,
+                label: 'MyRoomie listings by region',
+                formatValue: count,
+                height: 280,
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-section ax-half' },
+            h('div', { className: 'ax-label' }, 'A flat list, coloured by size'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.Treemap, {
+                data: cities,
+                label: 'MyRoomie listings by city',
+                formatValue: count,
+                height: 280,
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-section' },
+            h('div', { className: 'ax-label' }, 'On the flood surface'),
+            h(A.Treemap, {
+              data: data,
+              label: 'MyRoomie listings by area, flood',
+              formatValue: listings,
+              colorLabel: 'Median rent',
+              formatColor: rent,
+              height: 320,
+              surface: 'flood',
+            }),
+          ),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

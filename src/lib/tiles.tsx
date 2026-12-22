@@ -121,8 +121,11 @@ export function RampGradient({
 
 const white = (percent: number) => `color-mix(in srgb, var(--on-flood) ${percent}%, transparent)`
 
+/** White over the card's own colour, without letting anything behind it show. */
+const solidWhite = (percent: number) =>
+  `color-mix(in srgb, var(--on-flood) ${percent}%, var(--surface))`
 /** A resting tile: solid, so gridlines and reference lines pass behind it. */
-const FLOOD_TILE = 'color-mix(in srgb, var(--on-flood) 17%, var(--surface))'
+const FLOOD_TILE = solidWhite(17)
 
 /**
  * The classes of a chart that is its own coloured card. Pair them with `floodStyle`. The colour
@@ -159,9 +162,9 @@ export const floodStyle = (share: number) =>
     '--ramp-high': FLOOD_TILE,
     '--on-ramp': 'var(--on-flood)',
     '--series-1': 'var(--on-flood)',
-    '--series-2': white(62),
-    '--series-3': white(42),
-    '--series-4': white(27),
+    '--series-2': solidWhite(62),
+    '--series-3': solidWhite(42),
+    '--series-4': solidWhite(27),
     '--green': 'var(--on-flood)',
     '--green-tint': white(17),
     '--orange': 'var(--on-flood)',
@@ -170,6 +173,31 @@ export const floodStyle = (share: number) =>
     '--red-tint': white(17),
     '--on-status': 'var(--surface)',
   }) as CSSProperties
+
+/** A tile's fill and the text that reads on it. */
+export interface TilePaint {
+  fill: string
+  text: string
+}
+
+/**
+ * A tile that is a strength of white, in percent, on the flood card. The faintest keep white text
+ * and the rest take a deep tone of the card.
+ */
+export const floodTile = (strength: number): TilePaint => ({
+  fill: solidWhite(Number(strength.toFixed(1))),
+  text: strength < 25 ? 'var(--ink)' : 'color-mix(in oklab, var(--surface) 45%, black)',
+})
+
+/**
+ * A tile whose colour is its reading, as in a heatmap: the ramp on a plain surface, strengths of
+ * white on the flood card. Those step over the middle strengths, on which neither white nor dark
+ * text would read.
+ */
+export const rampTile = (share: number, flood: boolean): TilePaint =>
+  flood
+    ? floodTile(share < 0.2 ? 14 + share * 20 : 34 + (share - 0.2) * 62)
+    : { fill: rampColor(share), text: 'var(--on-ramp)' }
 
 type Point = readonly [number, number]
 

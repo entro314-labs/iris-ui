@@ -4,8 +4,9 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue } from 'mot
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from 'react'
 
-import { AmbientLight } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, TILE_GAP, floodStyle, floodTile, rampShare, rampTile } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface HeatGridAxisItem {
@@ -57,7 +58,7 @@ export interface HeatGridProps {
   showValues?: boolean
   /**
    * The values at the two ends of the color ramp. Defaults to zero and the largest value, so the
-   * busiest cell takes the full accent. Give `[0, 100]` for shares in percent.
+   * busiest cell takes the warm end of the ramp. Give `[0, 100]` for shares in percent.
    */
   domain?: [number, number]
   /** Header of the row labels for screen readers, such as "Day" or "Cohort". */
@@ -68,39 +69,29 @@ export interface HeatGridProps {
   /** The ramp from the low end to the high end under the grid. */
   legend?: boolean
   labels?: Partial<HeatGridLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   className?: string
 }
 
 const { spring, duration, ease } = motionTokens
 const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 const DEFAULT_FORMAT: NonNullable<HeatGridProps['formatValue']> = (value) => grouped.format(value)
-const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
-/** The ramp's legend steps, as shares of the accent. */
-const LEGEND_STEPS = [0, 0.25, 0.5, 0.75, 1]
+/** The legend's tiles: a cell at the low end, then the ramp. */
+const LEGEND_STEPS = [null, 0, 1 / 3, 2 / 3, 1]
 
 /**
- * How much accent a cell takes for its place in the domain. A value above the low end never drops
- * below a visible tint, so "a little" never reads as "none".
+ * Where a value falls on the ramp, or `null` at or below the low end. Any value above it takes a
+ * ramp colour, so "a little" never reads as "none".
  */
 function shareOf(value: number, [low, high]: [number, number]) {
-  if (value <= low || high <= low) return 0
-  return 0.12 + 0.88 * clamp((value - low) / (high - low), 0, 1)
+  return value <= low || high <= low ? null : rampShare(value, { low, high })
 }
-const heat = (share: number) =>
-  share === 0
-    ? 'var(--heat-0)'
-    : `color-mix(in oklab, var(--accent) ${Math.round(share * 100)}%, var(--heat-0))`
-/**
- * Aurora: a cell is lit from its top-left corner, the more the higher its value, so strong values
- * read as light and weak ones recede into the surface. The fill stays a plain colour underneath, so
- * a recolour still transitions.
- */
-const sheen = (share: number) =>
-  share === 0
-    ? 'none'
-    : `radial-gradient(120% 90% at 30% 0%, color-mix(in oklab, white ${Math.round(share * 18)}%, transparent), transparent 70%)`
-/** How much a cell glows, from 0 to 1: only the upper part of the ramp does. */
-const glowOf = (share: number) => clamp((share - 0.4) / 0.6, 0, 1).toFixed(2)
+/** The fill of a cell and the text on it. */
+function heat(share: number | null, flood: boolean) {
+  if (share !== null) return rampTile(share, flood)
+  return flood ? floodTile(9) : { fill: 'var(--line)', text: 'var(--ink-2)' }
+}
 
 interface Cell {
   row: number
@@ -124,6 +115,7 @@ export function HeatGrid({
   formatValue = DEFAULT_FORMAT,
   legend = true,
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: HeatGridProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
@@ -134,10 +126,8 @@ export function HeatGrid({
   const suffix = unit ? ` ${unit}` : ''
   const hasDetail = rows.some((row) => row.detail !== undefined)
 
-  let peak = 0
-  for (const line of values)
-    for (const value of line) if (value !== null) peak = Math.max(peak, value)
-  const range: [number, number] = domain ?? [0, peak]
+  const known = values.flat().filter((value) => value !== null)
+  const range: [number, number] = domain ?? [0, known.reduce((a, b) => Math.max(a, b), 0)]
 
   // The roving tab stop of the grid, and the cell read out: the pointed one, else the focused one.
   const [cursor, setCursor] = useState<Cell>({ row: 0, col: 0 })
@@ -156,6 +146,11 @@ export function HeatGrid({
           secondary: `${rows[active.row]!.label}, ${columns[active.col]!.label}`,
         }
       : null
+
+  // The flood card takes the colour of the cell read out, or of the average cell at rest.
+  const flood = surface === 'flood'
+  const average = known.reduce((sum, value) => sum + value, 0) / Math.max(1, known.length)
+  const reading = (active && valueAt(active)) ?? average
 
   // The cells fade in on a diagonal wave once the grid is seen; reduced motion shows them at once.
   const reveal = inView ? 'shown' : 'hidden'
@@ -262,13 +257,9 @@ export function HeatGrid({
   return (
     <div
       ref={rootRef}
-      className={cn(
-        // The glow is subtle on a light surface and stronger on a dark one.
-        'relative isolate grid min-w-0 gap-3 text-ink [--aurora-glow:45%] [--heat-0:color-mix(in_oklab,var(--ink)_6.5%,var(--surface))] dark:[--aurora-glow:100%]',
-        className,
-      )}
+      className={cn('relative grid min-w-0 gap-3 text-ink', flood && FLOOD_CARD, className)}
+      style={flood ? floodStyle(rampShare(reading, { low: range[0], high: range[1] })) : undefined}
     >
-      <AmbientLight hues={['var(--accent)']} className="-z-1" />
       <div className="m-[-6px] scrollbar-thin [scrollbar-color:var(--line-strong)_transparent] overflow-x-auto overflow-y-hidden overscroll-x-contain p-[6px]">
         {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves to the cells through a roving tabindex, per the ARIA grid pattern */}
         <div
@@ -277,12 +268,12 @@ export function HeatGrid({
           aria-label={label}
           aria-readonly="true"
           aria-describedby={`${id}-keys`}
-          className="group/grid isolate grid min-w-max gap-(--gap) outline-none sm:min-w-0"
+          className="group/grid grid min-w-max gap-(--gap) outline-none sm:min-w-0"
           style={
             {
-              '--gap': showValues ? '4px' : '3px',
+              '--gap': `${TILE_GAP}px`,
               '--cell-min': showValues ? '48px' : '12px',
-              '--cell-h': showValues ? '36px' : '22px',
+              '--cell-h': showValues ? '40px' : '24px',
               gridTemplateColumns: columnsTemplate,
             } as CSSProperties
           }
@@ -347,7 +338,8 @@ export function HeatGrid({
               )}
               {columns.map((column, col) => {
                 const value = values[at]?.[col] ?? null
-                const share = value === null ? 0 : shareOf(value, range)
+                const { fill, text } = heat(value === null ? null : shareOf(value, range), flood)
+                const reads = active?.row === at && active.col === col
                 const tabbable = cursor.row === at && cursor.col === col
                 return (
                   <span
@@ -357,18 +349,21 @@ export function HeatGrid({
                     aria-label={cellText(at, col)}
                     data-row={at}
                     data-col={col}
-                    data-active={(active?.row === at && active.col === col) || undefined}
+                    data-active={reads || undefined}
                     className={cn(
+                      // The cell read out turns to ink through an inset shadow, so it follows the pointer at once instead of on the wave's delay.
                       // tokens-allow: the 320ms recolor and 360ms reveal are the diagonal wave's choreography
-                      'relative grid h-(--cell-h) min-w-0 cursor-default place-items-center rounded-[min(6px,calc(var(--cell-h)*0.28))] text-xs font-medium tabular-nums outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay),outline-color_var(--duration-fast)_var(--ease-standard),box-shadow_var(--duration-fast)_var(--ease-standard)] group-data-[reveal=hidden]/grid:transform-[scale(.6)] group-data-[reveal=hidden]/grid:opacity-0 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:shadow-[0_0_calc(var(--glow)*9px)_calc(var(--glow)*1px)_color-mix(in_oklab,var(--accent)_calc(var(--glow)*var(--aurora-glow)*0.7),transparent)] before:content-[""] before:[transition:box-shadow_320ms_var(--ease-standard)_var(--delay)] focus-visible:outline-accent data-active:z-1 data-active:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_20%,transparent),0_0_14px_color-mix(in_oklab,var(--accent)_calc(var(--aurora-glow)*0.5),transparent)] data-active:outline-[color-mix(in_oklab,var(--ink)_55%,transparent)] motion-reduce:transform-none motion-reduce:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)] motion-reduce:before:[transition:none]',
-                      share > 0.62 ? 'text-on-accent' : 'text-ink-2',
+                      'grid h-(--cell-h) min-w-0 cursor-default place-items-center rounded-[calc(var(--cell-h)*0.225)] font-display text-label-sm font-semibold tabular-nums outline-[1.5px] outline-offset-1 outline-transparent outline-solid [-webkit-tap-highlight-color:transparent] [transition:background-color_320ms_var(--ease-standard)_var(--delay),transform_var(--duration-spring)_var(--ease-spring)_var(--delay),opacity_360ms_var(--ease-enter)_var(--delay)] group-data-[reveal=hidden]/grid:transform-[scale(.6)] group-data-[reveal=hidden]/grid:opacity-0 focus-visible:outline-accent motion-reduce:transform-none motion-reduce:[transition:background-color_var(--duration-fast)_var(--ease-standard),opacity_var(--duration-fast)_var(--ease-standard)]',
+                      value === null
+                        ? 'data-active:outline-line-strong'
+                        : 'data-active:shadow-[inset_0_0_0_99px_var(--ink)]',
+                      flood && value !== null && 'data-active:outline-ink',
                     )}
                     style={
                       {
                         '--delay': `${((at + col) * waveStep).toFixed(3)}s`,
-                        '--glow': glowOf(share),
-                        backgroundColor: value === null ? 'transparent' : heat(share),
-                        backgroundImage: sheen(share),
+                        backgroundColor: value === null ? 'transparent' : fill,
+                        color: reads && value !== null ? 'var(--surface)' : text,
                       } as CSSProperties
                     }
                   >
@@ -396,11 +391,8 @@ export function HeatGrid({
             {LEGEND_STEPS.map((step) => (
               <span
                 key={step}
-                className="size-[11px] rounded-mark"
-                style={{
-                  backgroundColor: heat(step === 0 ? 0 : 0.12 + 0.88 * step),
-                  backgroundImage: sheen(step === 0 ? 0 : 0.12 + 0.88 * step),
-                }}
+                className="size-3 rounded-mark"
+                style={{ backgroundColor: heat(step, flood).fill }}
               />
             ))}
           </span>
