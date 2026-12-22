@@ -1449,7 +1449,7 @@
         "export": "MetricCard",
         "tags": ["data", "summary"],
         "status": "updated",
-        "changes": "Takes locale for the value's number format."
+        "changes": "Takes locale for the value's number format. Takes surface=\"flood\", which fills the card with its colour."
       },
       "dir": "src/registry/components/metric-card"
     },
@@ -1782,7 +1782,14 @@
       "description": "Show a compact trend beside a value.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "Sparkline", "tags": ["data", "chart"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Sparkline",
+        "tags": ["data", "chart"],
+        "status": "updated",
+        "changes": "A solid area with straight segments, or a bold line without one, coloured by value; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/sparkline"
     },
     {
@@ -1792,7 +1799,14 @@
       "description": "Show a value against a known range.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "Gauge", "tags": ["data", "chart"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Gauge",
+        "tags": ["data", "chart"],
+        "status": "updated",
+        "changes": "A thick track of separate blocks, one per threshold band when bands are set; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/gauge"
     },
     {
@@ -2428,7 +2442,7 @@
         "export": "UsageMeter",
         "tags": ["meter", "usage", "storage"],
         "status": "updated",
-        "changes": "Takes labels for every phrase it draws and announces, and locale for its numbers."
+        "changes": "Takes labels for every phrase it draws and announces, and locale for its numbers. Drawn as solid segments; takes surface=\"flood\"."
       },
       "dir": "src/registry/components/usage-meter"
     },
@@ -2773,7 +2787,14 @@
       "description": "Compare one measure, or several stacked or grouped, across days or minutes, and scrub any bar for its value.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "BarChart", "tags": ["chart", "bar", "data"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "BarChart",
+        "tags": ["chart", "bar", "data"],
+        "status": "updated",
+        "changes": "Solid bars coloured by value with their numbers inside; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/bar-chart"
     },
     {
@@ -2835,7 +2856,9 @@
         "kind": "component",
         "group": "Charts",
         "export": "ActivityHeatmap",
-        "tags": ["data", "chart", "calendar"]
+        "tags": ["data", "chart", "calendar"],
+        "status": "updated",
+        "changes": "Days take a solid colour from blue to red-orange by level; takes surface=\"flood\"."
       },
       "dir": "src/registry/components/activity-heatmap"
     },
@@ -3280,7 +3303,7 @@
         "export": "LineChart",
         "tags": ["data", "new"],
         "status": "updated",
-        "changes": "Draws target lines and verdict bands that the read-out measures against, and takes a controlled activeIndex so stacked charts scrub together."
+        "changes": "Draws target lines and verdict bands that the read-out measures against, and takes a controlled activeIndex so stacked charts scrub together. Straight segments by default over a solid area coloured by value; takes surface=\"flood\"."
       },
       "dir": "src/registry/components/line-chart"
     },
@@ -3297,7 +3320,7 @@
         "export": "DonutChart",
         "tags": ["data", "new"],
         "status": "updated",
-        "changes": "Takes labels and locale for its words and numbers; a long centre total shrinks to fit instead of truncating."
+        "changes": "Takes labels and locale for its words and numbers; a long centre total shrinks to fit instead of truncating. A thick ring of solid segments with shares inside, its thickness worked out from its size; takes surface=\"flood\"."
       },
       "dir": "src/registry/components/donut-chart"
     },
@@ -3308,7 +3331,14 @@
       "description": "Layered streams on a wiggle baseline that morph between ranges, with a layer you can isolate and read week by week.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "Streamgraph", "tags": ["data", "chart", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Streamgraph",
+        "tags": ["data", "chart", "new"],
+        "status": "updated",
+        "changes": "Solid layers without a glow; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/streamgraph"
     },
     {
@@ -3318,7 +3348,14 @@
       "description": "A dense time series with an overview strip: drag a window to zoom, resize it by its handles, and read events in place.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "BrushChart", "tags": ["data", "chart", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "BrushChart",
+        "tags": ["data", "chart", "new"],
+        "status": "updated",
+        "changes": "A solid area with a bold line, coloured by value; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/brush-chart"
     },
     {
@@ -3328,7 +3365,14 @@
       "description": "Overlapping distributions, one ridge per group: hover to lift a ridge and read its quartiles, switch datasets and every curve morphs.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "Ridgeline", "tags": ["data", "chart", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "Ridgeline",
+        "tags": ["data", "chart", "new"],
+        "status": "updated",
+        "changes": "Solid ridges coloured by their centre; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/ridgeline"
     },
     {
@@ -3344,7 +3388,7 @@
         "export": "Treemap",
         "tags": ["data", "chart", "new"],
         "status": "updated",
-        "changes": "Leaf tiles can be chosen (selected, onSelect); labels and locale replace its English words and en-US numbers."
+        "changes": "Leaf tiles can be chosen (selected, onSelect); labels and locale replace its English words and en-US numbers. Tiles in solid colours by value; takes surface=\"flood\"."
       },
       "dir": "src/registry/components/treemap"
     },
@@ -3355,7 +3399,14 @@
       "description": "A ten by ten unit chart where every cell is one percent, and cells fly to their new group when the data changes.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "WaffleChart", "tags": ["data", "chart", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "WaffleChart",
+        "tags": ["data", "chart", "new"],
+        "status": "updated",
+        "changes": "Solid cells, with default colours in the order blue, purple, orange, green; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/waffle-chart"
     },
     {
@@ -3365,7 +3416,14 @@
       "description": "Before and after on two axes: lines draw in, rank moves sit beside each value, and switching datasets slides every line to its new slope.",
       "categories": ["data"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Charts", "export": "SlopeChart", "tags": ["data", "chart", "new"] },
+      "meta": {
+        "kind": "component",
+        "group": "Charts",
+        "export": "SlopeChart",
+        "tags": ["data", "chart", "new"],
+        "status": "updated",
+        "changes": "Bold lines with ring ends, coloured by their end value without a highlight; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/slope-chart"
     },
     {
@@ -4110,7 +4168,7 @@
         "group": "Blocks",
         "export": "StatsBand",
         "status": "updated",
-        "changes": "Takes bare, which drops its own page frame, and label, its accessible name without a title."
+        "changes": "Takes bare, which drops its own page frame, and label, its accessible name without a title. Its small visuals are drawn as solid tiles; takes surface=\"flood\"."
       },
       "dir": "src/registry/blocks/stats-band"
     },
@@ -4568,7 +4626,13 @@
       "description": "Paged agent insights with scrub-ready live charts.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "InsightCards" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "InsightCards",
+        "status": "updated",
+        "changes": "Solid areas, bold lines and share tiles in place of glowing ribbons; takes surface=\"flood\"."
+      },
       "dir": "src/registry/components/insight-cards"
     },
     {
