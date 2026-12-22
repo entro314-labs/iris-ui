@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from 'react'
 
+import { SERIES_HUES } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/registry/components/avatar/avatar'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
@@ -168,12 +169,15 @@ export function RentSplit({
                 <span className="text-sm font-medium tabular-nums">{money.format(share)}</span>
               )}
               <span
-                className="col-span-3 h-1.5 overflow-hidden rounded-full bg-hover"
+                className="col-span-3 h-2.5 overflow-hidden rounded-full bg-line"
                 aria-hidden="true"
               >
                 <span
-                  className="block h-full rounded-full bg-accent transition-[width] duration-standard ease-standard motion-reduce:transition-none"
-                  style={{ width: `${part * 100}%` }}
+                  className="block h-full rounded-full transition-[width] duration-standard ease-standard motion-reduce:transition-none"
+                  style={{
+                    backgroundColor: SERIES_HUES[index % SERIES_HUES.length],
+                    width: `${part * 100}%`,
+                  }}
                 />
               </span>
             </li>

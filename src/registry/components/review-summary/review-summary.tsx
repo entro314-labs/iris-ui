@@ -2,7 +2,9 @@
 
 import { Star } from 'lucide-react'
 import { useId, useState } from 'react'
+import type { CSSProperties } from 'react'
 
+import { rampColor, rampDomain, rampShare } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { Rating } from '@/registry/components/rating/rating'
@@ -64,6 +66,8 @@ export function ReviewSummary({
       score: scores.reduce((sum, score) => sum + score, 0) / Math.max(1, scores.length),
     }
   })
+  const countRamp = rampDomain(counts)
+  const aspectRamp = rampDomain(aspectScores.map((aspect) => aspect.score))
   const filtered =
     stars === null ? reviews : reviews.filter((review) => Math.round(review.rating) === stars)
   const shown = all ? filtered : filtered.slice(0, limit)
@@ -78,7 +82,7 @@ export function ReviewSummary({
       </h3>
       <div className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-1">
-          <span className="text-4xl leading-none font-medium tabular-nums">
+          <span className="font-display text-4xl leading-none font-semibold tracking-display tabular-nums">
             {one.format(average)}
           </span>
           <Rating
@@ -110,7 +114,7 @@ export function ReviewSummary({
                   setAll(false)
                 }}
                 className={cn(
-                  'grid h-6 cursor-pointer grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-2 rounded-chip border-0 bg-transparent px-1 text-xs text-ink-2 tabular-nums transition-[background-color] duration-fast ease-standard enabled:hover:bg-hover disabled:cursor-default motion-reduce:transition-none',
+                  'group grid h-6 cursor-pointer grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-2 rounded-chip border-0 bg-transparent px-1 text-xs text-ink-2 tabular-nums transition-[background-color] duration-fast ease-standard enabled:hover:bg-hover disabled:cursor-default motion-reduce:transition-none',
                   on && 'bg-[color-mix(in_oklab,var(--control-on)_12%,transparent)] text-ink',
                 )}
               >
@@ -118,10 +122,16 @@ export function ReviewSummary({
                   {star}
                   <Star size={11} strokeWidth={2} aria-hidden="true" />
                 </span>
-                <span className="h-1.5 overflow-hidden rounded-full bg-hover" aria-hidden="true">
+                <span className="h-3 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                  {/* The row being pointed at, and the one that filters, turn to ink. */}
                   <span
-                    className="block h-full rounded-full bg-ink-2"
-                    style={{ width: `${(count / most) * 100}%` }}
+                    className="block h-full rounded-full bg-(--bar) transition-colors duration-fast ease-standard group-hover:bg-ink group-aria-pressed:bg-ink motion-reduce:transition-none"
+                    style={
+                      {
+                        '--bar': rampColor(rampShare(count, countRamp)),
+                        width: `${(count / most) * 100}%`,
+                      } as CSSProperties
+                    }
                   />
                 </span>
                 <span className="text-right">{count}</span>
@@ -141,12 +151,15 @@ export function ReviewSummary({
                   {one.format(aspect.score)}
                 </dd>
                 <span
-                  className="col-span-2 h-1 overflow-hidden rounded-full bg-hover"
+                  className="col-span-2 h-2.5 overflow-hidden rounded-full bg-line"
                   aria-hidden="true"
                 >
                   <span
-                    className="block h-full rounded-full bg-accent"
-                    style={{ width: `${(aspect.score / 5) * 100}%` }}
+                    className="block h-full rounded-full"
+                    style={{
+                      backgroundColor: rampColor(rampShare(aspect.score, aspectRamp)),
+                      width: `${(aspect.score / 5) * 100}%`,
+                    }}
                   />
                 </span>
               </div>

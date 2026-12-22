@@ -37,12 +37,13 @@ h(MetricExplainer, {
 
 ## Props
 
-| Prop                                          | Type                                         | Default      | Description                                                                        |
-| --------------------------------------------- | -------------------------------------------- | ------------ | ---------------------------------------------------------------------------------- |
-| `metrics`                                     | `ExplainedMetric[]`                          | — (required) | One entry per metric. With more than one, a segmented switcher picks between them. |
-| `metric` / `defaultMetric` / `onMetricChange` | `string` / `string` / `(id: string) => void` | first metric | Controlled or initial metric id, and the callback when the switcher picks another. |
-| `period`                                      | `string`                                     | —            | The period on show, beside the switcher.                                           |
-| `className`                                   | `string`                                     | —            | Class on the root `article`.                                                       |
+| Prop                                          | Type                                         | Default      | Description                                                                                                                                                    |
+| --------------------------------------------- | -------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metrics`                                     | `ExplainedMetric[]`                          | — (required) | One entry per metric. With more than one, a segmented switcher picks between them.                                                                             |
+| `metric` / `defaultMetric` / `onMetricChange` | `string` / `string` / `(id: string) => void` | first metric | Controlled or initial metric id, and the callback when the switcher picks another.                                                                             |
+| `period`                                      | `string`                                     | —            | The period on show, beside the switcher.                                                                                                                       |
+| `surface`                                     | `'plain' \| 'flood'`                         | `'plain'`    | `flood` turns the card to the ramp's colour with its text in white: a percentage (`suffix: '%'`) at its own share of the ramp, any other number in the middle. |
+| `className`                                   | `string`                                     | —            | Class on the root `article`.                                                                                                                                   |
 
 `ExplainedMetric`:
 
@@ -63,4 +64,4 @@ h(MetricExplainer, {
 - The card keeps the height of its tallest metric, so switching never moves what sits below it.
 - Motion: the value rolls through `AnimatedCounter`; the reading fades in word by word and the drivers rise in a short stagger. With reduced motion everything appears at once and the number jumps.
 - Amounts that move with the change read in `ink`, those against it in `ink-2`; the sign carries the direction, not the colour.
-- Reads `--surface`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--accent` and `--accent-tint`, with `shadow-resting` and `rounded-card`.
+- Reads `--surface`, `--line`, `--line-strong`, `--ink`, `--ink-2`, `--accent` and `--accent-tint`, with `shadow-resting` and `rounded-card`; `flood` also reads `--flood-low`, `--flood-mid`, `--flood-high` and `--on-flood`.

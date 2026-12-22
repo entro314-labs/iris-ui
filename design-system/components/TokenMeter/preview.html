@@ -1,4 +1,4 @@
-<!-- @dsCard group="AI interface" height=860 -->
+<!-- @dsCard group="AI interface" height=1200 -->
 <!doctype html>
 <html>
   <head>
@@ -62,6 +62,20 @@
             tools: 12800,
             reply: 8000,
           }),
+          h(
+            'div',
+            { className: 'ax-group' },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+            h(A.TokenMeter, {
+              label: 'Context window, tokens · Balanced 2',
+              window: 200000,
+              prompt: 6400,
+              history: 148300,
+              tools: 14900,
+              reply: 8000,
+              surface: 'flood',
+            }),
+          ),
           h(
             'div',
             { className: 'ax-group' },

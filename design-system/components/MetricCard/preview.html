@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=240 -->
+<!-- @dsCard group="Data display" height=468 -->
 <!doctype html>
 <html>
   <head>
@@ -14,6 +14,12 @@
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
         gap: 16px;
         align-items: start;
+      }
+      .ax-label {
+        grid-column: 1 / -1;
+        margin-top: 8px;
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
       }
     </style>
   </head>
@@ -43,6 +49,29 @@
             label: 'Waiting for review',
             value: 4,
             context: 'Rentals GR workspace',
+          }),
+          h('span', { className: 'ax-label' }, 'On the flood surface'),
+          h(A.MetricCard, {
+            label: 'Sessions',
+            value: 1284,
+            context: 'This month, all purposes',
+            change: '+12%',
+            surface: 'flood',
+          }),
+          h(A.MetricCard, {
+            label: 'Approval rate',
+            value: 91,
+            suffix: '%',
+            context: 'Last 30 days, all countries',
+            change: '-2%',
+            surface: 'flood',
+          }),
+          h(A.MetricCard, {
+            label: 'Sent to review',
+            value: 9,
+            suffix: '%',
+            context: 'Last 30 days, all countries',
+            surface: 'flood',
           }),
         )
       }

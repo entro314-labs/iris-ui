@@ -41,4 +41,4 @@ h(RentSplit, {
 ## Notes
 
 - Custom starts from the split on screen. Under the rows a status says the shares add up, or how much is left to assign or over, in orange words.
-- Each row shows the share as a bar of the total.
+- Each row shows the share as a solid bar of the total, in that person's series colour (`--series-1` to `--series-4`, in order).

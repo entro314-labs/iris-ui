@@ -40,3 +40,4 @@ h(ReviewSummary, {
 
 - The average uses `Rating` (read-only, half stars), and "Show all" is a secondary `Button`. Each histogram row is a toggle that narrows the snippets to that star; a status line says what is shown and "Show all ratings" clears it.
 - Aspect scores are averaged from the reviews that rate them.
+- Style: Tiles (see `@/lib/tiles`): the histogram and the aspect bars are solid, and each takes its colour from its value along the ramp (`--ramp-low`, `--ramp-mid`, `--ramp-high`), lowest to highest. The star row being pointed at, and the one that filters, turn to ink.

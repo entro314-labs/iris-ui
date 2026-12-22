@@ -6,6 +6,8 @@ import { useRef, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle, rampColor, rampDomain, rampShare } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/registry/components/avatar/avatar'
 import { Button } from '@/registry/components/button/button'
@@ -52,6 +54,8 @@ export interface CompatibilityScoreProps {
   label?: string
   /** The label on the button that opens the weighting. */
   explainLabel?: string
+  /** `flood` makes the card a coloured one that takes the colour of the score. */
+  surface?: ChartSurface
   className?: string
 }
 
@@ -76,7 +80,10 @@ const tones: Record<CompatibilityTone, string> = {
   red: '[--compat-color:var(--red)] [--compat-text:var(--red)]',
 }
 const RADIUS = 42
+const STROKE = 14
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+/** The turn that puts the arc's round cap, rather than its centre, at twelve o'clock. */
+const CAP_TURN = (STROKE / 2 / CIRCUMFERENCE) * 360
 const clamp = (value: number) => Math.min(100, Math.max(0, value))
 const enter = [...motionTokens.ease.enter] as [number, number, number, number]
 /** The ring closes slowly and never overshoots, like Gauge's first fill. */
@@ -152,6 +159,7 @@ export function CompatibilityScore({
   profiles,
   label = 'Compatibility score',
   explainLabel = 'Explain',
+  surface = 'plain',
   className,
 }: CompatibilityScoreProps) {
   const ref = useRef<HTMLElement>(null)
@@ -179,7 +187,11 @@ export function CompatibilityScore({
           .filter((trait) => profiles[1].traits.some((other) => normalise(other) === trait))
       : [],
   )
-  const offset = CIRCUMFERENCE * (1 - score / 100)
+  // The round caps add a stroke's width to the arc, so it is drawn that much shorter and its ends sit on the value.
+  const arc = score >= 100 ? CIRCUMFERENCE : Math.max(0.01, (CIRCUMFERENCE * score) / 100 - STROKE)
+  const offset = score > 0 ? CIRCUMFERENCE - arc : CIRCUMFERENCE
+  const flood = surface === 'flood'
+  const factorRamp = rampDomain(factors.map((factor) => clamp(factor.score)))
   /** The settle fallback and the reduced-motion rule read the final offset from here. */
   const arcVars: CSSProperties & Record<'--compatibility-score-offset', number> = {
     '--compatibility-score-offset': offset,
@@ -194,10 +206,14 @@ export function CompatibilityScore({
       ref={ref}
       aria-label={label}
       className={cn(
-        '@container/compat grid min-w-0 gap-5 rounded-card border border-line bg-surface p-5 text-ink shadow-card',
+        flood
+          ? cn(FLOOD_CARD, 'border-transparent')
+          : 'rounded-card border-line bg-surface text-ink shadow-card',
+        '@container/compat grid min-w-0 gap-5 border p-5',
         tones[band?.tone ?? 'accent'],
         className,
       )}
+      style={flood ? floodStyle(score / 100) : undefined}
     >
       {profiles && (
         <div className="grid gap-5 border-b border-line-soft pb-5 @[480px]/compat:grid-cols-2">
@@ -265,7 +281,7 @@ export function CompatibilityScore({
 
       <div className="grid items-center gap-6 @[420px]/compat:grid-cols-[auto_minmax(0,1fr)]">
         <div
-          className="relative mx-auto size-[124px] flex-none"
+          className="relative mx-auto size-[136px] flex-none"
           role="meter"
           aria-label={label}
           aria-valuemin={0}
@@ -280,17 +296,20 @@ export function CompatibilityScore({
             focusable="false"
           >
             <circle
-              className="fill-none stroke-[color-mix(in_oklab,var(--compat-color)_13%,transparent)] stroke-8"
+              className="fill-none stroke-line"
+              strokeWidth={STROKE}
               cx="50"
               cy="50"
               r={RADIUS}
             />
             <motion.circle
               className={cn(
-                'fill-none stroke-(--compat-color) stroke-8 [stroke-linecap:round] motion-reduce:opacity-100! motion-reduce:[stroke-dashoffset:var(--compatibility-score-offset)]!',
+                'fill-none stroke-(--compat-color) [stroke-linecap:round] motion-reduce:opacity-100! motion-reduce:[stroke-dashoffset:var(--compatibility-score-offset)]!',
                 pending,
               )}
               style={arcVars}
+              strokeWidth={STROKE}
+              transform={`rotate(${score >= 100 ? 0 : CAP_TURN} 50 50)`}
               cx="50"
               cy="50"
               r={RADIUS}
@@ -312,7 +331,7 @@ export function CompatibilityScore({
             className="absolute inset-0 grid place-content-center justify-items-center gap-1"
             aria-hidden="true"
           >
-            <span className="inline-flex items-baseline font-display text-(length:--text-3xl) leading-none font-medium tracking-display tabular-nums">
+            <span className="inline-flex items-baseline font-display text-(length:--text-3xl) leading-none font-semibold tracking-display tabular-nums">
               {score}
               <span className="ml-px font-body text-[.5em] tracking-normal text-ink-2">%</span>
             </span>
@@ -336,7 +355,7 @@ export function CompatibilityScore({
                   <span className="ml-auto flex-none text-ink-2 tabular-nums">{value}</span>
                 </div>
                 <span
-                  className="block h-1.5 overflow-hidden rounded-full bg-inset"
+                  className="block h-2.5 overflow-hidden rounded-full bg-line"
                   role="meter"
                   aria-label={factor.label}
                   aria-valuemin={0}
@@ -347,10 +366,16 @@ export function CompatibilityScore({
                   <motion.span
                     aria-hidden="true"
                     className={cn(
-                      'block h-full origin-left rounded-full bg-accent motion-reduce:transform-none! motion-reduce:opacity-100!',
+                      'block h-full origin-left rounded-full motion-reduce:transform-none! motion-reduce:opacity-100!',
                       pending,
                     )}
-                    style={{ width: `${value}%` }}
+                    // On the flood surface the ramp is a faint white, so the bars fill in ink.
+                    style={{
+                      width: `${value}%`,
+                      backgroundColor: flood
+                        ? 'var(--ink)'
+                        : rampColor(rampShare(value, factorRamp)),
+                    }}
                     initial={{ scaleX: 0, opacity: 0 }}
                     animate={
                       inView || reduceMotion ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }

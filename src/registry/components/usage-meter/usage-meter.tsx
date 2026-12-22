@@ -18,6 +18,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, SERIES_HUES, floodStyle } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface UsageMeterSegment {
@@ -103,6 +105,8 @@ export interface UsageMeterProps {
    */
   locale?: string
   labels?: Partial<UsageMeterLabels>
+  /** `flood` makes the meter a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
 }
 
 const { spring, duration, ease, blur } = motionTokens
@@ -127,15 +131,11 @@ const settle = physical(spring.smooth)
 const reveal = physical({ visualDuration: duration.considered + 0.1, bounce: 0 })
 const turn = physical(spring.smooth)
 const fit = physical(spring.morph, 0.01)
-/** A segment stops two pixels short of the next, so neighbours read apart without an outline. */
+/** A segment stops two pixels short of the next, so neighbours read as separate tiles. */
 const GAP = 2
-/**
- * Categories are steps of the accent (--segment-0…3 on the meter), strongest first, so the meter
- * reads as one allowance rather than a rainbow.
- */
-const segmentFill = ['bg-(--segment-0)', 'bg-(--segment-1)', 'bg-(--segment-2)', 'bg-(--segment-3)']
+const segmentHue = (index: number) => SERIES_HUES[index % SERIES_HUES.length]
 /** Free space is the track itself. */
-const trackFill = 'bg-[color-mix(in_oklab,var(--ink)_7%,var(--surface))]'
+const trackFill = 'bg-[color-mix(in_oklab,var(--ink)_9%,var(--surface))]'
 const srOnly = 'absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]'
 const subscribeNothing = () => () => {}
 /**
@@ -513,22 +513,18 @@ function Segment({
     for (let at = 0; at < index; at++) start += amounts[at]!.get()
     return (start / span.get()) * width.get()
   })
-  const scaleX = useTransform(() => {
+  const filled = useTransform(() => {
     const w = width.get()
-    if (!w) return 0
     const size = (amounts[index]!.get() / span.get()) * w,
       rest = w - x.get() - size
-    return Math.max(0, size - Math.min(GAP, size, Math.max(0, rest))) / w
+    return Math.max(0, size - Math.min(GAP, size, Math.max(0, rest)))
   })
   return (
     <motion.span
-      className={cn(
-        'absolute inset-0 transition-opacity duration-fast ease-standard data-[highlight=off]:opacity-28 motion-reduce:transition-none',
-        segmentFill[index],
-      )}
+      className="absolute inset-y-0 left-0 rounded-full transition-opacity duration-fast ease-standard data-[highlight=off]:opacity-35 motion-reduce:transition-none"
       data-index={index}
       data-highlight={highlight}
-      style={{ x, scaleX, originX: 0 }}
+      style={{ x, width: filled, backgroundColor: segmentHue(index) }}
     />
   )
 }
@@ -544,6 +540,7 @@ export function UsageMeter({
   warnAt = 0.9,
   locale,
   labels: givenLabels,
+  surface = 'plain',
 }: UsageMeterProps) {
   const labels = { ...defaultLabels, ...givenLabels }
   const { reduced, hydrated } = useReducedMotionSafe()
@@ -748,7 +745,12 @@ export function UsageMeter({
   return (
     <div
       ref={root}
-      className="grid min-w-0 gap-4 text-ink [--segment-0:var(--accent)] [--segment-1:color-mix(in_oklab,var(--accent)_62%,var(--surface))] [--segment-2:color-mix(in_oklab,var(--accent)_36%,var(--surface))] [--segment-3:color-mix(in_oklab,var(--accent)_22%,var(--surface))]"
+      className={cn('grid min-w-0 gap-4 text-ink', surface === 'flood' && FLOOD_CARD)}
+      style={
+        surface === 'flood'
+          ? floodStyle(Math.min(1, (activeItem ? activeItem.value : total) / limit))
+          : undefined
+      }
       role="group"
       aria-labelledby={titleId}
       data-status={status}
@@ -765,7 +767,7 @@ export function UsageMeter({
       <p className="m-0 flex min-w-0 items-baseline gap-2">
         <span className={srOnly}>{labels.usedOf(format(total), limitText)}</span>
         <span
-          className="flex-none font-display text-(length:--text-3xl) leading-display font-medium tracking-display"
+          className="flex-none font-display text-(length:--text-3xl) leading-display font-semibold tracking-display"
           aria-hidden="true"
         >
           <Ticker
@@ -783,7 +785,7 @@ export function UsageMeter({
         <div
           ref={trackRef}
           className={cn(
-            'relative isolate h-3.5 overflow-hidden rounded-full [-webkit-tap-highlight-color:transparent]',
+            'relative isolate h-3 overflow-hidden rounded-full [-webkit-tap-highlight-color:transparent]',
             trackFill,
           )}
           role="img"
@@ -834,7 +836,7 @@ export function UsageMeter({
           </motion.svg>
         </div>
         <motion.span
-          className="pointer-events-none absolute top-0 bottom-0 -left-px w-0.5 rounded-mark bg-ink"
+          className="pointer-events-none absolute top-0 bottom-0 -left-px w-0.5 rounded-mark bg-ink ring-2 ring-surface"
           style={{ x: limitX, opacity: markerOpacity }}
           aria-hidden="true"
         />
@@ -893,10 +895,12 @@ export function UsageMeter({
                         key="swatch"
                         className={cn(
                           'size-2.5 rounded-mark [grid-area:1/1]',
-                          item.id === 'free'
-                            ? cn(trackFill, 'shadow-[inset_0_0_0_1px_var(--line-strong)]')
-                            : segmentFill[index],
+                          item.id === 'free' &&
+                            cn(trackFill, 'shadow-[inset_0_0_0_1px_var(--line-strong)]'),
                         )}
+                        style={
+                          item.id === 'free' ? undefined : { backgroundColor: segmentHue(index) }
+                        }
                         data-index={item.id === 'free' ? 'free' : index}
                         variants={reduced ? fade : pop}
                         initial="hidden"

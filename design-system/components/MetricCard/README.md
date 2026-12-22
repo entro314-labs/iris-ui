@@ -25,14 +25,15 @@ h(MetricCard, {
 
 ## Props
 
-| Prop      | Type     | Default      | Description                                                                                                   |
-| --------- | -------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
-| `label`   | `string` | — (required) | What the number measures.                                                                                     |
-| `value`   | `number` | — (required) | The figure. Formatted with the `locale`'s grouping and no decimals.                                           |
-| `suffix`  | `string` | —            | Unit after the value, e.g. `"%"`. A leading space collapses, so `" min"` renders as `min` against the number. |
-| `context` | `string` | — (required) | Short line under the value: period, scope or comparison.                                                      |
-| `change`  | `string` | —            | Change chip. A leading `+` renders it as up (green), a leading `-` or `−` as down (red).                      |
-| `locale`  | `string` | `"en-US"`    | Formatting locale of the value (`"el-GR"` groups 12.480). Fixed by default so server and client agree.        |
+| Prop      | Type                 | Default      | Description                                                                                                                                                    |
+| --------- | -------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`   | `string`             | — (required) | What the number measures.                                                                                                                                      |
+| `value`   | `number`             | — (required) | The figure. Formatted with the `locale`'s grouping and no decimals.                                                                                            |
+| `suffix`  | `string`             | —            | Unit after the value, e.g. `"%"`. A leading space collapses, so `" min"` renders as `min` against the number.                                                  |
+| `context` | `string`             | — (required) | Short line under the value: period, scope or comparison.                                                                                                       |
+| `change`  | `string`             | —            | Change chip. A leading `+` renders it as up (green), a leading `-` or `−` as down (red).                                                                       |
+| `locale`  | `string`             | `"en-US"`    | Formatting locale of the value (`"el-GR"` groups 12.480). Fixed by default so server and client agree.                                                         |
+| `surface` | `'plain' \| 'flood'` | `'plain'`    | `flood` turns the card to the ramp's colour with its text in white: a percentage (`suffix: '%'`) at its own share of the ramp, any other number in the middle. |
 
 ## Notes
 
@@ -40,3 +41,4 @@ h(MetricCard, {
 - `value` is shown without decimals; round or rescale (e.g. seconds to ms) before passing fractional values.
 - Changed label, context and change text rise in from the side the number moved; all motion collapses to a fade under reduced motion.
 - Uses the theme's `surface`, `line`, `ink`, `ink-2`, `ink-3`, `green` and `red`, with `shadow-resting` and `rounded-surface`. The change chip reads only the sign: pick the label so that up means better, or leave `change` out.
+- `surface: 'flood'` makes one card of a row the one to look at. The change chip is white there, so its sign carries the direction. `flood` also reads `--flood-low`, `--flood-mid`, `--flood-high` and `--on-flood`.

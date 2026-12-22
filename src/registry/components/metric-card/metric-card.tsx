@@ -5,6 +5,8 @@ import type { Variants } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 import { AnimatedCounter } from '../animated-counter/animated-counter'
@@ -16,6 +18,11 @@ export interface MetricCardProps {
   change?: string
   /** Formatting locale of the value. Fixed to en-US by default so server and client agree. */
   locale?: string
+  /**
+   * `flood` makes the card a coloured one that takes the colour of its value: a percentage at its
+   * own share of the ramp, any other number in the middle.
+   */
+  surface?: ChartSurface
 }
 
 /**
@@ -129,6 +136,10 @@ function Swap({
   )
 }
 
+/** Where the number sits on the ramp: a percentage at its own share, any other number in the middle. */
+const shareOf = (value: number, suffix = '') =>
+  suffix.trim() === '%' ? Math.min(1, Math.max(0, value / 100)) : 0.5
+
 export function MetricCard({
   label,
   value,
@@ -136,10 +147,19 @@ export function MetricCard({
   context,
   change,
   locale = 'en-US',
+  surface = 'plain',
 }: MetricCardProps) {
   const reduceMotion = !!useReducedMotion()
   return (
-    <article className="min-w-0 rounded-card border border-line bg-surface p-6 shadow-resting max-[380px]:p-4">
+    <article
+      className={cn(
+        surface === 'flood'
+          ? cn(FLOOD_CARD, 'border-transparent')
+          : 'rounded-card border-line bg-surface shadow-resting',
+        'min-w-0 border p-6 max-[380px]:p-4',
+      )}
+      style={surface === 'flood' ? floodStyle(shareOf(value, suffix)) : undefined}
+    >
       <div className="mb-8 flex items-center justify-between gap-3 max-[380px]:mb-6 max-[380px]:flex-wrap max-[380px]:items-start">
         <span className="text-sm/[inherit] text-ink-2">
           <Swap text={label} block />
@@ -167,7 +187,13 @@ export function MetricCard({
           )}
         </AnimatePresence>
       </div>
-      <AnimatedCounter value={value} suffix={suffix} locale={locale} animateOnView />
+      <AnimatedCounter
+        value={value}
+        suffix={suffix}
+        locale={locale}
+        animateOnView
+        className="font-semibold"
+      />
       <p className="mt-4 text-sm leading-body text-ink-3">
         <Swap text={context} block />
       </p>

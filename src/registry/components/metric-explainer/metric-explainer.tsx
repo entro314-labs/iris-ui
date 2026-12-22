@@ -6,6 +6,8 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 import { AnimatedCounter } from '../animated-counter/animated-counter'
@@ -65,6 +67,11 @@ export interface MetricExplainerProps {
   onMetricChange?: (id: string) => void
   /** The period on show, such as "15–21 Oct 2026". */
   period?: string
+  /**
+   * `flood` makes the card a coloured one that takes the colour of the value being read: a
+   * percentage at its own share of the ramp, any other number in the middle.
+   */
+  surface?: ChartSurface
   className?: string
 }
 
@@ -79,6 +86,10 @@ const formatFor = (metric: ExplainedMetric) => {
   })
   return (value: number) => `${metric.prefix ?? ''}${number.format(value)}${metric.suffix ?? ''}`
 }
+
+/** Where the number sits on the ramp: a percentage at its own share, any other number in the middle. */
+const shareOf = (value: number, suffix = '') =>
+  suffix.trim() === '%' ? Math.min(1, Math.max(0, value / 100)) : 0.5
 
 const signed = (value: number, format: (value: number) => string) =>
   `${value < 0 ? '−' : '+'}${format(Math.abs(value))}`
@@ -142,6 +153,7 @@ export function MetricExplainer({
   defaultMetric,
   onMetricChange,
   period,
+  surface = 'plain',
   className,
 }: MetricExplainerProps) {
   const reduceMotion = !!useReducedMotion()
@@ -159,6 +171,7 @@ export function MetricExplainer({
   const up = shown.value >= shown.previous
   const lit = aim?.metric === shown.id ? aim.driver : null
   const without = drivers.find((driver) => driver.name === lit)
+  const reading = without ? shown.value - without.amount : shown.value
   const point = (driver: string | null) => setAim(driver ? { metric: shown.id, driver } : null)
   const pointers = (driver: string) => ({
     onPointerEnter: () => point(driver),
@@ -190,9 +203,13 @@ export function MetricExplainer({
   return (
     <article
       className={cn(
-        '@container min-w-0 rounded-card border border-line bg-surface p-6 font-body tracking-body text-ink shadow-resting max-[380px]:p-4',
+        surface === 'flood'
+          ? cn(FLOOD_CARD, 'border-transparent')
+          : 'rounded-card border-line bg-surface text-ink shadow-resting',
+        '@container min-w-0 border p-6 font-body tracking-body max-[380px]:p-4',
         className,
       )}
+      style={surface === 'flood' ? floodStyle(shareOf(reading, shown.suffix)) : undefined}
       aria-label={`${shown.name}${period ? `, ${period}` : ''}`}
     >
       <div className="flex flex-col gap-2 @min-[520px]:flex-row @min-[520px]:items-center @min-[520px]:justify-between @min-[520px]:gap-4">
@@ -220,10 +237,11 @@ export function MetricExplainer({
           )}
         >
           <AnimatedCounter
-            value={without ? shown.value - without.amount : shown.value}
+            value={reading}
             prefix={shown.prefix}
             suffix={shown.suffix}
             decimals={shown.decimals}
+            className="font-semibold"
           />
         </span>
         <Reserve

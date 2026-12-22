@@ -38,6 +38,7 @@ h(CompatibilityScore, {
 | `profiles`     | `[{ name, detail?, traits }, { name, detail?, traits }]`            | —                                      | Two people side by side with initials avatars. Traits both share (case-insensitive) are ticked.                                 |
 | `label`        | `string`                                                            | `"Compatibility score"`                | The heading and the accessible name of the score.                                                                               |
 | `explainLabel` | `string`                                                            | `"Explain"`                            | The label on the button that opens the weighting.                                                                               |
+| `surface`      | `'plain' \| 'flood'`                                                | `'plain'`                              | `flood` turns the card to the ramp's colour at the score, with the ring and bars in white.                                      |
 | `className`    | `string`                                                            | —                                      | Extra classes on the card.                                                                                                      |
 
 ## Notes
@@ -45,4 +46,6 @@ h(CompatibilityScore, {
 - Accessibility: the ring is a `role="meter"` whose `aria-valuetext` names the band ("84 %, High"); each factor bar is a meter read as "88 of 100, counts for 25 %". The band is written out, and shared traits carry a tick and a hidden ", shared", so nothing rests on colour. The explain panel is an Iris `Popover`, opened and closed from the keyboard.
 - Motion: the ring closes and the bars fill one after another the first time the card scrolls into view. With reduced motion they are full from the start. Server rendered marks fill on their own after 2.4s if scripts are late. The number itself does not count up, so it is right before scripts run.
 - The layout reflows on its own width: below 420px the ring sits above the factors, below 480px the profiles stack.
-- Reads `--green`, `--accent`, `--orange`, `--red`, `--accent-tint`, `--inset`, `--surface` and `--line-soft`.
+- Style: Tiles (see `@/lib/tiles`): the ring is one thick solid arc in its band's colour whose rounded ends sit on the value. The factor bars take the ramp's colour at their score, from the weakest factor to the strongest.
+- `surface: 'flood'` draws the ring and the bars in white whatever the band, whose name under the number says which it is.
+- Reads `--green`, `--accent`, `--orange`, `--red`, `--ramp-low`, `--ramp-mid`, `--ramp-high`, `--accent-tint`, `--inset`, `--line`, `--surface` and `--line-soft`; `flood` also reads `--flood-low`, `--flood-mid`, `--flood-high` and `--on-flood`.

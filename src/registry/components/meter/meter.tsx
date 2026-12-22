@@ -5,6 +5,7 @@ import { useId } from 'react'
 import type { HTMLAttributes } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { VERDICT_HUES, rampColor } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface MeterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -36,11 +37,11 @@ type Region = 'low' | 'middle' | 'high'
 const STATUS = { good: 'Good', fair: 'Fair', poor: 'Poor' }
 type Tone = 'neutral' | 'good' | 'fair' | 'poor'
 
-const tones: Record<Tone, string> = {
-  neutral: 'bg-accent',
-  good: 'bg-green',
-  fair: 'bg-orange',
-  poor: 'bg-red',
+/** A judged reading's status colour. A neutral one takes its colour from its share of the range. */
+const tones: Record<Exclude<Tone, 'neutral'>, string> = {
+  good: VERDICT_HUES.good,
+  fair: VERDICT_HUES.warning,
+  poor: VERDICT_HUES.danger,
 }
 /** Status words in their colour at 13px medium, as the brand book sets status labels. */
 const words: Record<Tone, string> = {
@@ -77,8 +78,9 @@ const percent = (value: number, min: number, max: number) =>
   `${Math.round(((value - min) / (max - min || 1)) * 100)}%`
 
 /**
- * A reading on a known scale (storage used, battery, match quality), with a bar that turns green,
- * orange or red by the regions you set. For work that finishes, use `Progress`.
+ * A reading on a known scale (storage used, battery, match quality), with a solid bar that warms
+ * with its level, or turns green, orange or red by the regions you set. For work that finishes, use
+ * `Progress`.
  */
 export function Meter({
   label,
@@ -124,17 +126,10 @@ export function Meter({
           {showValue ? <span className="text-ink-2 tabular-nums">{text}</span> : null}
         </span>
       </div>
-      <div
-        className={cn(
-          'overflow-hidden rounded-full border border-line bg-hover',
-          size === 'sm' ? 'h-[5px]' : 'h-[7px]',
-        )}
-      >
+      <div className={cn('overflow-hidden rounded-full bg-line', size === 'sm' ? 'h-2' : 'h-3')}>
         <motion.div
-          className={cn(
-            'h-full rounded-[inherit] transition-colors duration-standard ease-standard motion-reduce:transition-none',
-            tones[tone],
-          )}
+          className="h-full rounded-[inherit] transition-colors duration-standard ease-standard motion-reduce:transition-none"
+          style={{ backgroundColor: tone === 'neutral' ? rampColor(share / 100) : tones[tone] }}
           initial={false}
           animate={{ width: `${share}%` }}
           transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}

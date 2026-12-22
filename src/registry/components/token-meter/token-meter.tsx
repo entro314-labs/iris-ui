@@ -4,6 +4,8 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { useEffect, useRef } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 import { Button } from '@/registry/components/button/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/registry/components/popover/popover'
@@ -36,6 +38,11 @@ export interface TokenMeterProps {
    * summarize.
    */
   onCompact?: () => void
+  /**
+   * `flood` makes the meter a coloured card that takes the colour of how full the window is. With
+   * the `ring` variant it is the popover's panel that takes it.
+   */
+  surface?: ChartSurface
   className?: string
 }
 
@@ -80,6 +87,7 @@ export function TokenMeter({
   variant = 'meter',
   defaultOpen = false,
   onCompact,
+  surface = 'plain',
   className,
 }: TokenMeterProps) {
   const parts = [
@@ -92,9 +100,18 @@ export function TokenMeter({
   const left = size - used
   const status = left < 0 ? 'over' : used >= size * warnAt ? 'near' : 'ok'
   const popup = useRef<HTMLDivElement>(null)
+  // One card holds the meter and the lines under it, so the colour is set here, not on the meter.
+  const flood = surface === 'flood' ? floodStyle(Math.min(1, used / size)) : undefined
 
   const meter = (
-    <div className={cn('grid min-w-0 gap-2', variant === 'meter' && className)}>
+    <div
+      className={cn(
+        'grid min-w-0 gap-2',
+        variant === 'meter' && flood && FLOOD_CARD,
+        variant === 'meter' && className,
+      )}
+      style={variant === 'meter' ? flood : undefined}
+    >
       <UsageMeter
         label={label}
         unit="k"
@@ -153,7 +170,13 @@ export function TokenMeter({
         <Percent value={percent} />
       </PopoverTrigger>
       {/* Focus lands on the panel itself, not the first legend entry, so opening never draws a focus ring; Tab enters the legend. */}
-      <PopoverContent ref={popup} initialFocus={popup} align="end" className="w-88">
+      <PopoverContent
+        ref={popup}
+        initialFocus={popup}
+        align="end"
+        className={cn('w-88', flood && 'border-transparent')}
+        style={flood}
+      >
         {meter}
       </PopoverContent>
     </Popover>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data display" height=560 -->
+<!-- @dsCard group="Data display" height=1072 -->
 <!doctype html>
 <html>
   <head>
@@ -17,6 +17,9 @@
       .ax-label {
         font: 500 var(--text-caption)/1.4 var(--font-body);
         color: var(--ink-2);
+      }
+      .ax-next {
+        margin-top: 16px;
       }
     </style>
   </head>
@@ -123,6 +126,13 @@
           null,
           h('div', { className: 'ax-label' }, 'Point at a driver to see the number without it'),
           h(A.MetricExplainer, { metrics: metrics, period: '15–21 Oct 2026' }),
+          h('div', { className: 'ax-label ax-next' }, 'On the flood surface'),
+          h(A.MetricExplainer, {
+            metrics: metrics,
+            defaultMetric: 'bounce',
+            period: '15–21 Oct 2026',
+            surface: 'flood',
+          }),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
