@@ -1,4 +1,4 @@
-<!-- @dsCard group="AI interface" height=534 -->
+<!-- @dsCard group="AI interface" height=1050 -->
 <!doctype html>
 <html>
   <head>
@@ -19,7 +19,7 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        flex: 1 1 0;
+        flex: 1 1 400px;
         min-width: 0;
       }
       .ax-label {
@@ -56,7 +56,7 @@
         return h(
           'div',
           { ref: ref, style: { width: '100%', display: 'flex', justifyContent: 'center' } },
-          h(A.InsightCards),
+          h(A.InsightCards, { surface: props.surface }),
         )
       }
 
@@ -75,6 +75,8 @@
           null,
           Cell('Comparison — scrub the chart', h(A.InsightCards)),
           Cell('Anomaly — page 2 of 3', h(Paged, { steps: 1 })),
+          Cell('Allocation — page 3 of 3', h(Paged, { steps: 2 })),
+          Cell('On the flood surface', h(Paged, { steps: 1, surface: 'flood' })),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

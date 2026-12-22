@@ -10,11 +10,12 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react'
-import type { Variants } from 'motion/react'
-import { useEffect, useId, useRef, useState } from 'react'
+import type { MotionValue, Variants } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
 
-import { GlowFilter, SweepGradient } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle, rampColor } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 type GaugeTone = 'accent' | 'success' | 'warning' | 'danger'
@@ -33,8 +34,14 @@ export interface GaugeProps {
   max?: number
   label: string
   detail?: string
+  /**
+   * Color of the ring when no threshold applies. `accent` takes the chart ramp, from cool at `min`
+   * to warm at `max`.
+   */
   tone?: GaugeTone
   thresholds?: GaugeThreshold[]
+  /** `flood` makes the gauge a coloured card that takes the colour of its value. */
+  surface?: ChartSurface
 }
 
 /**
@@ -76,19 +83,13 @@ const fade: Variants = {
     transition: { duration: motionTokens.duration.instant },
   },
 }
-/** Each tone sets the ring colour and the status text colour the readout reads. */
-const tones = {
-  accent: '[--gauge-color:var(--accent)] [--gauge-text:var(--accent-ink)]',
-  success: '[--gauge-color:var(--green)] [--gauge-text:var(--green)]',
-  warning: '[--gauge-color:var(--orange)] [--gauge-text:var(--orange)]',
-  danger: '[--gauge-color:var(--red)] [--gauge-text:var(--red)]',
+/** The colour of each tone's blocks, and of the state named in the readout. */
+const TONES = {
+  accent: { block: 'var(--accent)', text: 'text-accent-ink' },
+  success: { block: 'var(--green)', text: 'text-green' },
+  warning: { block: 'var(--orange)', text: 'text-orange' },
+  danger: { block: 'var(--red)', text: 'text-red' },
 } as const
-/**
- * An activity style ring: a thick stroke with round caps over a faint tint of its own color. The
- * stroke scales with the ring.
- */
-const ring =
-  'fill-none stroke-9 [stroke-linecap:round] transition-[stroke] duration-standard ease-standard motion-reduce:transition-none'
 /** The first fill is slower and never overshoots, like a ring closing when the view opens. */
 const reveal = {
   ...motionTokens.spring.smooth,
@@ -118,23 +119,89 @@ function Swap({ text, direction = 1 }: { text: string; direction?: number }) {
 }
 
 /**
- * A 270 degree ring open at the bottom, drawn clockwise from its lower left end. Redrawn from the
- * sweep every frame so the round cap stays exact.
+ * A 270 degree ring open at the bottom, filled clockwise from its lower left end, in the units of a
+ * 100 wide drawing. The ring is a row of blocks: one per band, or ten equal steps without bands.
  */
-const radius = 42,
-  start = -135,
-  span = 270
-function arcFor(sweep: number) {
-  const end = start + span * Math.min(1, Math.max(0, sweep))
-  const at = (angle: number) =>
-    `${(50 + radius * Math.sin((angle * Math.PI) / 180)).toFixed(3)} ${(50 - radius * Math.cos((angle * Math.PI) / 180)).toFixed(3)}`
-  return `M ${at(start)} A ${radius} ${radius} 0 ${end - start > 180 ? 1 : 0} 1 ${at(end)}`
+const OUTER = 48,
+  INNER = 32,
+  GAP = 2.4,
+  CORNER = 3.4,
+  START = (-225 * Math.PI) / 180,
+  SPAN = (270 * Math.PI) / 180,
+  STEPS = 10,
+  /** The least of a band that shows once it is reached, as a share of the range. */
+  TIP = (3 + GAP) / (SPAN * INNER)
+
+interface Block {
+  /** Where the block begins and ends, as shares of the range. */
+  from: number
+  to: number
+  color: string
+  /** A band names the state, so a value that has only just reached it still shows a tip in it. */
+  band: boolean
 }
-const track = arcFor(1)
-/** Where the ring ends for a sweep, for the glowing cap at its tip. */
-function tipFor(sweep: number) {
-  const angle = ((start + span * Math.min(1, Math.max(0, sweep))) * Math.PI) / 180
-  return { x: 50 + radius * Math.sin(angle), y: 50 - radius * Math.cos(angle) }
+
+/**
+ * A block of the ring between two shares of the range. It is drawn a corner's width inside its
+ * edges and stroked back out with round joins, which softens all four corners; the sides keep the
+ * same gap from the inner edge to the outer one. A block too short for its corners takes smaller
+ * ones.
+ */
+function blockOf(from: number, to: number) {
+  const length = (to - from) * SPAN * INNER - GAP
+  if (length <= 0.2) return { d: '', join: 0 }
+  const corner = Math.min(CORNER, length / 2 - 0.05)
+  const at = (radius: number, share: number, side: 1 | -1) => {
+    const angle = START + SPAN * share + (side * (GAP / 2 + corner)) / radius
+    return `${(50 + radius * Math.cos(angle)).toFixed(3)} ${(50 + radius * Math.sin(angle)).toFixed(3)}`
+  }
+  const outer = OUTER - corner,
+    inner = INNER + corner
+  const large = (to - from) * SPAN > Math.PI ? 1 : 0
+  return {
+    d: `M${at(outer, from, 1)}A${outer} ${outer} 0 ${large} 1 ${at(outer, to, -1)}L${at(inner, to, -1)}A${inner} ${inner} 0 ${large} 0 ${at(inner, from, 1)}Z`,
+    join: corner * 2,
+  }
+}
+
+/** The part of a block the value has filled. */
+function filledOf({ from, to, band }: Block, value: number) {
+  const past = value - from + (band && from > 0 ? 0.003 : 0)
+  if (past <= 0) return blockOf(from, from)
+  const tip = band ? TIP * Math.min(1, past / 0.005) : 0
+  return blockOf(from, Math.min(to, Math.max(value, from + tip)))
+}
+
+/** One block: its resting track, and the part of it the value has filled. */
+function RingBlock({
+  block,
+  track,
+  sweep,
+}: {
+  block: Block
+  track: string
+  sweep: MotionValue<number>
+}) {
+  const rest = blockOf(block.from, block.to)
+  const d = useTransform(() => filledOf(block, sweep.get()).d)
+  const join = useTransform(() => filledOf(block, sweep.get()).join)
+  const shape =
+    '[stroke-linejoin:round] transition-[fill,stroke] duration-standard ease-standard motion-reduce:transition-none'
+  return (
+    <>
+      <path
+        className={shape}
+        style={{ fill: track, stroke: track }}
+        d={rest.d}
+        strokeWidth={rest.join}
+      />
+      <motion.path
+        className={shape}
+        style={{ fill: block.color, stroke: block.color, strokeWidth: join }}
+        d={d}
+      />
+    </>
+  )
 }
 
 export function Gauge({
@@ -145,6 +212,7 @@ export function Gauge({
   detail,
   tone = 'accent',
   thresholds,
+  surface = 'plain',
 }: GaugeProps) {
   const safeMax = max > min ? max : min + 1
   const percentage = Math.min(1, Math.max(0, (value - min) / (safeMax - min)))
@@ -161,13 +229,6 @@ export function Gauge({
   const digitsWidth = useMotionValue<number | 'auto'>('auto')
   const [filled, setFilled] = useState(false)
   const [live, setLive] = useState(band)
-  const path = useTransform(sweep, arcFor)
-  const tipX = useTransform(sweep, (current) => tipFor(current).x)
-  const tipY = useTransform(sweep, (current) => tipFor(current).y)
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `ga${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
-  // The cap fades in over the first sliver instead of popping in as a dot.
-  const arcOpacity = useTransform(sweep, (current) => Math.min(1, Math.max(0, current / 0.02)))
   const digits = useTransform(count, (current) =>
     String(Math.round(Math.min(100, Math.max(0, current)))),
   )
@@ -196,7 +257,7 @@ export function Gauge({
     }
   }, [count, filled, inView, percentage, reduceMotion, sweep])
 
-  // The state arrives as the first fill lands. After that it follows the number on screen, so the color and label change exactly as the count crosses a threshold.
+  // The state arrives as the first fill lands. After that it follows the number on screen, so the label changes exactly as the count crosses a threshold.
   useMotionValueEvent(count, 'change', (current) => {
     const next = bandAt(min + (current / 100) * (safeMax - min))
     const changed = next?.from !== live?.from || next?.label !== live?.label
@@ -209,6 +270,24 @@ export function Gauge({
   })
   const shown = reduceMotion || !filled ? band : live
   const activeTone = shown?.tone ?? tone
+
+  // Bands split the ring where they begin; the stretch before the first one keeps the plain tone.
+  const flood = surface === 'flood'
+  const track = flood ? rampColor(0) : 'var(--hover-2)'
+  const shareOf = (at: number) => Math.min(1, Math.max(0, (at - min) / (safeMax - min)))
+  const edges = bands.length
+    ? [...new Set([0, ...bands.map((threshold) => shareOf(threshold.from)), 1])]
+    : Array.from({ length: STEPS + 1 }, (_, step) => step / STEPS)
+  const blocks = edges.slice(1).map((to, at): Block => {
+    const from = edges[at]!
+    const own = bandAt(min + from * (safeMax - min))?.tone ?? tone
+    const color = flood
+      ? 'var(--ink)'
+      : own === 'accent' && !bands.length
+        ? rampColor(at / (STEPS - 1))
+        : TONES[own].block
+    return { from, to, color, band: bands.length > 0 }
+  })
 
   // Digits are right aligned in a box sized to the target number, so the ones column never jumps while counting and the group recentres on a spring.
   useEffect(() => {
@@ -232,8 +311,9 @@ export function Gauge({
       ref={ref}
       className={cn(
         'm-0 grid min-w-0 justify-items-center gap-[10px] text-center',
-        tones[activeTone],
+        flood && FLOOD_CARD,
       )}
+      style={flood ? floodStyle(percentage) : undefined}
       aria-label={`${label}: ${value} of ${safeMax}${band ? `, ${band.label}` : ''}`}
     >
       <div
@@ -251,61 +331,16 @@ export function Gauge({
           aria-hidden="true"
           focusable="false"
         >
-          <defs>
-            <GlowFilter id={`${uid}-glow`} blur={3.5} />
-            {/* Fixed to the whole track, so the sweep holds still while the ring fills through it. */}
-            <SweepGradient
-              id={`${uid}-sweep`}
-              stops={['color-mix(in oklab, var(--surface) 50%, transparent)', 'transparent']}
-            />
-            <mask id={`${uid}-reveal`}>
-              <motion.path
-                className="fill-none stroke-9 [stroke-linecap:round]"
-                stroke="white"
-                d={path}
-                style={{ opacity: arcOpacity }}
-              />
-            </mask>
-          </defs>
-          <path
-            className={cn(ring, 'stroke-[color-mix(in_oklab,var(--gauge-color)_13%,transparent)]')}
-            d={track}
-          />
-          {/* Aurora: the ring glows beneath itself, lightens toward where it began, and its tip carries a soft halo. */}
-          <g filter={`url(#${uid}-glow)`} className="opacity-40 dark:opacity-70">
-            {/* The unpainted track keeps the glow's box steady, so a short ring's glow is never cut off. */}
-            <path d={track} fill="none" />
-            <motion.path
-              className={cn(ring, 'stroke-(--gauge-color)')}
-              d={path}
-              style={{ opacity: arcOpacity }}
-            />
-            <motion.circle
-              r={6}
-              className="fill-(--gauge-color) transition-[fill] duration-standard ease-standard motion-reduce:transition-none"
-              cx={tipX}
-              cy={tipY}
-              style={{ opacity: arcOpacity }}
-            />
-          </g>
-          <motion.path
-            className={cn(ring, 'stroke-(--gauge-color)')}
-            d={path}
-            style={{ opacity: arcOpacity }}
-          />
-          <path
-            className="fill-none stroke-9 [stroke-linecap:round]"
-            stroke={`url(#${uid}-sweep)`}
-            d={track}
-            mask={`url(#${uid}-reveal)`}
-          />
+          {blocks.map((block) => (
+            <RingBlock key={block.from} block={block} track={track} sweep={sweep} />
+          ))}
         </svg>
         {/* The readout sits on the ring's true centre, which is the middle of a square as wide as the ring. */}
         <div
           className="pointer-events-none absolute top-0 left-0 grid aspect-square w-full place-content-center justify-items-center gap-1"
           aria-hidden="true"
         >
-          <span className="relative inline-flex items-baseline font-display text-(length:--text-3xl) leading-none font-medium tracking-display text-ink tabular-nums">
+          <span className="relative inline-flex items-baseline font-display text-(length:--text-3xl) leading-none font-semibold tracking-display text-ink tabular-nums">
             <motion.span
               className="inline-flex justify-end whitespace-nowrap"
               style={{ width: digitsWidth }}
@@ -321,7 +356,12 @@ export function Gauge({
             </span>
           </span>
           {thresholds && (
-            <span className="min-h-[1.4em] min-w-[100px] text-(length:--text-xs) leading-body font-medium text-(--gauge-text) transition-[color] duration-standard ease-standard motion-reduce:transition-none">
+            <span
+              className={cn(
+                'min-h-[1.4em] min-w-[100px] text-(length:--text-xs) leading-body font-medium transition-[color] duration-standard ease-standard motion-reduce:transition-none',
+                TONES[activeTone].text,
+              )}
+            >
               <Swap text={filled ? (shown?.label ?? '') : ''} direction={moved.direction} />
             </span>
           )}

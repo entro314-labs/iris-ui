@@ -8,18 +8,12 @@ import {
   useReducedMotion,
   useSpring,
 } from 'motion/react'
-import {
-  useId,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
-import type { KeyboardEvent, PointerEvent, Ref } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react'
 
-import { AmbientLight, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle, rampColor, rampDomain, rampShare } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface SlopeItem {
@@ -53,7 +47,10 @@ export interface SlopeChartProps {
   formatChange?: (change: number, item: SlopeItem) => string
   /** Plot height in pixels. Defaults to 44 pixels per item. */
   height?: number
-  /** The item drawn in the accent, such as the one the story is about. */
+  /**
+   * The item drawn in the first series hue, such as the one the story is about; the others turn
+   * neutral. Without one, each line takes the chart ramp's color of its end value.
+   */
   highlightKey?: string | null
   /** Controlled item in focus. The others fade while one is in focus. */
   activeKey?: string | null
@@ -61,6 +58,11 @@ export interface SlopeChartProps {
   /** Rank movement beside each end value. */
   ranks?: boolean
   emptyLabel?: string
+  /**
+   * `flood` makes the chart a coloured card that takes the colour of the end value being read, or
+   * of the highlighted item at rest.
+   */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -79,6 +81,7 @@ interface Row {
 const { spring } = motionTokens
 const follow = { stiffness: 480, damping: 42, restDelta: 0.01 }
 const LABEL_GAP = 20,
+  RING = 5,
   PAD = 14,
   HEAD = 28
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
@@ -183,6 +186,7 @@ export function SlopeChart({
   onActiveChange,
   ranks = true,
   emptyLabel = 'No data',
+  surface = 'plain',
   ref,
   className,
 }: SlopeChartProps) {
@@ -192,8 +196,6 @@ export function SlopeChart({
   const tip = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => figure.current!)
   const inView = useInView(figure, { once: true, amount: 0.3 })
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `slope${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const empty = data.length === 0
   const plotHeight = height ?? Math.max(200, data.length * 44)
 
@@ -372,13 +374,33 @@ export function SlopeChart({
   const summary = empty
     ? `${label}. ${emptyLabel}.`
     : `${label}, ${startLabel} to ${endLabel}. ${byEnd.map((row) => `${row.item.label} ${format(row.item.start)} to ${format(row.item.end)}`).join(', ')}.`
+  const flood = surface === 'flood'
+  const ramp = rampDomain(values)
+  const highlighted = data.find((item) => item.key === highlightKey)
+  const read = activeRow?.item ?? highlighted ?? byEnd[0]?.item
+  /** A line's colour: ink while it is read, then the highlight, then neutral or its end value's. */
+  const colorOf = (item: SlopeItem) => {
+    if (item.key === active) return 'var(--ink)'
+    if (item === highlighted) return 'var(--series-1)'
+    if (highlighted || flood)
+      return `color-mix(in oklab, var(--ink) ${flood ? 50 : 32}%, var(--surface))`
+    return rampColor(rampShare(item.end, ramp))
+  }
+  // The highlight runs over the lines it crosses, and the item in focus over that.
+  const depthOf = ({ item }: Row) => (item.key === active ? 2 : item === highlighted ? 1 : 0)
+  const layered = rows.toSorted((a, b) => depthOf(a) - depthOf(b))
   const settle = reduced ? { duration: 0 } : spring.morph
   const drawn = inView || reduced
 
   return (
     <figure
       ref={figure}
-      className={cn('relative m-0 grid min-w-0 font-body tracking-body text-ink', className)}
+      className={cn(
+        'relative m-0 grid min-w-0 font-body tracking-body text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(read ? rampShare(read.end, ramp) : 0.5) : undefined}
       aria-label={label}
     >
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the plot is a focusable chart widget explored by pointer and arrow keys */}
@@ -428,14 +450,7 @@ export function SlopeChart({
                 {endLabel}
               </span>
             </div>
-            <div className="relative isolate" style={{ height: plotHeight }}>
-              {/* Ambient light pools between the two axes. */}
-              <div
-                className="pointer-events-none absolute inset-y-0 -z-1"
-                style={{ left: x0, width: x1 - x0 }}
-              >
-                <AmbientLight hues={['var(--series-1)']} />
-              </div>
+            <div className="relative" style={{ height: plotHeight }}>
               <svg
                 className="block overflow-visible"
                 width={width}
@@ -443,9 +458,6 @@ export function SlopeChart({
                 aria-hidden="true"
                 focusable="false"
               >
-                <defs>
-                  <GlowFilter id={`${uid}-glow`} blur={5} />
-                </defs>
                 <line
                   className="stroke-line stroke-1 [shape-rendering:crispEdges]"
                   x1={x0}
@@ -460,55 +472,19 @@ export function SlopeChart({
                   y1={0}
                   y2={plotHeight}
                 />
-                {/* The story item glows under its line; the empty rect gives the blur room where a line runs level. Neutral lines stay unlit, since an ink glow reads as a shadow. */}
-                <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
-                  <rect width={width} height={plotHeight} fill="none" />
-                  {rows.map((row, i) => {
-                    if (highlightKey !== row.item.key) return null
-                    return (
-                      <motion.line
-                        key={row.item.key}
-                        className={cn(
-                          'fill-none stroke-series-1 stroke-[6] transition-opacity duration-standard ease-standard [stroke-linecap:round] motion-reduce:transition-none',
-                          active !== null && active !== row.item.key && 'opacity-14',
-                        )}
-                        x1={x0}
-                        x2={x1}
-                        initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }}
-                        animate={{ y1: row.y0, y2: row.y1, pathLength: drawn ? 1 : 0 }}
-                        transition={{
-                          y1: settle,
-                          y2: settle,
-                          pathLength: reduced
-                            ? { duration: 0 }
-                            : {
-                                duration: 0.7,
-                                ease: motionTokens.ease.inOut,
-                                delay: 0.1 + i * 0.05,
-                              },
-                        }}
-                      />
-                    )
-                  })}
-                </g>
-                {rows.map((row, i) => {
+                {layered.map((row) => {
                   const key = row.item.key,
                     on = active === key,
                     accent = highlightKey === key
-                  const delay = reduced ? 0 : i * 0.05
-                  // Every line is one neutral ink; the story item takes the first series (derived from the accent) and the item in focus comes forward.
+                  const delay = reduced ? 0 : rows.indexOf(row) * 0.05
                   return (
                     <g
                       key={key}
                       className={cn(
                         'transition-opacity duration-standard ease-standard motion-reduce:transition-none',
-                        accent
-                          ? '[--line-ink:var(--series-1)]'
-                          : on
-                            ? '[--line-ink:var(--ink)]'
-                            : '[--line-ink:color-mix(in_oklab,var(--ink)_36%,var(--surface))]',
-                        active !== null && !on && 'opacity-14',
+                        active !== null && !on && 'opacity-35',
                       )}
+                      style={{ '--line-ink': colorOf(row.item) } as CSSProperties}
                       data-on={on || undefined}
                       data-accent={accent || undefined}
                       data-dim={(active !== null && !on) || undefined}
@@ -525,46 +501,37 @@ export function SlopeChart({
                         animate={{ d: `M${x1 + 6},${row.l1}L${x1 + 1},${row.y1}` }}
                         transition={settle}
                       />
-                      <motion.line
-                        className="fill-none stroke-(--line-ink) stroke-2 transition-[stroke] duration-fast ease-standard [stroke-linecap:round] motion-reduce:transition-none"
-                        x1={x0}
-                        x2={x1}
-                        initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }}
-                        animate={{ y1: row.y0, y2: row.y1, pathLength: drawn ? 1 : 0 }}
-                        transition={{
-                          y1: settle,
-                          y2: settle,
-                          pathLength: reduced
-                            ? { duration: 0 }
-                            : { duration: 0.7, ease: motionTokens.ease.inOut, delay: 0.1 + delay },
-                        }}
-                      />
-                      {/* Ends are rings; the item in focus gets a soft halo behind each. */}
-                      {(
-                        [
-                          [x0, row.y0],
-                          [x1, row.y1],
-                        ] as const
-                      ).map(([cx, cy]) => (
-                        <motion.circle
-                          key={cx}
-                          className="fill-(--line-ink)"
-                          cx={cx}
-                          r={11}
-                          initial={false}
-                          animate={{ cy, opacity: on ? 0.16 : 0 }}
-                          transition={{
-                            cy: settle,
-                            opacity: reduced
-                              ? { duration: 0 }
-                              : { duration: motionTokens.duration.fast },
-                          }}
-                        />
-                      ))}
+                      {/* Each line runs in a clear channel, so crossings read as one line over another. */}
+                      {(['stroke-surface stroke-7', 'stroke-(--line-ink) stroke-3'] as const).map(
+                        (stroke) => (
+                          <motion.line
+                            key={stroke}
+                            className={cn(
+                              'fill-none transition-[stroke] duration-fast ease-standard [stroke-linecap:round] motion-reduce:transition-none',
+                              stroke,
+                            )}
+                            x1={x0}
+                            x2={x1}
+                            initial={reduced ? false : { y1: row.y0, y2: row.y1, pathLength: 0 }}
+                            animate={{ y1: row.y0, y2: row.y1, pathLength: drawn ? 1 : 0 }}
+                            transition={{
+                              y1: settle,
+                              y2: settle,
+                              pathLength: reduced
+                                ? { duration: 0 }
+                                : {
+                                    duration: 0.7,
+                                    ease: motionTokens.ease.inOut,
+                                    delay: 0.1 + delay,
+                                  },
+                            }}
+                          />
+                        ),
+                      )}
                       <motion.circle
-                        className="origin-center fill-surface stroke-(--line-ink) stroke-2 transition-[stroke] duration-fast ease-standard transform-fill motion-reduce:transition-none"
+                        className="origin-center fill-surface stroke-(--line-ink) stroke-3 transition-[stroke] duration-fast ease-standard transform-fill motion-reduce:transition-none"
                         cx={x0}
-                        r={4}
+                        r={RING}
                         initial={reduced ? false : { cy: row.y0, scale: 0 }}
                         animate={{ cy: row.y0, scale: drawn ? 1 : 0 }}
                         transition={{
@@ -573,9 +540,9 @@ export function SlopeChart({
                         }}
                       />
                       <motion.circle
-                        className="origin-center fill-surface stroke-(--line-ink) stroke-2 transition-[stroke] duration-fast ease-standard transform-fill motion-reduce:transition-none"
+                        className="origin-center fill-surface stroke-(--line-ink) stroke-3 transition-[stroke] duration-fast ease-standard transform-fill motion-reduce:transition-none"
                         cx={x1}
-                        r={4}
+                        r={RING}
                         initial={reduced ? false : { cy: row.y1, scale: 0 }}
                         animate={{ cy: row.y1, scale: drawn ? 1 : 0 }}
                         transition={{
@@ -599,7 +566,7 @@ export function SlopeChart({
                     key={key}
                     className={cn(
                       'transition-opacity duration-standard ease-standard motion-reduce:transition-none',
-                      active !== null && !on && 'opacity-30',
+                      active !== null && !on && 'opacity-35',
                     )}
                     data-on={on || undefined}
                     data-accent={accent || undefined}
@@ -626,7 +593,9 @@ export function SlopeChart({
                       >
                         {row.item.label}
                       </span>
-                      <span className={cn('text-ink tabular-nums', accent && 'font-medium')}>
+                      <span
+                        className={cn('text-ink tabular-nums', (on || accent) && 'font-semibold')}
+                      >
                         {format(row.item.start)}
                       </span>
                     </motion.span>
@@ -642,7 +611,9 @@ export function SlopeChart({
                       animate={{ y: row.l1, opacity: drawn ? 1 : 0 }}
                       transition={{ y: settle, opacity: { duration: 0.3, delay: 0.7 + delay } }}
                     >
-                      <span className={cn('text-ink tabular-nums', accent && 'font-medium')}>
+                      <span
+                        className={cn('text-ink tabular-nums', (on || accent) && 'font-semibold')}
+                      >
                         {format(row.item.end)}
                       </span>
                       {ranks && <Rank move={row.rank0 - row.rank1} reduced={reduced} />}

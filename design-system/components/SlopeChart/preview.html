@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=440 -->
+<!-- @dsCard group="Charts" height=808 -->
 <!doctype html>
 <html>
   <head>
@@ -35,6 +35,17 @@
         font: 400 var(--text-label-sm)/1.4 var(--font-body);
         color: var(--ink-2);
       }
+      .ax-narrow {
+        width: 336px;
+      }
+      .ax-col {
+        display: grid;
+        gap: 8px;
+      }
+      .ax-label {
+        font: 500 var(--text-caption)/1.4 var(--font-body);
+        color: var(--ink-2);
+      }
     </style>
   </head>
   <body>
@@ -52,32 +63,71 @@
         { key: 'nl', label: 'Netherlands', start: 0.948, end: 0.965 },
       ]
       function Demo() {
+        var r2 = function (v) {
+          return v.toFixed(3)
+        }
+        var change = function (c) {
+          return (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c).toFixed(3)
+        }
         return h(
-          'div',
-          { className: 'ax-panel' },
+          React.Fragment,
+          null,
           h(
             'div',
-            null,
-            h('div', { className: 'ax-title' }, 'Model fit by country'),
+            { className: 'ax-panel' },
             h(
               'div',
-              { className: 'ax-sub' },
-              'Greece moved from fifth to fourth after the August retraining',
+              null,
+              h('div', { className: 'ax-title' }, 'Model fit by country'),
+              h(
+                'div',
+                { className: 'ax-sub' },
+                'Greece moved from fifth to fourth after the August retraining',
+              ),
+            ),
+            h(A.SlopeChart, {
+              data: models,
+              label: 'Cross-validated R² by country model',
+              startLabel: 'Jul 2026',
+              endLabel: 'Aug 2026',
+              highlightKey: 'gr',
+              formatValue: r2,
+              formatChange: change,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-panel ax-narrow' },
+            h('div', { className: 'ax-title' }, 'No highlight · coloured by end value'),
+            h(A.SlopeChart, {
+              data: models.slice(0, 5),
+              label: 'Cross-validated R² by country model, no highlight',
+              startLabel: 'Jul',
+              endLabel: 'Aug',
+              ranks: false,
+              formatValue: r2,
+              formatChange: change,
+            }),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+            h(
+              'div',
+              { style: { width: 560 } },
+              h(A.SlopeChart, {
+                data: models,
+                label: 'Cross-validated R² by country model, flood',
+                startLabel: 'Jul 2026',
+                endLabel: 'Aug 2026',
+                highlightKey: 'gr',
+                formatValue: r2,
+                formatChange: change,
+                surface: 'flood',
+              }),
             ),
           ),
-          h(A.SlopeChart, {
-            data: models,
-            label: 'Cross-validated R² by country model',
-            startLabel: 'Jul 2026',
-            endLabel: 'Aug 2026',
-            highlightKey: 'gr',
-            formatValue: function (v) {
-              return v.toFixed(3)
-            },
-            formatChange: function (c) {
-              return (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c).toFixed(3)
-            },
-          }),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

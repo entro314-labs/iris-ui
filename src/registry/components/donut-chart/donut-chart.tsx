@@ -24,21 +24,23 @@ import {
 } from 'react'
 import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent, Ref } from 'react'
 
-import { GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, SERIES_HUES, TILE_GAP, floodStyle, rampColor } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface DonutChartDatum {
   /**
-   * Stable identity. A segment whose key survives a data change keeps its place and color, so
-   * switching datasets morphs the arcs.
+   * Stable identity. A segment whose key survives a data change keeps its place, so switching
+   * datasets morphs the arcs.
    */
   key: string
   label: string
   value: number
   /**
-   * Any CSS color. Segments default to the shared --series-* palette in data order, then neutral
-   * steps.
+   * Any CSS color. With none given, segments take the chart ramp by rank: the largest share is
+   * warm, the smallest cool. When only some have one, the rest take the --series-* palette in data
+   * order, then neutral steps.
    */
   color?: string
 }
@@ -95,7 +97,10 @@ export interface DonutChartProps {
   totalLabel?: string
   /** Diameter in pixels. The chart scales down to fit narrower containers. */
   size?: number
-  /** Ring thickness in pixels. */
+  /**
+   * Ring thickness in pixels. Defaults to a little over half the radius, or less on a small ring,
+   * so the centre keeps room for its text.
+   */
   thickness?: number
   /** Segments below this share of the total join "Other". */
   groupBelow?: number
@@ -118,6 +123,8 @@ export interface DonutChartProps {
   /** Locale of the default value format and of every percentage. */
   locale?: string
   labels?: Partial<DonutChartLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
   ref?: Ref<HTMLElement>
   className?: string
 }
@@ -166,19 +173,33 @@ const pop = physical(spring.snappy, 0.002)
 /** Neutral steps after the four series colors, and the quietest step for Other. */
 const NEUTRAL = [56, 42, 32]
 const seriesColor = (index: number) =>
-  index < 4
-    ? `var(--series-${index + 1})`
-    : `color-mix(in oklab, var(--ink) ${NEUTRAL[(index - 4) % NEUTRAL.length]}%, var(--surface))`
+  SERIES_HUES[index] ??
+  `color-mix(in oklab, var(--ink) ${NEUTRAL[(index - SERIES_HUES.length) % NEUTRAL.length]}%, var(--surface))`
 const OTHER_COLOR = 'color-mix(in oklab, var(--ink) 26%, var(--surface))'
+/** Dark text on a light color and light text on a dark one, for colors the chart did not choose. */
+const textOn = (color: string) => `oklch(from ${color} clamp(0.2, (0.6 - l) * 999, 1) 0 0)`
 /**
- * Room left outside the ring for the lift; the gap between segments and their corner radius, in
- * pixels.
+ * How strongly white shows in each segment of a flood ring, from the largest share down. The strong
+ * ones carry text in a deep shade of the card, the quiet ones in white; the strengths between would
+ * suit neither.
  */
-const LIFT = 4,
-  GROW = 2,
-  MARGIN = 7,
-  GAP = 3,
-  CORNER = 4
+const FLOOD_STRENGTHS = [100, 70, 46, 17],
+  STRONG = 3
+/**
+ * How far the segment being read grows outward and the room kept for it, the gap between segments,
+ * and their corner radius, in pixels.
+ */
+const GROW = 6,
+  MARGIN = 8,
+  GAP = TILE_GAP + 1,
+  CORNER = 7
+/**
+ * The hole's share of the ring's radius, and the radius a small ring keeps for its text: more
+ * without a legend, where the centre is the only place a segment is named.
+ */
+const HOLE = 0.46,
+  HOLE_ROOM = 52,
+  HOLE_ROOM_ALONE = 56
 /** The default value format and the share format for a locale; a share under 1% reads "<1%". */
 const numberFormats = (locale: string) => {
   const grouped = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
@@ -404,7 +425,7 @@ export function DonutChart({
   formatValue: givenFormatValue,
   totalLabel = 'Total',
   size = 208,
-  thickness = 24,
+  thickness,
   groupBelow = 0.04,
   maxSegments = 6,
   otherLabel = 'Other',
@@ -419,6 +440,7 @@ export function DonutChart({
   emptyLabel = 'No data yet',
   locale = 'en-US',
   labels: givenLabels,
+  surface = 'plain',
   ref,
   className,
 }: DonutChartProps) {
@@ -431,10 +453,6 @@ export function DonutChart({
   useImperativeHandle(ref, () => figure.current!)
   const inView = useInView(figure, { once: true, amount: 0.35 })
   const legendId = useId()
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `dn${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
-  // A segment's paint ids follow its palette place, which is stable and never repeats; Other has none.
-  const paintId = (item: Slice) => `${uid}-${palette.get(item.key) ?? 'other'}`
   const slices = sliceData(data, groupBelow, maxSegments, otherLabel)
 
   // Hidden segments are controlled or not, like selection.
@@ -448,7 +466,7 @@ export function DonutChart({
     .join('|')
   const suffix = unit ? ` ${unit}` : ''
 
-  // Colors follow a key from the first time it is seen, so a segment keeps its color through every dataset.
+  // Palette places follow a key from the first time it is seen, so a segment keeps its series color through every dataset.
   const [palette, setPalette] = useState(
     () => new Map(data.map((item, index) => [item.key, index])),
   )
@@ -457,9 +475,6 @@ export function DonutChart({
     for (const item of data) if (!next.has(item.key)) next.set(item.key, next.size)
     setPalette(next)
   }
-  const colorFor = (item: Slice) =>
-    item.color ?? (item.key === OTHER ? OTHER_COLOR : seriesColor(palette.get(item.key) ?? 0))
-
   // Leaving segments stay drawn in their old place while they close, then drop out once they have.
   const [drawn, setDrawn] = useState<Slice[]>(slices)
   const [seenSignature, setSeenSignature] = useState(signature)
@@ -492,6 +507,31 @@ export function DonutChart({
     [preview, selected].find((key) => key && visible.some((item) => item.key === key)) ?? null
   const activeSlice = visible.find((item) => item.key === current) ?? null
 
+  // Ranks count hidden segments too, so showing or hiding one never recolors the rest.
+  const flood = surface === 'flood'
+  const ranks = new Map(
+    [...slices].toSorted((a, b) => b.value - a.value).map((item, rank) => [item.key, rank]),
+  )
+  const ramped = !data.some((item) => item.color)
+  const rankOf = (item: Slice) => ranks.get(item.key) ?? slices.length - 1
+  const warmthOf = (item: Slice) => 1 - rankOf(item) / Math.max(1, slices.length - 1)
+  /** A segment's fill and the text on it. The one being read is ink; on flood the rest go quiet. */
+  const paintOf = (item: Slice): { fill: string; text: string } => {
+    if (item.key === current) return { fill: 'var(--ink)', text: 'var(--surface)' }
+    if (flood) {
+      const rank = rankOf(item)
+      if (current !== null) return { fill: rampColor(0), text: 'var(--on-ramp)' }
+      return {
+        fill: `color-mix(in srgb, var(--on-flood) ${FLOOD_STRENGTHS[rank] ?? FLOOD_STRENGTHS.at(-1)}%, var(--surface))`,
+        text: rank < STRONG ? 'oklch(from var(--surface) 0.27 c h)' : 'var(--on-flood)',
+      }
+    }
+    if (ramped) return { fill: rampColor(warmthOf(item)), text: 'var(--on-ramp)' }
+    const own =
+      item.color ?? (item.key === OTHER ? OTHER_COLOR : seriesColor(palette.get(item.key) ?? 0))
+    return { fill: own, text: textOn(own) }
+  }
+
   const [announcement, setAnnouncement] = useState('')
   const setHidden = (key: string) => {
     const isHidden = hidden.has(key)
@@ -513,8 +553,13 @@ export function DonutChart({
   // Geometry in the chart's own units; the SVG scales with its container.
   const c = size / 2,
     outer = c - MARGIN,
-    inner = Math.max(8, outer - thickness)
-  const corner = Math.min(CORNER, thickness / 4)
+    inner = Math.max(
+      8,
+      thickness === undefined
+        ? Math.max(outer * HOLE, Math.min(legend ? HOLE_ROOM : HOLE_ROOM_ALONE, outer * 0.6))
+        : outer - thickness,
+    )
+  const corner = Math.min(CORNER, (outer - inner) / 4)
   const geometry = useRef({ c, outer, inner, corner })
   const segments = useRef(new Map<string, Segment>())
   const paths = useRef(new Map<string, SVGPathElement>())
@@ -526,17 +571,17 @@ export function DonutChart({
       if (paths.current.get(key) === node) paths.current.delete(key)
     }
   }, [])
-  const gradients = useRef(new Map<string, SVGLinearGradientElement>())
-  const registerGradient = useCallback((node: SVGLinearGradientElement | null) => {
+  const texts = useRef(new Map<string, SVGTextElement>())
+  const registerText = useCallback((node: SVGTextElement | null) => {
     const key = node?.dataset.key
     if (!node || !key) return
-    gradients.current.set(key, node)
+    texts.current.set(key, node)
     return () => {
-      if (gradients.current.get(key) === node) gradients.current.delete(key)
+      if (texts.current.get(key) === node) texts.current.delete(key)
     }
   }, [])
 
-  // One paint per frame, whatever moved: every path's shape and lift are written straight to the DOM.
+  // One paint per frame, whatever moved: every segment's shape and its share's place are written straight to the DOM.
   const paint = useCallback(() => {
     const { c, outer, inner, corner } = geometry.current
     for (const [key, node] of paths.current) {
@@ -549,28 +594,26 @@ export function DonutChart({
         end = segment.end.get(),
         lift = Math.max(0, segment.lift.get())
       const R = outer + lift * GROW
-      node.setAttribute('d', sector(c, R, inner - lift * GROW * 0.5, start, end, GAP, corner))
+      node.setAttribute('d', sector(c, R, inner, start, end, GAP, corner))
       node.setAttribute(
         'fill-opacity',
         n2(Math.min(1, Math.max(0, (breadth(R, start, end, GAP) - 1) / 3))),
       )
-      const middle = ((start + end) / 2) * TAU - Math.PI / 2,
-        distance = lift * LIFT
-      node.setAttribute(
-        'transform',
-        `translate(${n2(Math.cos(middle) * distance)} ${n2(Math.sin(middle) * distance)})`,
-      )
-      // Aurora: the segment's light runs along it, from soft where it starts to full where it ends.
-      // Past half a turn the ends come back toward each other, so the light runs across the ring instead.
-      const gradient = gradients.current.get(key)
-      if (gradient) {
-        const a0 = start * TAU - Math.PI / 2,
-          a1 = end - start > 0.5 ? a0 + Math.PI : end * TAU - Math.PI / 2,
-          m = (R + inner) / 2
-        gradient.setAttribute('x1', n2(c + m * Math.cos(a0)))
-        gradient.setAttribute('y1', n2(c + m * Math.sin(a0)))
-        gradient.setAttribute('x2', n2(c + m * Math.cos(a1)))
-        gradient.setAttribute('y2', n2(c + m * Math.sin(a1)))
+      // The share sits in the middle of its segment, and only where its whole box fits inside.
+      const text = texts.current.get(key)
+      if (text) {
+        const middle = ((start + end) / 2) * TAU - Math.PI / 2,
+          m = (R + inner) / 2,
+          cos = Math.cos(middle),
+          sin = Math.sin(middle)
+        const w = (text.textContent?.length ?? 0) * 7.8 + 6,
+          h = 16
+        const along = Math.abs(sin) * w + Math.abs(cos) * h,
+          across = Math.abs(cos) * w + Math.abs(sin) * h
+        const chord = 2 * m * Math.sin(Math.min((end - start) * Math.PI, Math.PI / 2)) - GAP
+        text.setAttribute('x', n2(c + m * cos))
+        text.setAttribute('y', n2(c + m * sin))
+        text.setAttribute('opacity', chord >= along && R - inner >= across ? '1' : '0')
       }
     }
   }, [])
@@ -671,7 +714,7 @@ export function DonutChart({
     schedule()
   }, [shown, signature, reduced, schedule]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The active segment slides out along its middle and thickens a little; the one it replaces settles back at the same time.
+  // The active segment grows outward; the one it replaces settles back at the same time.
   useEffect(() => {
     for (const [key, segment] of segments.current) {
       const to = key === current ? 1 : 0
@@ -818,8 +861,10 @@ export function DonutChart({
       ref={figure}
       className={cn(
         '@container m-0 grid min-w-0 font-body tracking-body text-ink *:min-w-0 data-legend:gap-6 @min-[460px]:data-legend:grid-cols-[auto_minmax(0,1fr)] @min-[460px]:data-legend:items-center @min-[460px]:data-legend:gap-8',
+        flood && FLOOD_CARD,
         className,
       )}
+      style={flood ? floodStyle(activeSlice ? warmthOf(activeSlice) : 1) : undefined}
       aria-label={label}
       data-legend={legend || undefined}
     >
@@ -853,52 +898,28 @@ export function DonutChart({
             strokeWidth={outer - inner}
             data-idle={!shown || !total || undefined}
           />
-          <defs>
-            <GlowFilter id={`${uid}-glow`} />
-            {drawn.map((item) => (
-              <linearGradient
-                key={item.key}
-                ref={registerGradient}
-                data-key={item.key}
-                id={`${paintId(item)}-light`}
-                gradientUnits="userSpaceOnUse"
-              >
-                {/* A segment's colour eases when it changes. */}
-                <stop
-                  offset="0"
-                  className="transition-[stop-color] duration-standard ease-standard motion-reduce:transition-none"
-                  stopColor={`color-mix(in oklab, ${colorFor(item)} 62%, var(--surface))`}
-                />
-                <stop
-                  offset="1"
-                  className="transition-[stop-color] duration-standard ease-standard motion-reduce:transition-none"
-                  stopColor={colorFor(item)}
-                />
-              </linearGradient>
-            ))}
-          </defs>
-          {/* A soft glow of the ring beneath it, brightest under the active segment. */}
-          <g filter={`url(#${uid}-glow)`} className="opacity-35 dark:opacity-60">
-            {drawn.map((item) => (
-              <use
-                key={item.key}
-                href={`#${paintId(item)}`}
-                className="transition-opacity duration-standard ease-standard motion-reduce:transition-none"
-                opacity={current === null ? 0.7 : item.key === current ? 1 : 0.25}
-              />
-            ))}
-          </g>
           {drawn.map((item) => (
             <path
               key={item.key}
-              id={paintId(item)}
               ref={registerPath}
               data-key={item.key}
-              className="transition-opacity duration-standard ease-standard [shape-rendering:geometricPrecision] data-dim:opacity-45 motion-reduce:transition-none"
+              className="transition-[fill] duration-fast ease-standard [shape-rendering:geometricPrecision] motion-reduce:transition-none"
               data-active={item.key === current || undefined}
-              data-dim={(current !== null && item.key !== current) || undefined}
-              style={{ fill: `url(#${paintId(item)}-light)` }}
+              style={{ fill: paintOf(item).fill }}
             />
+          ))}
+          {drawn.map((item) => (
+            <text
+              key={item.key}
+              ref={registerText}
+              data-key={item.key}
+              className="font-display text-label-sm font-semibold tabular-nums"
+              textAnchor="middle"
+              dominantBaseline="central"
+              style={{ fill: paintOf(item).text }}
+            >
+              {shareText(hidden.has(item.key) ? 0 : item.value / (total || 1))}
+            </text>
           ))}
         </svg>
         {/* The centre reads the active segment, or the total at rest. Old and new readouts share one grid cell, so a swap never moves or resizes anything. */}
@@ -909,16 +930,16 @@ export function DonutChart({
           {readouts.map((item, index) => (
             <motion.span
               key={item.key}
-              className="grid min-w-0 justify-items-center gap-0.5 text-center [grid-area:1/1]"
+              className="grid min-w-0 justify-items-center text-center [grid-area:1/1]"
               initial={false}
               {...drum(index - activeIndex, reduced)}
             >
-              <span className="block min-h-[calc(1em*var(--leading-body))] w-full truncate text-xs leading-body text-ink-2">
+              <span className="block min-h-[calc(1em*var(--leading-body))] w-full truncate text-caption leading-body text-ink-2">
                 {item.label}
               </span>
               {/* The value keeps text-2xl while it fits the hole; a long one (sized by its final text, not a frame of the count) shrinks to the hole's width. The row keeps its height either way. */}
               <span
-                className="block min-h-[calc(var(--text-2xl)*var(--leading-display))] max-w-full truncate font-display text-[length:min(var(--text-2xl),calc(100cqi/var(--figure-em)))] leading-display font-medium tracking-display tabular-nums"
+                className="block min-h-[calc(var(--text-2xl)*var(--leading-display))] max-w-full truncate font-display text-[length:min(var(--text-2xl),calc(100cqi/var(--figure-em)))] leading-display font-semibold tracking-display tabular-nums"
                 style={figureEm(formatValue(item.value))}
               >
                 {item.value || item.meta ? (
@@ -927,7 +948,7 @@ export function DonutChart({
                   ' '
                 )}
               </span>
-              <span className="block min-h-[calc(1em*var(--leading-body))] w-full truncate text-xs leading-body text-ink-3 tabular-nums">
+              <span className="block min-h-[calc(1em*var(--leading-body))] w-full truncate text-caption leading-body text-ink-3 tabular-nums">
                 {item.meta ? (
                   <>
                     <Count
@@ -972,14 +993,14 @@ export function DonutChart({
                     }}
                     type="button"
                     className={cn(
-                      'mb-0.5 grid min-h-10 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto_3.25em] items-center gap-x-[10px] rounded-button border-0 bg-transparent px-[10px] py-1.5 text-left text-sm leading-body text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] active:transform-[scale(.985)] data-active:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] data-pinned:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] motion-reduce:transition-none',
+                      'mb-0.5 grid min-h-10 w-full cursor-pointer grid-cols-[10px_minmax(0,1fr)_auto_3.25em] items-center gap-x-[10px] rounded-button border-0 bg-transparent px-[10px] py-1.5 text-left text-sm leading-body text-ink [-webkit-tap-highlight-color:transparent] [transition:background-color_var(--duration-fast)_var(--ease-standard),transform_var(--duration-instant)_var(--ease-standard)] hover:bg-hover active:transform-[scale(.985)] data-active:bg-hover data-pinned:bg-hover motion-reduce:transition-none',
                     )}
                     aria-pressed={legendAction === 'toggle' ? !off : selected === item.key}
                     aria-label={off ? labels.hiddenSegment(item.label) : describe(item)}
                     data-active={item.key === current || undefined}
                     data-pinned={selected === item.key || undefined}
                     data-hidden={off || undefined}
-                    style={{ '--slice': colorFor(item) } as CSSProperties}
+                    style={{ '--slice': paintOf(item).fill } as CSSProperties}
                     onClick={() =>
                       legendAction === 'toggle'
                         ? setHidden(item.key)
@@ -995,10 +1016,10 @@ export function DonutChart({
                     onBlur={onLegendBlur}
                     onKeyDown={(event) => onLegendKey(event, index)}
                   >
-                    {/* A hidden segment keeps its row: the dot empties to a ring and the text quiets, so it can be shown again. */}
+                    {/* A hidden segment keeps its row: the swatch empties to an outline and the text quiets, so it can be shown again. */}
                     <span
                       className={cn(
-                        'size-[10px] rounded-full shadow-[inset_0_0_0_1.5px_var(--slice)] transition-[background-color,box-shadow] duration-standard ease-standard motion-reduce:transition-none',
+                        'size-[10px] rounded-mark shadow-[inset_0_0_0_1.5px_var(--slice)] transition-[background-color,box-shadow] duration-standard ease-standard motion-reduce:transition-none',
                         off ? 'bg-transparent' : 'bg-(--slice)',
                       )}
                       aria-hidden="true"

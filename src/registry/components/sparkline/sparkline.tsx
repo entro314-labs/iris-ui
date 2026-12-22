@@ -14,8 +14,17 @@ import type { Variants } from 'motion/react'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import { AmbientLight, BeamGradient, FadeMask, GLOW_OPACITY, GlowFilter } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  RampGradient,
+  TILE_RADIUS,
+  floodStyle,
+  rampColor,
+  rampDomain,
+  rampShare,
+} from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface SparklineProps {
@@ -23,6 +32,10 @@ export interface SparklineProps {
   label: string
   value?: string
   change?: string
+  /**
+   * Color of the plot and the change. `accent` colors the plot by value, along the chart ramp from
+   * the lowest point to the highest; the others are one solid hue.
+   */
   tone?: 'accent' | 'success' | 'warning' | 'danger'
   width?: number
   height?: number
@@ -30,10 +43,12 @@ export interface SparklineProps {
   labels?: string[]
   /** Formats a scrubbed point for the headline. Defaults to a grouped number. */
   formatValue?: (value: number, index: number) => string
-  /** A fill in the line tone that fades into the surface, over a faint light of the same tone. */
+  /** Fills the plot under the line with a solid block. */
   area?: boolean
   /** Pointer and keyboard scrubbing through the points. */
   interactive?: boolean
+  /** `flood` makes the sparkline a coloured card that takes the colour of the value being read. */
+  surface?: ChartSurface
 }
 
 /**
@@ -87,22 +102,15 @@ const quick = {
   ease: [...motionTokens.ease.standard],
 } as const
 
-/** Tone colours: `text` for copy and the area wash, `stroke` for the line and the end ring. */
+/** Tone colours for the change beside the headline. */
 const toneText = {
   accent: 'text-accent-ink',
   success: 'text-green',
   warning: 'text-orange',
   danger: 'text-red',
 } as const
-const toneStroke = {
-  accent: 'stroke-accent',
-  success: 'stroke-green',
-  warning: 'stroke-orange',
-  danger: 'stroke-red',
-} as const
-/** The same tones as colours, for the ambient light under the plot. */
+/** The plot's colour for each tone but the accent, which takes the ramp. */
 const toneColor = {
-  accent: 'var(--accent)',
   success: 'var(--green)',
   warning: 'var(--orange)',
   danger: 'var(--red)',
@@ -240,55 +248,22 @@ function Roll({
 }
 
 type Point = [number, number]
-/** Space kept above the highest and below the lowest point, and half the line width. */
-const inset = 5,
-  cap = 1.25
-const grid = Array.from({ length: 161 }, (_, index) => index / 160)
+/** Space kept above the highest and below the lowest point, so the end ring shows whole. */
+const INSET = 6
+/** The share of the plot an area keeps under its lowest point, so it stands as one solid block. */
+const FOOT = 0.24
 
 /**
- * A smooth line through every point, sampled densely in unit space (x and y both 0 to 1, y up).
- * Monotone cubic tangents keep it from swinging past the data.
+ * The line in unit space: x runs 0 to 1, y is 0 at the lowest point and 1 at the highest. A flat
+ * series runs through the middle.
  */
-function curveFor(data: number[]): Point[] {
+function shapeOf(data: number[]): Point[] {
   const min = Math.min(...data),
     span = Math.max(...data) - min
-  const ys = data.map((value) => (span ? (value - min) / span : 0.5))
-  const last = ys.length - 1,
-    step = 1 / last
-  const slopes = ys.slice(1).map((y, index) => (y - ys[index]!) / step)
-  const tangents = ys.map((_, index) =>
-    index === 0 || index === last
-      ? slopes[0]
-      : (Math.sign(slopes[index - 1]!) + Math.sign(slopes[index]!)) *
-          Math.min(
-            Math.abs(slopes[index - 1]!),
-            Math.abs(slopes[index]!),
-            Math.abs(slopes[index - 1]! + slopes[index]!) / 4,
-          ) || 0,
-  )
-  if (last > 1) {
-    tangents[0] = (3 * slopes[0]! - tangents[1]!) / 2
-    tangents[last] = (3 * slopes[last - 1]! - tangents[last - 1]!) / 2
-  }
-  const samples = Math.max(1, Math.min(16, Math.round(128 / last)))
-  const points: Point[] = []
-  for (let index = 0; index < last; index++)
-    for (let sample = 0; sample < samples; sample++) {
-      const t = sample / samples,
-        t2 = t * t,
-        t3 = t2 * t
-      const y =
-        (2 * t3 - 3 * t2 + 1) * ys[index]! +
-        (t3 - 2 * t2 + t) * step * tangents[index]! +
-        (3 * t2 - 2 * t3) * ys[index + 1]! +
-        (t3 - t2) * step * tangents[index + 1]!
-      points.push([(index + t) * step, Math.min(1, Math.max(0, y))])
-    }
-  points.push([1, ys[last]!])
-  return points
+  return data.map((value, index) => [index / (data.length - 1), span ? (value - min) / span : 0.5])
 }
 
-/** Height of the sampled line at x, straight between samples. */
+/** Height of the line at x, straight between its points. */
 function heightAt(shape: Point[], x: number) {
   let low = 0,
     high = shape.length - 1
@@ -304,23 +279,23 @@ function heightAt(shape: Point[], x: number) {
   return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
 }
 
-/**
- * Every drawn string for one frame, in the chart's own pixels so strokes and dots stay round at any
- * width.
- */
-function geometryOf(shape: Point[], w: number, h: number, at: number) {
-  const toY = (y: number) => inset + (1 - y) * (h - inset * 2)
-  const points = shape.map(([x, y]): Point => [x * w, toY(y)])
+/** A height in unit space as a pixel position in a plot this tall. */
+const yOn = (y: number, h: number, area: boolean) => {
+  const foot = area ? h * FOOT : INSET
+  return INSET + (1 - y) * (h - INSET - foot)
+}
+
+/** Everything drawn for one frame, in the chart's own pixels so strokes and rings stay round. */
+function geometryOf(shape: Point[], w: number, h: number, at: number, area: boolean) {
+  const points = shape.map(([x, y]): Point => [x * w, yOn(y, h, area)])
   const pairs = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
-  const cx = at * w,
-    cy = toY(heightAt(shape, at))
+  const corner = Math.min(TILE_RADIUS, h * FOOT)
   return {
     points,
     line: pairs.join(' '),
-    trail: `M${pairs.join('L')}`,
-    fill: `M${pairs.join('L')}L${w},${h}L0,${h}Z`,
-    dot: `${cx},${cy} ${cx},${cy}`,
-    cx,
+    fill: `M${pairs.join('L')}L${w},${h - corner}a${corner},${corner} 0 0 1 ${-corner},${corner}L${corner},${h}a${corner},${corner} 0 0 1 ${-corner},${-corner}Z`,
+    cx: at * w,
+    cy: yOn(heightAt(shape, at), h, area),
   }
 }
 
@@ -354,11 +329,12 @@ export function Sparkline({
   formatValue,
   area = true,
   interactive = true,
+  surface = 'plain',
 }: SparklineProps) {
   const safeData = data.length > 1 ? data : [data[0] ?? 0, data[0] ?? 0]
   const last = safeData.length - 1
   const key = safeData.join(',')
-  const target = useMemo(() => curveFor(key.split(',').map(Number)), [key])
+  const target = useMemo(() => shapeOf(key.split(',').map(Number)), [key])
   const description = `${label}: ${value ?? safeData[last]}. ${change ?? ''}`.trim()
   const uid = `sparkline${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const ref = useRef<HTMLElement>(null)
@@ -376,36 +352,32 @@ export function Sparkline({
       direction: index === null || moved.index === null ? 1 : Math.sign(index - moved.index) || 1,
     })
 
-  const [first] = useState(() => geometryOf(target, width, height, 1))
+  const [first] = useState(() => geometryOf(target, width, height, 1, area))
   const shape = useRef(target)
   const size = useRef(box)
   const drawn = useMotionValue(0),
     cursor = useMotionValue(1)
   const line = useMotionValue(first.line),
-    trail = useMotionValue(first.trail),
     fill = useMotionValue(first.fill),
-    dot = useMotionValue(first.dot)
-  const cursorX = useMotionValue(first.cx),
-    lit = useMotionValue(first.cx + cap + 16),
-    dim = useMotionValue(first.cx + cap),
+    cursorX = useMotionValue(first.cx),
+    cursorY = useMotionValue(first.cy),
+    lit = useMotionValue(first.cx + 32),
     reveal = useMotionValue(0)
   const lineOpacity = useTransform(drawn, (progress) => (progress > 0.001 ? 1 : 0))
-  const beamX = useTransform(cursorX, (x) => x - 8)
 
   // One writer for every drawn attribute: the morphing shape, the cursor, the pen and the measured size all repaint through here.
   const paint = useCallback(() => {
     const { w, h } = size.current,
       progress = drawn.get()
-    const next = geometryOf(shape.current, w, h, cursor.get())
+    const next = geometryOf(shape.current, w, h, cursor.get(), area)
     line.set(next.line)
-    trail.set(next.trail)
     fill.set(next.fill)
-    dot.set(next.dot)
     cursorX.set(next.cx)
-    lit.set(next.cx + cap + 16)
-    dim.set(next.cx + cap)
+    cursorY.set(next.cy)
+    // The clip starts 16px left of the plot; at rest it also clears the line's end.
+    lit.set(next.cx + (cursor.get() >= 1 ? 32 : 16))
     reveal.set(progress >= 1 ? w + 32 : tipAt(next.points, progress) + 16)
-  }, [cursor, cursorX, dim, dot, drawn, fill, line, lit, reveal, trail])
+  }, [area, cursor, cursorX, cursorY, drawn, fill, line, lit, reveal])
   useMotionValueEvent(cursor, 'change', paint)
   useMotionValueEvent(drawn, 'change', paint)
 
@@ -428,9 +400,9 @@ export function Sparkline({
     paint()
   }, [box, paint])
 
-  // The line draws left to right once it is seen, the fill follows the pen, then the end dot lands.
+  // The line draws left to right once it is seen, the fill follows the pen, then the end ring lands.
   useEffect(() => {
-    // Reduced motion shows the finished line at once; the dot lands a frame later, after hydration has matched the server.
+    // Reduced motion shows the finished line at once; the ring lands a frame later, after hydration has matched the server.
     if (reduceMotion) {
       drawn.jump(1)
       const frame = requestAnimationFrame(() => setLanded(true))
@@ -441,7 +413,7 @@ export function Sparkline({
     return () => controls.stop()
   }, [drawn, inView, reduceMotion])
 
-  // New data morphs the line from the shape on screen, sampled on shared x positions so a series that gains or loses points still flows.
+  // New data morphs the line from the shape on screen, on the x positions of both so a series that gains or loses points still flows.
   useEffect(() => {
     const from = shape.current
     if (from === target) return
@@ -450,7 +422,7 @@ export function Sparkline({
       paint()
       return
     }
-    const xs = [...new Set([...grid, ...target.map(([x]) => x)])].toSorted((a, b) => a - b)
+    const xs = [...new Set([...from, ...target].map(([x]) => x))].toSorted((a, b) => a - b)
     const start = xs.map((x) => heightAt(from, x)),
       goal = xs.map((x) => heightAt(target, x))
     const controls = animate(0, 1, {
@@ -545,8 +517,45 @@ export function Sparkline({
         onKeyDown,
       }
     : {}
+  const flood = surface === 'flood'
+  const ramp = rampDomain(safeData)
+  const share = rampShare(safeData[index ?? last]!, ramp)
+  const low = Math.min(...safeData),
+    span = Math.max(...safeData) - low
+  const rampY = (value: number, end: number) => yOn(span ? (value - low) / span : end, box.h, area)
+  const plotColor = tone === 'accent' ? `url(#${uid}-ramp)` : toneColor[tone]
+  // On the flood surface the area is a quiet tile, so the line along its top draws in ink.
+  const lineColor = flood ? 'var(--ink)' : plotColor
+  const markColor = flood ? 'var(--ink)' : tone === 'accent' ? rampColor(share) : toneColor[tone]
+  // A solid area is its own edge; without one, and on flood, a line carries the shape.
+  const lined = flood || !area
+  const ringed = landed && (scrubbing || lined)
+  const marks = (
+    <>
+      {area && (
+        <motion.path
+          className="transition-[fill] duration-standard ease-standard motion-reduce:transition-none"
+          style={{ fill: flood ? rampColor(0) : plotColor }}
+          d={fill}
+          clipPath={`url(#${uid}-fill)`}
+        />
+      )}
+      {lined && (
+        <motion.polyline
+          className="fill-none stroke-3 transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none"
+          points={line}
+          style={{ stroke: lineColor, pathLength: drawn, opacity: lineOpacity }}
+        />
+      )}
+    </>
+  )
   return (
-    <figure ref={ref} className="m-0 grid min-w-0 gap-3 text-ink" aria-label={description}>
+    <figure
+      ref={ref}
+      className={cn('m-0 grid min-w-0 gap-3 text-ink', flood && FLOOD_CARD)}
+      style={flood ? floodStyle(share) : undefined}
+      aria-label={description}
+    >
       <figcaption className="flex min-w-0 items-baseline gap-2 text-(length:--text-sm) text-ink-2">
         <span className="min-w-0 overflow-hidden whitespace-nowrap">
           <Roll text={label} whole />
@@ -574,11 +583,10 @@ export function Sparkline({
       {/* The plot is the scrubber: hover or drag across it, or focus it and use the arrow keys. Vertical swipes still scroll the page. */}
       <div
         ref={plot}
-        className="relative isolate min-w-0 rounded-[calc(var(--radius-control)/2)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:8px] data-interactive:cursor-default data-interactive:touch-pan-y data-interactive:select-none"
+        className="relative min-w-0 rounded-[calc(var(--radius-control)/2)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:[--focus-outline-offset:8px] data-interactive:cursor-default data-interactive:touch-pan-y data-interactive:select-none"
         data-interactive={interactive || undefined}
         {...scrub}
       >
-        {area && <AmbientLight hues={[toneColor[tone]]} className="-z-1" />}
         <svg
           className="block h-auto w-full overflow-visible"
           viewBox={`0 0 ${box.w} ${box.h}`}
@@ -589,123 +597,61 @@ export function Sparkline({
             <clipPath id={`${uid}-lit`} clipPathUnits="userSpaceOnUse">
               <motion.rect x={-16} y={-16} width={lit} height={box.h + 32} />
             </clipPath>
-            <clipPath id={`${uid}-dim`} clipPathUnits="userSpaceOnUse">
-              <motion.rect x={dim} y={-16} width={box.w + 32} height={box.h + 32} />
-            </clipPath>
             <clipPath id={`${uid}-fill`} clipPathUnits="userSpaceOnUse">
               <motion.rect x={-16} y={-16} width={reveal} height={box.h + 32} />
             </clipPath>
-            <GlowFilter id={`${uid}-glow`} blur={3} />
-            <FadeMask id={`${uid}-fade`} width={box.w} height={box.h} from={0.3} />
-            <BeamGradient id={`${uid}-beam`} peak={0.08} />
+            {tone === 'accent' && (
+              <RampGradient
+                id={`${uid}-ramp`}
+                low={rampY(ramp.low, 0)}
+                high={rampY(ramp.high, 1)}
+              />
+            )}
           </defs>
-          {/* The area under the line takes the line tone and dissolves into the surface. */}
-          {area && (
-            <motion.path
-              className={cn('fill-current stroke-none', toneText[tone])}
-              d={fill}
-              clipPath={`url(#${uid}-fill)`}
-              mask={`url(#${uid}-fade)`}
+          {!area && (
+            <line
+              className="stroke-line stroke-1"
+              x1="0"
+              y1={box.h - 0.5}
+              x2={box.w}
+              y2={box.h - 0.5}
             />
           )}
-          <line
-            className="stroke-line stroke-1"
-            x1="0"
-            y1={box.h - 0.5}
-            x2={box.w}
-            y2={box.h - 0.5}
-          />
-          {/* While scrubbing, the stretch after the cursor dims, as if the later points have not happened yet. */}
-          <motion.path
-            className="fill-none stroke-line-strong stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round]"
-            d={trail}
-            clipPath={`url(#${uid}-dim)`}
-            initial={false}
-            animate={{ opacity: scrubbing && landed ? 1 : 0 }}
-            transition={reduceMotion ? { duration: 0 } : quick}
-          />
-          {/* A soft glow under the crisp line, in the line tone. The empty rect gives the blur room even where the line runs flat. */}
-          <g filter={`url(#${uid}-glow)`} opacity={GLOW_OPACITY}>
-            <rect width={box.w} height={box.h} fill="none" />
-            <motion.polyline
-              className={cn(
-                'fill-none stroke-[5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
-                toneStroke[tone],
-              )}
-              points={line}
-              clipPath={`url(#${uid}-lit)`}
-              style={{ pathLength: drawn, opacity: lineOpacity }}
-            />
-          </g>
-          <motion.polyline
-            className={cn(
-              'fill-none stroke-[2.5] transition-[stroke] duration-standard ease-standard [stroke-linecap:round] [stroke-linejoin:round] motion-reduce:transition-none',
-              toneStroke[tone],
-            )}
-            points={line}
-            clipPath={`url(#${uid}-lit)`}
-            style={{ pathLength: drawn, opacity: lineOpacity }}
-          />
-          {/* The scrubbed point stands in a soft column of light, with a fine line for its exact place. */}
+          {/* While scrubbing, the stretch after the cursor steps back, as if the later points have not happened yet. */}
           <motion.g
+            initial={false}
+            animate={{ opacity: scrubbing && landed ? 0.35 : 1 }}
+            transition={reduceMotion ? { duration: 0 } : quick}
+          >
+            {marks}
+          </motion.g>
+          <g clipPath={`url(#${uid}-lit)`}>{marks}</g>
+          {/* The scrubbed point stands on a stem through the area, or on a hairline without one. */}
+          <motion.line
+            className={area ? 'stroke-on-ramp stroke-2' : 'stroke-line-strong stroke-1'}
+            x1={cursorX}
+            x2={cursorX}
+            y1={area ? cursorY : 0}
+            y2={box.h}
             initial={false}
             animate={{ opacity: scrubbing ? 1 : 0 }}
             transition={reduceMotion ? { duration: 0 } : quick}
-          >
-            <motion.rect x={beamX} y={0} width={16} height={box.h} fill={`url(#${uid}-beam)`} />
-            <motion.line
-              className="stroke-line-strong stroke-1"
-              x1={cursorX}
-              x2={cursorX}
-              y1={0}
-              y2={box.h}
-            />
-          </motion.g>
-          {/* Zero-length round-capped strokes are true circles. The handle is a ring in the line's colour around a surface centre, with a soft halo while scrubbing. It rests on the latest point and becomes the scrub handle. */}
-          <motion.polyline
-            className={cn(
-              'transition-[stroke] duration-standard ease-standard motion-reduce:transition-none',
-              toneStroke[tone],
-            )}
-            points={dot}
-            initial={false}
-            animate={{ opacity: landed && scrubbing ? 0.18 : 0, strokeWidth: scrubbing ? 22 : 10 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { opacity: quick, strokeWidth: motionTokens.spring.snappy }
-            }
-            fill="none"
-            strokeLinecap="round"
           />
-          <motion.polyline
-            className={cn(
-              'transition-[stroke] duration-standard ease-standard motion-reduce:transition-none',
-              toneStroke[tone],
-            )}
-            points={dot}
+          {/* The scrub handle. At rest it marks the latest point of a line; a solid area ends in its own edge. */}
+          <motion.circle
+            className="fill-surface transition-[stroke] duration-fast ease-standard motion-reduce:transition-none"
+            style={{ stroke: markColor }}
+            cx={cursorX}
+            cy={cursorY}
             initial={false}
-            animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? (scrubbing ? 11 : 8.5) : 0 }}
+            animate={{
+              opacity: ringed ? 1 : 0,
+              r: ringed ? (scrubbing ? 6 : 4) : 0,
+              strokeWidth: scrubbing ? 4 : 3,
+            }}
             transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { opacity: quick, strokeWidth: motionTokens.spring.snappy }
+              reduceMotion ? { duration: 0 } : { ...motionTokens.spring.snappy, opacity: quick }
             }
-            fill="none"
-            strokeLinecap="round"
-          />
-          <motion.polyline
-            className="stroke-surface"
-            points={dot}
-            initial={false}
-            animate={{ opacity: landed ? 1 : 0, strokeWidth: landed ? (scrubbing ? 6 : 4) : 0 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { opacity: quick, strokeWidth: motionTokens.spring.snappy }
-            }
-            fill="none"
-            strokeLinecap="round"
           />
         </svg>
       </div>

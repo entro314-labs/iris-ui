@@ -1,6 +1,6 @@
 # Sparkline
 
-A compact trend line with a label, headline value and change, which draws in once on view and can be scrubbed point by point.
+A compact trend, drawn as a solid area or a bold line coloured by its value, with a label, headline value and change. It draws in once on view and can be scrubbed point by point.
 
 ## When to use
 
@@ -25,24 +25,26 @@ h(Sparkline, {
 
 ## Props
 
-| Prop               | Type                                             | Default        | Description                                                                                |
-| ------------------ | ------------------------------------------------ | -------------- | ------------------------------------------------------------------------------------------ |
-| `data`             | `number[]`                                       | required       | Ordered values, oldest first. A single value is drawn flat.                                |
-| `label`            | `string`                                         | required       | Names the measure; shown in the caption and used in the accessible name.                   |
-| `value`            | `string`                                         | —              | Headline at rest, already formatted. While scrubbing it is replaced by the scrubbed point. |
-| `change`           | `string`                                         | —              | Aside next to the headline at rest, such as `+12%`. Coloured by `tone`.                    |
-| `tone`             | `"accent" \| "success" \| "warning" \| "danger"` | `"accent"`     | Line, dot and change colour.                                                               |
-| `width` / `height` | `number`                                         | `160` / `52`   | Aspect ratio of the plot. The plot fills its container's width and keeps this ratio.       |
-| `labels`           | `string[]`                                       | —              | One label per point (such as a date); replaces the change while that point is scrubbed.    |
-| `formatValue`      | `(value, index) => string`                       | grouped number | Formats a scrubbed point. Match it to the format of `value`.                               |
-| `area`             | `boolean`                                        | `true`         | Fill in the line tone under the line, fading into the surface.                             |
-| `interactive`      | `boolean`                                        | `true`         | Pointer and keyboard scrubbing. Turn off in dense lists to save tab stops.                 |
+| Prop               | Type                                             | Default        | Description                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data`             | `number[]`                                       | required       | Ordered values, oldest first. A single value is drawn flat.                                                                                                                             |
+| `label`            | `string`                                         | required       | Names the measure; shown in the caption and used in the accessible name.                                                                                                                |
+| `value`            | `string`                                         | —              | Headline at rest, already formatted. While scrubbing it is replaced by the scrubbed point.                                                                                              |
+| `change`           | `string`                                         | —              | Aside next to the headline at rest, such as `+12%`. Coloured by `tone`.                                                                                                                 |
+| `tone`             | `"accent" \| "success" \| "warning" \| "danger"` | `"accent"`     | Colour of the plot and the change. `accent` colours the plot by value, along the chart ramp from the lowest point to the highest; the others are one solid hue.                         |
+| `width` / `height` | `number`                                         | `160` / `52`   | Aspect ratio of the plot. The plot fills its container's width and keeps this ratio.                                                                                                    |
+| `labels`           | `string[]`                                       | —              | One label per point (such as a date); replaces the change while that point is scrubbed.                                                                                                 |
+| `formatValue`      | `(value, index) => string`                       | grouped number | Formats a scrubbed point. Match it to the format of `value`.                                                                                                                            |
+| `area`             | `boolean`                                        | `true`         | Fills the plot under the line with a solid block.                                                                                                                                       |
+| `interactive`      | `boolean`                                        | `true`         | Pointer and keyboard scrubbing. Turn off in dense lists to save tab stops.                                                                                                              |
+| `surface`          | `'plain' \| 'flood'`                             | `'plain'`      | `flood` makes the sparkline a card of its own, in the ramp colour of the value being read, with the data in white. It brings its own padding and radius, so do not wrap it in a `Card`. |
 
 ## Notes
 
 - Keyboard: when `interactive`, the plot is a focusable `role="slider"`. Arrow keys move one point, Page Up/Down about a sixth of the series, Home/End jump to the ends, Escape returns to the latest value. `aria-valuetext` reads the label (or position) and value.
 - The SVG is hidden from assistive technology; the figure carries an `aria-label` built from `label`, `value` and `change`.
-- Style: Aurora (see `@/lib/aurora`): the line glows softly in its tone; with `area`, the area fades from the tone into the surface over a faint light of the same tone. The end point is a ring, and a scrubbed point gets a soft halo inside a column of light.
-- Motion: the line draws in once when half visible, the end ring lands after, and new `data` morphs from the current shape. With reduced motion the finished line shows at once.
+- Style: Tiles (see `@/lib/tiles`): straight segments over a solid area with soft corners at its foot. The area keeps some height under the lowest point, so it does not start at zero. A ring marks the latest point of a line; while scrubbing it marks the point read, on a stem through the area, and the later stretch steps back.
+- `surface: 'flood'` draws the line in white on a card that takes the colour of the value being read: the latest at rest, the scrubbed point otherwise.
+- Motion: the line draws in once when half visible, the ring lands after, and new `data` morphs from the current shape. With reduced motion the finished line shows at once.
 - Width follows the container; give the parent a width (the sparkline has no intrinsic width beyond `width`).
-- Reads `--accent`, `--accent-ink`, `--green`, `--orange`, `--red`, `--line`, `--line-strong`, `--ink`, `--ink-2` and `--surface`.
+- Reads `--ramp-low`, `--ramp-mid`, `--ramp-high`, `--on-ramp`, `--accent-ink`, `--green`, `--orange`, `--red`, `--line`, `--line-strong`, `--ink`, `--ink-2` and `--surface`; `flood` also reads the `--flood-*` tokens and `--on-flood`.

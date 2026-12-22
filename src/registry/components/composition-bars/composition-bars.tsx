@@ -2,10 +2,11 @@
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react'
 import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 
-import { AmbientLight } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, SERIES_HUES, TILE_RADIUS, floodStyle } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface CompositionSegment {
@@ -63,6 +64,11 @@ export interface CompositionBarsProps {
   smallSample?: number
   locale?: string
   labels?: Partial<CompositionBarsLabels>
+  /**
+   * `flood` makes the chart a coloured card that takes the colour of the share being read, or of
+   * the first segment's average share at rest.
+   */
+  surface?: ChartSurface
   className?: string
 }
 
@@ -73,7 +79,13 @@ const TONE: Record<NonNullable<CompositionSegment['tone']>, string> = {
   danger: 'var(--red)',
   neutral: 'color-mix(in oklab, var(--ink) 30%, var(--surface))',
 }
-const PALETTE = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)']
+/** Dark text on a light colour and light text on a dark one. */
+const textOn = (color: string) => `oklch(from ${color} clamp(0.2, (0.6 - l) * 999, 1) 0 0)`
+/**
+ * How strongly white shows in each part on the flood surface, in order. The strong ones carry text
+ * in a deep shade of the card, the last in white; the strengths between would suit neither.
+ */
+const FLOOD_STRENGTHS = [100, 70, 46, 17]
 
 const subscribeNothing = () => () => {}
 /**
@@ -96,6 +108,7 @@ export function CompositionBars({
   smallSample = 30,
   locale = 'en-US',
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: CompositionBarsProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
@@ -113,8 +126,29 @@ export function CompositionBars({
     () => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }),
     [locale],
   )
-  const colorOf = (segment: CompositionSegment, at: number) =>
-    segment.color ?? (segment.tone ? TONE[segment.tone] : PALETTE[at % PALETTE.length]!)
+  const flood = surface === 'flood'
+  /**
+   * A part's fill, the text on it, and an outline. On flood a poor part is an outline alone, so it
+   * stays apart from the good one without colour.
+   */
+  const paintOf = (segment: CompositionSegment, at: number): CSSProperties => {
+    if (flood) {
+      if (segment.tone === 'danger')
+        return { boxShadow: 'inset 0 0 0 1.5px var(--ink)', color: 'var(--ink)' }
+      const strength = at % FLOOD_STRENGTHS.length
+      return {
+        backgroundColor: `color-mix(in srgb, var(--on-flood) ${FLOOD_STRENGTHS[strength]}%, var(--surface))`,
+        color:
+          strength < FLOOD_STRENGTHS.length - 1
+            ? 'oklch(from var(--surface) 0.27 c h)'
+            : 'var(--on-flood)',
+      }
+    }
+    const fill =
+      segment.color ?? (segment.tone ? TONE[segment.tone] : SERIES_HUES[at % SERIES_HUES.length]!)
+    const verdict = !segment.color && (segment.tone === 'good' || segment.tone === 'danger')
+    return { backgroundColor: fill, color: verdict ? 'var(--on-status)' : textOn(fill) }
+  }
 
   const laid = rows.map((row) => {
     const counts = segments.map((s) => Math.max(0, row.values[s.key] ?? 0))
@@ -173,12 +207,25 @@ export function CompositionBars({
         }
       })()
     : null
+  // The share a flood card takes its colour from.
+  const readShare = pointed
+    ? (laid.find((e) => e.row.key === pointed.row)?.shares[
+        segments.findIndex((s) => s.key === pointed.segment)
+      ] ?? 0)
+    : focusedRow
+      ? (focusedRow.shares[0] ?? 0)
+      : laid.reduce((sum, entry) => sum + (entry.shares[0] ?? 0), 0) / Math.max(1, laid.length)
   const step = reduced ? 0 : Math.min(stagger.line, 0.36 / Math.max(1, laid.length))
 
   return (
     <figure
       ref={rootRef}
-      className={cn('m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={flood ? floodStyle(readShare) : undefined}
       aria-labelledby={`${id}-t`}
     >
       <figcaption id={`${id}-t`} className="sr-only">
@@ -196,14 +243,14 @@ export function CompositionBars({
               pointed && pointed.segment !== s.key && 'opacity-45',
             )}
           >
-            <span className="size-2 rounded-full" style={{ backgroundColor: colorOf(s, at) }} />
+            <span className="size-2.5 rounded-mark" style={paintOf(s, at)} />
             {s.label}
           </li>
         ))}
       </ul>
 
       <div
-        className="relative isolate grid min-w-0 grid-cols-[fit-content(40%)_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        className="grid min-w-0 grid-cols-[fit-content(40%)_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         role="slider"
         tabIndex={0}
         aria-label={labels.explore(label)}
@@ -215,7 +262,6 @@ export function CompositionBars({
         onKeyDown={onKeyDown}
         onBlur={() => setCursor(null)}
       >
-        <AmbientLight hues={segments.map((seg, at) => colorOf(seg, at))} className="-z-1" />
         {laid.map((entry, rowAt) => (
           <div
             key={entry.row.key}
@@ -235,40 +281,24 @@ export function CompositionBars({
                 </span>
               )}
             </span>
-            {/* Aurora: the bar glows from beneath in its own colours, and its segments blend at their seams. */}
+            {/* Each part is a tile of its own, a hair apart from the next. */}
             <div
               className={cn(
-                'relative isolate flex h-7 min-w-0 rounded-full',
+                'flex h-8 min-w-0 gap-0.5 rounded-control',
                 cursor === rowAt && 'outline-[1.5px] outline-offset-2 outline-ink outline-solid',
               )}
               onPointerLeave={() => setPointed(null)}
             >
-              <div
-                className="pointer-events-none absolute inset-x-2 top-1/2 -z-1 h-full opacity-55"
-                style={{
-                  backgroundImage: `linear-gradient(90deg, ${segments
-                    .map((seg, at) => {
-                      const before = entry.shares.slice(0, at).reduce((a, b) => a + b, 0)
-                      return `${colorOf(seg, at)} ${((before + (entry.shares[at] ?? 0) / 2) * 100).toFixed(1)}%`
-                    })
-                    .join(', ')})`,
-                  filter: 'blur(12px)',
-                }}
-                aria-hidden="true"
-              />
               {segments.map((s, at) => {
                 const share = entry.shares[at] ?? 0
                 const lit = !pointed || pointed.segment === s.key
                 return (
                   <motion.div
                     key={s.key}
-                    className="relative flex h-full min-w-0 items-center justify-center overflow-hidden first:rounded-l-full last:rounded-r-full"
-                    style={{
-                      // A sheen of light across the top, and the next segment's hue blended in at the seam.
-                      backgroundImage: `linear-gradient(180deg, color-mix(in oklab, white 28%, transparent), transparent 55%), linear-gradient(90deg, ${colorOf(s, at)} 0 82%, ${segments[at + 1] ? colorOf(segments[at + 1]!, at + 1) : colorOf(s, at)})`,
-                    }}
+                    className="@container flex h-full min-w-0 items-center justify-center overflow-hidden"
+                    style={{ ...paintOf(s, at), borderRadius: `min(${TILE_RADIUS}px, 30%)` }}
                     initial={{ width: '0%', opacity: 1 }}
-                    animate={{ width: `${(shown ? share : 0) * 100}%`, opacity: lit ? 1 : 0.32 }}
+                    animate={{ width: `${(shown ? share : 0) * 100}%`, opacity: lit ? 1 : 0.35 }}
                     transition={
                       reduced
                         ? { duration: 0 }
@@ -282,12 +312,10 @@ export function CompositionBars({
                         setPointed({ row: entry.row.key, segment: s.key })
                     }}
                   >
-                    {/* A share prints inside its segment when the segment is wide enough to hold it. */}
-                    {share >= 0.09 && (
-                      <span className="text-xs font-medium whitespace-nowrap text-on-status tabular-nums">
-                        {whole.format(share)}
-                      </span>
-                    )}
+                    {/* A share prints inside its part when the part is wide enough to hold it. */}
+                    <span className="hidden font-display text-label-sm font-semibold whitespace-nowrap tabular-nums @min-[36px]:inline">
+                      {whole.format(share)}
+                    </span>
                   </motion.div>
                 )
               })}
