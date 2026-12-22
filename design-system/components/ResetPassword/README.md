@@ -24,13 +24,15 @@ h(ResetPassword, {
 
 ## Props
 
-| Prop        | Type                           | Default   | Description                                                                                                                |
-| ----------- | ------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `onSubmit`  | `(password) => Promise<void>`  | simulated | Store the new password. Throw an `Error` to show its message under the field.                                              |
-| `expired`   | `boolean`                      | `false`   | The link no longer works: the block says so, with the way back to sign in.                                                 |
-| `onSignIn`  | `() => void`                   | none      | Open your sign in, once the password is changed or to ask for a new link. Without it the buttons only announce themselves. |
-| `minLength` | `number`                       | `8`       | The shortest password the form accepts.                                                                                    |
-| `labels`    | `Partial<ResetPasswordLabels>` | English   | Every word the block draws or announces. See `ResetPasswordLabels`.                                                        |
+| Prop               | Type                            | Default   | Description                                                                                                                |
+| ------------------ | ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `onSubmit`         | `(password) => Promise<void>`   | simulated | Store the new password. Throw an `Error` to show its message under the field.                                              |
+| `expired`          | `boolean`                       | `false`   | The link no longer works: the block says so, with the way back to sign in.                                                 |
+| `onSignIn`         | `() => void`                    | none      | Open your sign in, once the password is changed or to ask for a new link. Without it the buttons only announce themselves. |
+| `minLength`        | `number`                        | `8`       | The shortest password the form accepts.                                                                                    |
+| `strengthRules`    | `PasswordRule[]`                | –         | The strength meter's rules: other requirements, or the built-in ones with translated labels (`createPasswordRules`).       |
+| `strengthMessages` | `PasswordStrengthMessagesInput` | –         | The strength meter's words, translated or reworded.                                                                        |
+| `labels`           | `Partial<ResetPasswordLabels>`  | English   | Every word the block draws or announces. See `ResetPasswordLabels`.                                                        |
 
 ## Notes
 
