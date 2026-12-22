@@ -74,6 +74,8 @@ const COLOUR_GROUPS: Array<{ title: string; names: string[]; on?: string }> = [
     on: 'surface',
   },
   { title: 'Charts', names: ['series-1', 'series-2', 'series-3', 'series-4'], on: 'surface' },
+  { title: 'Chart ramp', names: ['ramp-low', 'ramp-mid', 'ramp-high', 'on-ramp'], on: 'surface' },
+  { title: 'Flood charts', names: ['flood-low', 'flood-mid', 'flood-high', 'on-flood'] },
   {
     title: 'Code',
     names: [
@@ -104,7 +106,8 @@ const COLOUR_GROUPS: Array<{ title: string; names: string[]; on?: string }> = [
 ]
 /**
  * Tints are grounds, not text: no contrast figure. `on-accent` is measured against the accent it
- * sits on, `on-status` against green, the weaker of its two fills.
+ * sits on, `on-status` against green, the weaker of its two fills, and text on the chart ramps
+ * against their cool end, the weakest point for white.
  */
 const contrastAgainst = (name: string, group?: string) =>
   name.endsWith('-tint')
@@ -113,9 +116,11 @@ const contrastAgainst = (name: string, group?: string) =>
       ? 'accent'
       : name === 'on-status'
         ? 'green'
-        : name === 'tooltip-fg' || name === 'tooltip-muted'
-          ? 'tooltip-bg'
-          : group
+        : name === 'on-ramp' || name === 'on-flood'
+          ? `${name.slice(3)}-low`
+          : name === 'tooltip-fg' || name === 'tooltip-muted'
+            ? 'tooltip-bg'
+            : group
 
 function Swatch({ token, against }: { token: Token; against: string | null | undefined }) {
   return (
