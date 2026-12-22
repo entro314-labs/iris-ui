@@ -43,4 +43,5 @@ An entry is `{ id, occurredAt, type, actor: 'self' | 'other' | null, actorId?, a
 - The search runs in the browser over the entries loaded, and says so under the field; "Load earlier entries" widens it. The event and date filters go to `onLoad`.
 - An address, an actor's identity or a payload the entry does not have reads as a dash, announced as "None", in `ink-2`. Details list only the fields an entry has.
 - A row's details open from its own button (`aria-expanded`, named after the event and time): the full time in ISO 8601, ids, the user agent, and the payload as a list of keys and values with Copy as JSON. `truncated` adds a line saying the server shortened the payload.
+- A CSV cell that a spreadsheet would run as a formula (text starting with `=`, `+`, `-` or `@`, as a user agent or a reason can) starts with an apostrophe, so it opens as text.
 - An answer that arrives after a newer filter was chosen is dropped. A failed first page shows its message with Try again; a failed later page keeps the entries and shows its message under the button.

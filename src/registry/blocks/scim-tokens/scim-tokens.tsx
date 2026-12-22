@@ -33,7 +33,7 @@ export type ScimTokenState = 'active' | 'expired' | 'revoked'
 /** A token a directory signs its SCIM requests with. Never the token itself. */
 export interface ScimToken {
   id: string
-  /** What it was made for: "Okta production". Without one the token reads by its `hint`. */
+  /** What it was made for: "Production directory". Without one the token reads by its `hint`. */
   name?: string
   /** A part of the token that is safe to show and tells it apart, such as its prefix. */
   hint?: string
@@ -127,7 +127,7 @@ export const defaultScimTokensLabels: ScimTokensLabels = {
   create: 'Create a token',
   createTitle: 'New token',
   name: 'Name',
-  namePlaceholder: 'Okta production',
+  namePlaceholder: 'Production directory',
   nameMissing: 'Name the token, so you can tell it apart later.',
   expiry: 'Expires',
   days: (days) =>

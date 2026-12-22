@@ -268,10 +268,14 @@ function dayEdge(day: Date, timeZone: string, end: boolean) {
 
 const timeOf = (entry: AuditLogEntry) => new Date(entry.occurredAt)
 
-/** One cell of a CSV row. */
+/**
+ * One cell of a CSV row. Text that a spreadsheet would run as a formula (a user agent or a ban
+ * reason starting with "=", "+", "-" or "@") gets a leading apostrophe, so it stays text.
+ */
 function csvCell(value: string | number | boolean | null | undefined) {
   if (value === null || value === undefined) return ''
-  const text = String(value)
+  const raw = String(value)
+  const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
