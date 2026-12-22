@@ -4,8 +4,9 @@ import { motion, useInView, useReducedMotion } from 'motion/react'
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent } from 'react'
 
-import { AURORA_HUES, AmbientLight, GlowFilter, GLOW_OPACITY } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, SERIES_HUES, floodStyle, rampDomain, rampShare, tileRadius } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface BoxPlotGroup {
@@ -14,7 +15,7 @@ export interface BoxPlotGroup {
   label: string
   /** Raw samples. */
   values: number[]
-  /** Any CSS color. Defaults to the Aurora hues, in turn. */
+  /** Any CSS color. Defaults to the series hues, in turn. */
   color?: string
 }
 
@@ -66,7 +67,7 @@ export interface BoxPlotProps {
   /** The shape on first render, uncontrolled. */
   defaultView?: BoxPlotView
   onViewChange?: (view: BoxPlotView) => void
-  /** Draws every value as a faint dot behind the shape. */
+  /** Draws every value as a small dot in a tint of its group's colour, over the shape. */
   showPoints?: boolean
   /** Orders groups by their median, highest first. */
   sortByMedian?: boolean
@@ -74,12 +75,15 @@ export interface BoxPlotProps {
   locale?: string
   formatValue?: (value: number) => string
   labels?: Partial<BoxPlotLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the median being read. */
+  surface?: ChartSurface
   className?: string
 }
 
 const { spring, duration, stagger } = motionTokens
 const ROW = 50,
-  SHAPE = 36,
+  SHAPE = 38,
+  BOX = 30,
   SAMPLES = 48
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
@@ -165,13 +169,12 @@ export function BoxPlot({
   locale = 'en-US',
   formatValue,
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: BoxPlotProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const reduced = useReducedMotionSafe()
   const id = useId()
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `bp${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -242,23 +245,39 @@ export function BoxPlot({
   const x = (v: number) =>
     clamp((map(v) - map(domain[0])) / Math.max(1e-9, map(domain[1]) - map(domain[0])), 0, 1) * width
 
+  /** Half the violin's height at a value. */
+  const reachOf = (s: (typeof stats)[number]) => {
+    const from = map(s.sorted[0] ?? 0),
+      to = map(s.sorted.at(-1) ?? 1)
+    const dens = density(s.sorted, s.sorted[0] ?? 0, s.sorted.at(-1) ?? 1, map)
+    return (v: number) => {
+      const at = Math.round(((map(v) - from) / Math.max(1e-9, to - from)) * (SAMPLES - 1))
+      return ((dens[at] ?? 0) * SHAPE) / 2
+    }
+  }
+
   /**
-   * One outline for both shapes, sampled at the same points so the box morphs into the violin and
-   * back: in box view it is full height between the quartiles and flat elsewhere, in violin view it
-   * follows the density between the whiskers' ends.
+   * One outline for both shapes, with as many points in each, so the box morphs into the violin and
+   * back: in box view it is a tile between the quartiles, in violin view it follows the density
+   * between the lowest and the highest value.
    */
   const outline = (s: (typeof stats)[number], mid: number) => {
     const from = s.sorted[0] ?? 0,
       to = s.sorted.at(-1) ?? 1
-    const dens = density(s.sorted, from, to, map)
-    const half = SHAPE / 2
-    // The box samples its own span, the quartiles, at full height; the violin samples the whole range.
-    const [a, b] = view === 'box' ? [s.q1, s.q3] : [from, to]
+    const reach = reachOf(s)
+    const left = x(s.q1),
+      size = Math.max(4, x(s.q3) - left)
+    const corner = tileRadius(size, BOX)
     const pts = Array.from({ length: SAMPLES }, (_, i) => {
       const t = i / (SAMPLES - 1)
-      const v = log ? 10 ** (map(a) + (map(b) - map(a)) * t) : a + (b - a) * t
-      const hh = view === 'violin' ? (dens[i] ?? 0) * half : half * 0.78
-      return { px: x(v), hh }
+      if (view === 'violin') {
+        const v = log ? 10 ** (map(from) + (map(to) - map(from)) * t) : from + (to - from) * t
+        return { px: x(v), hh: reach(v) }
+      }
+      // The points crowd toward the ends, where they draw the corners.
+      const along = ((1 - Math.cos(Math.PI * t)) / 2) * size
+      const short = corner - Math.min(corner, along, size - along)
+      return { px: left + along, hh: BOX / 2 - corner + Math.sqrt(corner ** 2 - short ** 2) }
     })
     const f = (n: number) => n.toFixed(2)
     const topLine = pts.map((p, i) => `${i ? 'L' : 'M'}${f(p.px)} ${f(mid - p.hh)}`).join('')
@@ -268,6 +287,17 @@ export function BoxPlot({
       .join('')
     return `${topLine}${bottomLine}Z`
   }
+  /** Both whiskers as one path: a cap at each end and a line from it to the box. */
+  const whiskers = (s: (typeof stats)[number], mid: number) =>
+    [
+      [s.low, s.q1],
+      [s.high, s.q3],
+    ]
+      .map(([end, box]) => {
+        const at = x(end!).toFixed(2)
+        return `M${at} ${mid - 7}V${mid + 7}M${at} ${mid}H${x(box!).toFixed(2)}`
+      })
+      .join('')
 
   const [cursor, setCursor] = useState<number | null>(null)
   const [pointed, setPointed] = useState<number | null>(null)
@@ -302,19 +332,37 @@ export function BoxPlot({
       setCursor(clamp(next, 0, last))
     }
   }
+  const flood = surface === 'flood'
+  const medians = stats.map((s) => s.median)
+  const read = active === null ? undefined : stats[active]
   const height = stats.length * ROW
   const step = reduced ? 0 : Math.min(stagger.line, 0.36 / Math.max(1, stats.length))
   const shapeTransition = reduced ? { duration: 0 } : spring.morph
-  // Points scatter in a fixed pattern from the value itself, so they never jump between renders.
+  // Points scatter in a fixed pattern from the value itself, so they never jump between renders. It
+  // runs from -0.85 to 0.85 of the shape's half height, so in a violin they stay inside it.
   const jitter = (v: number, at: number) => {
     const n = Math.sin(v * 12.9898 + at * 78.233) * 43_758.5453
-    return (n - Math.floor(n) - 0.5) * (SHAPE * 0.7)
+    return (n - Math.floor(n) - 0.5) * 1.7
   }
-
   return (
     <figure
       ref={rootRef}
-      className={cn('m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={
+        flood
+          ? floodStyle(
+              rampShare(
+                read?.median ??
+                  medians.reduce((sum, m) => sum + m, 0) / Math.max(1, medians.length),
+                rampDomain(medians),
+              ),
+            )
+          : undefined
+      }
       aria-labelledby={`${id}-t`}
     >
       <figcaption id={`${id}-t`} className="sr-only">
@@ -325,7 +373,7 @@ export function BoxPlot({
           className="m-0 min-h-[calc(1em*var(--leading-body))] min-w-0 truncate text-xs leading-body text-ink-2 tabular-nums"
           aria-hidden="true"
         >
-          {active !== null && stats[active] ? describe(stats[active]) : null}
+          {read ? describe(read) : null}
         </p>
         <div
           role="group"
@@ -340,7 +388,11 @@ export function BoxPlot({
               onClick={() => chooseView(v)}
               className={cn(
                 'rounded-[calc(var(--radius-control)-2px)] px-2.5 py-1 text-xs font-medium transition-colors duration-fast ease-standard outline-none focus-visible:outline-2 focus-visible:outline-accent',
-                view === v ? 'bg-surface text-ink shadow-resting' : 'text-ink-2 hover:text-ink',
+                view === v
+                  ? flood
+                    ? 'bg-ink text-surface'
+                    : 'bg-surface text-ink shadow-resting'
+                  : 'text-ink-2 hover:text-ink',
               )}
             >
               {labels[v]}
@@ -350,10 +402,6 @@ export function BoxPlot({
       </div>
 
       <div className="relative isolate grid min-w-0 grid-cols-[fit-content(30%)_minmax(0,1fr)_auto] gap-x-3">
-        <AmbientLight
-          hues={stats.map((st, at) => st.group.color ?? AURORA_HUES[at % AURORA_HUES.length]!)}
-          className="-z-1"
-        />
         <div
           className="grid"
           style={{ gridTemplateRows: `repeat(${stats.length}, ${ROW}px)` }}
@@ -393,9 +441,6 @@ export function BoxPlot({
           onPointerLeave={() => setPointed(null)}
         >
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
-            <defs>
-              <GlowFilter id={`${uid}-glow`} blur={4} />
-            </defs>
             {ticks.map((t) => (
               <line
                 key={t}
@@ -408,103 +453,73 @@ export function BoxPlot({
             ))}
             {stats.map((s, at) => {
               const mid = at * ROW + ROW / 2
-              const color = s.group.color ?? AURORA_HUES[at % AURORA_HUES.length]!
+              // Rows carry their names, so on the flood surface every group can be plain white.
+              const color = flood
+                ? 'var(--ink)'
+                : (s.group.color ?? SERIES_HUES[at % SERIES_HUES.length]!)
+              const wide = (view === 'box' ? x(s.q3) - x(s.q1) : x(s.high) - x(s.low)) > 10
+              const reach = showPoints && view === 'violin' ? reachOf(s) : () => BOX / 2
               const dim = active !== null && active !== at
               return (
                 <motion.g
                   key={s.group.key}
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: shown ? (dim ? 0.38 : 1) : 0 }}
+                  animate={{ opacity: shown ? (dim ? 0.35 : 1) : 0 }}
                   transition={
                     reduced
                       ? { duration: 0 }
                       : { duration: duration.standard, delay: shown && !dim ? at * step : 0 }
                   }
                 >
-                  {showPoints &&
-                    s.sorted.map((v, i) => (
-                      <circle
-                        key={i}
-                        cx={x(v)}
-                        cy={mid + jitter(v, i)}
-                        r={1.6}
-                        style={{ fill: `color-mix(in oklab, ${color} 45%, transparent)` }}
-                      />
-                    ))}
-                  {/* Whiskers, drawn in both views; the violin's outline already runs to the extremes. */}
-                  <motion.line
-                    y1={mid}
-                    y2={mid}
-                    className="stroke-ink-2 stroke-1"
-                    initial={false}
-                    animate={{ x1: x(s.low), x2: x(s.high), opacity: view === 'box' ? 1 : 0.5 }}
-                    transition={shapeTransition}
-                  />
-                  {[s.low, s.high].map((v, i) => (
-                    <motion.line
-                      key={i}
-                      y1={mid - 6}
-                      y2={mid + 6}
-                      className="stroke-ink-2 stroke-1"
-                      initial={false}
-                      animate={{ x1: x(v), x2: x(v), opacity: view === 'box' ? 1 : 0 }}
-                      transition={shapeTransition}
-                    />
-                  ))}
-                  {/* The shape is light: densest along its middle, fading to its edges, with a glow on its outline. */}
-                  <defs>
-                    <linearGradient
-                      id={`${uid}-f${at}`}
-                      gradientUnits="userSpaceOnUse"
-                      x1={0}
-                      x2={0}
-                      y1={mid - SHAPE / 2}
-                      y2={mid + SHAPE / 2}
-                    >
-                      <stop offset={0} style={{ stopColor: color }} stopOpacity={0.12} />
-                      <stop offset={0.5} style={{ stopColor: color }} stopOpacity={0.62} />
-                      <stop offset={1} style={{ stopColor: color }} stopOpacity={0.12} />
-                    </linearGradient>
-                  </defs>
-                  <motion.path
-                    fill="none"
-                    style={{ stroke: color }}
-                    strokeWidth={5}
-                    filter={`url(#${uid}-glow)`}
-                    opacity={GLOW_OPACITY}
-                    initial={false}
-                    animate={{ d: outline(s, mid) }}
-                    transition={shapeTransition}
-                  />
-                  <motion.path
-                    fill={`url(#${uid}-f${at})`}
-                    style={{ stroke: color }}
-                    strokeWidth={1.25}
-                    initial={false}
-                    animate={{ d: outline(s, mid) }}
-                    transition={shapeTransition}
-                  />
-                  <motion.line
-                    y1={mid - SHAPE * 0.39}
-                    y2={mid + SHAPE * 0.39}
-                    strokeWidth={2.5}
-                    strokeLinecap="round"
-                    style={{ stroke: color }}
-                    initial={false}
-                    animate={{ x1: x(s.median), x2: x(s.median) }}
-                    transition={shapeTransition}
-                  />
+                  {/* Outliers lie under the whiskers, so a crowd of them never hides a cap. */}
                   {!showPoints &&
                     s.outliers.map((v, i) => (
                       <circle
                         key={i}
                         cx={x(v)}
                         cy={mid}
-                        r={2.5}
-                        className="fill-surface stroke-1"
-                        style={{ stroke: color }}
+                        r={4}
+                        className="stroke-surface stroke-[1.5px]"
+                        style={{ fill: color }}
                       />
                     ))}
+                  <motion.path
+                    className="fill-none stroke-3 [stroke-linecap:round]"
+                    style={{ stroke: color }}
+                    initial={false}
+                    animate={{ d: whiskers(s, mid), opacity: view === 'box' ? 1 : 0 }}
+                    transition={shapeTransition}
+                  />
+                  {/* The stroke keeps a violin's thin tail in sight. */}
+                  <motion.path
+                    className="[stroke-linejoin:round]"
+                    style={{ fill: color, stroke: color }}
+                    initial={false}
+                    animate={{ d: outline(s, mid), strokeWidth: view === 'box' ? 0 : 2 }}
+                    transition={shapeTransition}
+                  />
+                  {showPoints &&
+                    s.sorted.map((v, i) => (
+                      <circle
+                        key={i}
+                        cx={x(v)}
+                        r={1.6}
+                        className="transition-[cy] duration-considered ease-standard motion-reduce:transition-none"
+                        style={{
+                          cy: mid + jitter(v, i) * reach(v),
+                          fill: `color-mix(in oklab, ${color} 45%, var(--surface))`,
+                        }}
+                      />
+                    ))}
+                  {/* The median is a cut through the shape, left out where the cut would remove it all. */}
+                  <motion.line
+                    y1={mid - SHAPE / 2 - 1}
+                    y2={mid + SHAPE / 2 + 1}
+                    className="stroke-surface stroke-4 transition-[stroke] duration-standard ease-standard motion-reduce:transition-none"
+                    initial={false}
+                    animate={{ x1: x(s.median), x2: x(s.median), opacity: wide ? 1 : 0 }}
+                    transition={shapeTransition}
+                  />
                 </motion.g>
               )
             })}

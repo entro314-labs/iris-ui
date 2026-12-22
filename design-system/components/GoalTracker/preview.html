@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=420 -->
+<!-- @dsCard group="Charts" height=658 -->
 <!doctype html>
 <html>
   <head>
@@ -82,6 +82,14 @@
               },
             }),
           ),
+          h('div', { className: 'ax-label' }, 'On the flood surface'),
+          h(A.GoalTracker, {
+            label: 'Polaris goals, October 2026, flood',
+            goals: goals,
+            days: 31,
+            today: 20,
+            surface: 'flood',
+          }),
         )
       }
       ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))

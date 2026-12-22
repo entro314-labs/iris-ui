@@ -4,8 +4,9 @@ import { motion, useInView, useReducedMotion } from 'motion/react'
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent } from 'react'
 
-import { AmbientLight, GlowFilter, GLOW_OPACITY } from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, TILE_RADIUS, floodStyle, rampDomain, rampShare } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 export interface Estimate {
@@ -63,11 +64,14 @@ export interface EstimatePlotProps {
   /** Formats values. Defaults to a signed number with the unit, such as "+4.2%". */
   formatValue?: (value: number) => string
   labels?: Partial<EstimatePlotLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the estimate being read. */
+  surface?: ChartSurface
   className?: string
 }
 
 const { spring, duration, stagger } = motionTokens
-const ROW = 40
+const ROW = 40,
+  TILE = 22
 const TONE: Record<EstimateVerdict, string> = {
   better: 'var(--green)',
   worse: 'var(--red)',
@@ -99,6 +103,7 @@ export function EstimatePlot({
   locale = 'en-US',
   formatValue,
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: EstimatePlotProps) {
   const labels = {
@@ -108,8 +113,6 @@ export function EstimatePlot({
   }
   const reduced = useReducedMotionSafe()
   const id = useId()
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `ep${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -189,13 +192,30 @@ export function EstimatePlot({
       setCursor(clamp(next, 0, last))
     }
   }
+  const flood = surface === 'flood'
+  const values = estimates.map((e) => e.value)
+  const read = active === null ? undefined : estimates[active]
   const height = estimates.length * ROW
   const step = reduced ? 0 : Math.min(stagger.line, 0.36 / Math.max(1, estimates.length))
 
   return (
     <figure
       ref={rootRef}
-      className={cn('m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={
+        flood
+          ? floodStyle(
+              rampShare(
+                read?.value ?? values.reduce((sum, v) => sum + v, 0) / Math.max(1, values.length),
+                rampDomain(values),
+              ),
+            )
+          : undefined
+      }
       aria-labelledby={`${id}-t`}
     >
       <figcaption id={`${id}-t`} className="sr-only">
@@ -205,10 +225,9 @@ export function EstimatePlot({
         className="m-0 min-h-[calc(1em*var(--leading-body))] truncate text-xs leading-body text-ink-2 tabular-nums"
         aria-hidden="true"
       >
-        {active !== null && estimates[active] ? readout(estimates[active]) : null}
+        {read ? readout(read) : null}
       </p>
       <div className="relative isolate grid min-w-0 grid-cols-[fit-content(34%)_minmax(0,1fr)_auto] gap-x-3">
-        <AmbientLight hues={[TONE.worse, TONE.unclear, TONE.better]} className="-z-1" />
         <div
           className="grid"
           style={{ gridTemplateRows: `repeat(${estimates.length}, ${ROW}px)` }}
@@ -252,9 +271,6 @@ export function EstimatePlot({
           onPointerLeave={() => setPointed(null)}
         >
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
-            <defs>
-              <GlowFilter id={`${uid}-glow`} blur={4} />
-            </defs>
             {ticks.map((t) => (
               <line
                 key={t}
@@ -265,13 +281,6 @@ export function EstimatePlot({
                 className="stroke-line stroke-1 [shape-rendering:crispEdges]"
               />
             ))}
-            <line
-              x1={Math.round(x(reference)) + 0.5}
-              x2={Math.round(x(reference)) + 0.5}
-              y1={-6}
-              y2={height}
-              className="stroke-ink stroke-1 opacity-50 [stroke-dasharray:2_3]"
-            />
             {estimates.map((e, at) => {
               const v = verdictOf(e)
               const color = TONE[v]
@@ -280,6 +289,7 @@ export function EstimatePlot({
               const a = Math.min(e.low, e.high),
                 b = Math.max(e.low, e.high)
               const delay = shown ? at * step : 0
+              const outlined = flood && v === 'worse'
               return (
                 <motion.g
                   key={e.key}
@@ -287,73 +297,65 @@ export function EstimatePlot({
                   animate={{ opacity: dim ? 0.35 : 1 }}
                   transition={{ duration: duration.fast }}
                 >
-                  {/* The interval is a beam of light, brightest at the estimate and fading toward its ends, as
-                      the likelihood does. It grows outward from the estimate, then the estimate settles on it. */}
-                  <defs>
-                    <linearGradient
-                      id={`${uid}-b${at}`}
-                      gradientUnits="userSpaceOnUse"
-                      x1={x(a)}
-                      x2={x(b)}
-                    >
-                      <stop offset={0} style={{ stopColor: color }} stopOpacity={0.28} />
-                      <stop
-                        offset={clamp((x(e.value) - x(a)) / Math.max(1, x(b) - x(a)), 0.05, 0.95)}
-                        style={{ stopColor: color }}
-                        stopOpacity={0.95}
-                      />
-                      <stop offset={1} style={{ stopColor: color }} stopOpacity={0.28} />
-                    </linearGradient>
-                  </defs>
-                  {[
-                    { h: 16, filter: `url(#${uid}-glow)`, opacity: GLOW_OPACITY },
-                    { h: 8, filter: undefined, opacity: 1 },
-                  ].map((layer) => (
-                    <motion.rect
-                      key={layer.h}
-                      y={mid - layer.h / 2}
-                      height={layer.h}
-                      rx={layer.h / 2}
-                      fill={`url(#${uid}-b${at})`}
-                      filter={layer.filter}
-                      opacity={layer.opacity}
-                      initial={{ x: x(e.value), width: 0 }}
-                      animate={
-                        shown
-                          ? { x: x(a), width: Math.max(8, x(b) - x(a)) }
-                          : { x: x(e.value), width: 0 }
-                      }
-                      transition={reduced ? { duration: 0 } : { ...spring.morph, delay }}
-                    />
-                  ))}
-                  {active === at && (
-                    <circle
-                      cx={x(e.value)}
-                      cy={mid}
-                      r={14}
-                      style={{ fill: color }}
-                      opacity={0.16}
-                    />
-                  )}
-                  <motion.circle
-                    cy={mid}
-                    r={5.5}
-                    className="stroke-surface stroke-2"
+                  {/* The interval grows outward from its estimate, then the estimate settles on it. */}
+                  <motion.rect
+                    y={mid - TILE / 2}
+                    height={TILE}
+                    rx={TILE_RADIUS}
                     style={{
-                      fill: color,
-                      transformBox: 'fill-box',
-                      originX: '50%',
-                      originY: '50%',
+                      fill: outlined ? 'transparent' : color,
+                      stroke: outlined ? 'var(--ink-2)' : 'none',
+                      strokeWidth: 1.5,
                     }}
-                    initial={{ cx: x(e.value), scale: 0 }}
-                    animate={{ cx: x(e.value), scale: shown ? 1 : 0 }}
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : { cx: spring.smooth, scale: { ...spring.snappy, delay: delay + 0.12 } }
+                    initial={{ x: x(e.value), width: 0 }}
+                    animate={
+                      shown
+                        ? { x: x(a), width: Math.max(8, x(b) - x(a)) }
+                        : { x: x(e.value), width: 0 }
                     }
+                    transition={reduced ? { duration: 0 } : { ...spring.morph, delay }}
                   />
                 </motion.g>
+              )
+            })}
+            {/* The reference crosses the tiles in a channel of its own, so an interval that spans it is cut. */}
+            {['stroke-surface stroke-6', 'stroke-ink stroke-2 [stroke-dasharray:6_4]'].map(
+              (line) => (
+                <line
+                  key={line}
+                  x1={Math.round(x(reference))}
+                  x2={Math.round(x(reference))}
+                  y1={0}
+                  y2={height}
+                  className={line}
+                />
+              ),
+            )}
+            {/* The estimate is a hole in its tile, or a dot where the tile is only an outline. */}
+            {estimates.map((e, at) => {
+              const outlined = flood && verdictOf(e) === 'worse'
+              return (
+                <motion.circle
+                  key={e.key}
+                  cy={at * ROW + ROW / 2}
+                  r={5}
+                  className={cn(
+                    'transition-[fill] duration-standard ease-standard motion-reduce:transition-none',
+                    outlined ? 'fill-ink' : 'fill-surface',
+                    outlined && active !== null && active !== at && 'opacity-35',
+                  )}
+                  style={{ transformBox: 'fill-box', originX: '50%', originY: '50%' }}
+                  initial={{ cx: x(e.value), scale: 0 }}
+                  animate={{ cx: x(e.value), scale: shown ? 1 : 0 }}
+                  transition={
+                    reduced
+                      ? { duration: 0 }
+                      : {
+                          cx: spring.smooth,
+                          scale: { ...spring.snappy, delay: at * step + 0.12 },
+                        }
+                  }
+                />
               )
             })}
           </svg>
@@ -380,11 +382,13 @@ export function EstimatePlot({
               <span key={e.key} className="flex items-center justify-end gap-2">
                 <span className="text-sm font-medium tabular-nums">{format(e.value)}</span>
                 <span
-                  className="rounded-full px-2 py-0.5 text-xs font-medium"
-                  style={{
-                    backgroundColor: `color-mix(in oklab, ${TONE[v]} 16%, transparent)`,
-                    color: v === 'unclear' ? 'var(--ink-2)' : TONE[v],
-                  }}
+                  className={cn(
+                    'rounded-chip px-2 py-0.5 text-xs font-semibold',
+                    v === 'unclear' && 'bg-hover-2 text-ink-2',
+                    v === 'better' && 'bg-green text-on-status',
+                    v === 'worse' &&
+                      (flood ? 'text-ink inset-ring inset-ring-ink-2' : 'bg-red text-on-status'),
+                  )}
                 >
                   {labels.verdict[v]}
                 </span>

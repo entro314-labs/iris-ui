@@ -4,16 +4,19 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import {
-  AURORA_HUES,
-  AmbientLight,
-  FadeMask,
-  GlowFilter,
-  GLOW_OPACITY,
-  SweepGradient,
-  smoothPath,
-} from '@/lib/aurora'
 import { motionTokens } from '@/lib/motion-tokens'
+import {
+  FLOOD_CARD,
+  TILE_GAP,
+  VERDICT_HUES,
+  floodStyle,
+  labelsFit,
+  rampColor,
+  rampDomain,
+  rampShare,
+  tilePath,
+} from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 /** A range of values with a verdict, such as "Good" up to 2,500 ms. Bands follow each other upward. */
@@ -76,7 +79,10 @@ export interface HistogramProps {
   binCount?: number
   /** `log` spaces bins evenly by ratio, for heavily skewed measures such as durations. */
   scale?: 'linear' | 'log'
-  /** Lines at these statistics, labelled above the plot. The first is the headline at rest. */
+  /**
+   * Lines at these statistics, labelled above the plot and running behind the bars. The first is
+   * the headline at rest.
+   */
   markers?: HistogramMarker[]
   /** Ranges with a verdict, such as Core Web Vitals thresholds. Bars take their band's colour. */
   bands?: HistogramBand[]
@@ -84,17 +90,30 @@ export interface HistogramProps {
   locale?: string
   formatValue?: (value: number) => string
   labels?: Partial<HistogramLabels>
+  /** `flood` makes the chart a coloured card that takes the colour of the count being read. */
+  surface?: ChartSurface
   className?: string
 }
 
-const { spring, duration, ease } = motionTokens
+const { spring, duration, ease, stagger } = motionTokens
 const DEFAULT_MARKERS: HistogramMarker[] = ['median', 'p75']
-const TOP = 26
-const TONE_FILL: Record<HistogramBand['tone'], string> = {
-  good: 'var(--green)',
-  warning: 'var(--orange)',
-  danger: 'var(--red)',
-  neutral: 'var(--accent)',
+/** The height of a row of marker labels, and the room between the lowest row and the tallest tile. */
+const LABEL_ROW = 16,
+  LABEL_FOOT = 12
+/** The shortest tile that holds its number. */
+const LABEL_HEIGHT = 26
+/** On the flood surface a verdict is a strength of white, since every hue there is white. */
+const FLOOD_TONE: Record<HistogramBand['tone'], string> = {
+  good: 'color-mix(in srgb, var(--ink) 20%, var(--surface))',
+  neutral: 'color-mix(in srgb, var(--ink) 20%, var(--surface))',
+  warning: 'color-mix(in srgb, var(--ink) 36%, var(--surface))',
+  danger: 'color-mix(in srgb, var(--ink) 80%, var(--surface))',
+}
+/** The class of a number on a tile with this verdict, or on the ramp without one. */
+function textOn(tone: HistogramBand['tone'] | undefined, flood: boolean) {
+  if (!tone) return 'fill-on-ramp'
+  if (flood) return tone === 'danger' ? 'fill-surface' : 'fill-ink'
+  return tone === 'warning' ? 'fill-ink dark:fill-on-status' : 'fill-on-status'
 }
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
@@ -178,6 +197,48 @@ function ticksFor(max: number) {
   return { top: safe, ticks: [0, safe] }
 }
 
+interface LabelPlace {
+  side: 'left' | 'right'
+  /** The row the label sits in, counted up from the plot. */
+  row: number
+}
+
+/**
+ * Places each marker's label beside the top of its line, in order, so the first keeps the lowest
+ * row. A label takes the first place where it clears the labels already set and no line runs
+ * through it: right of its line, left of it, then the same a row higher.
+ */
+function placeLabels(marks: ReadonlyArray<{ x: number; text: string }>, width: number) {
+  const placed: Array<LabelPlace & { x: number; from: number; to: number }> = []
+  marks.forEach(({ x, text }, at) => {
+    const size = text.length * 6.6 + 12
+    const span = (side: LabelPlace['side']) =>
+      side === 'right' ? { from: x, to: x + size } : { from: x - size, to: x }
+    const clears = ({ side, row }: LabelPlace, strict: boolean) => {
+      const { from, to } = span(side)
+      return (
+        from >= 0 &&
+        to <= width + 40 &&
+        placed.every((p) => {
+          const apart = p.row !== row || to <= p.from || from >= p.to
+          const uncut =
+            (p.row < row || p.x <= from || p.x >= to) && (row < p.row || x <= p.from || x >= p.to)
+          return apart && uncut
+        }) &&
+        (!strict || marks.every((m, other) => other <= at || m.x <= from || m.x >= to))
+      )
+    }
+    const places = marks.flatMap((_, row): LabelPlace[] => [
+      { side: 'right', row },
+      { side: 'left', row },
+    ])
+    const place = places.find((p) => clears(p, true)) ??
+      places.find((p) => clears(p, false)) ?? { side: 'right', row: at }
+    placed.push({ ...place, x, ...span(place.side) })
+  })
+  return placed
+}
+
 export function Histogram({
   values,
   bins: binsProp,
@@ -191,6 +252,7 @@ export function Histogram({
   locale = 'en-US',
   formatValue,
   labels: labelsProp,
+  surface = 'plain',
   className,
 }: HistogramProps) {
   const labels = {
@@ -200,8 +262,6 @@ export function Histogram({
   }
   const reduced = useReducedMotionSafe()
   const id = useId()
-  // SVG ids are referenced from url(#…), so they keep to letters, digits and dashes.
-  const uid = `hg${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const rootRef = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
@@ -268,7 +328,14 @@ export function Histogram({
           t * (Math.log10(Math.max(lastEdge, 1e-9)) - Math.log10(Math.max(first, 1e-9))))
       : first + t * (lastEdge - first),
   )
-  const toY = (count: number) => height - (count / top) * (height - TOP)
+  const places = placeLabels(
+    marks.map((m) => ({ x: toX(m.value), text: `${labels.marker[m.marker]} ${format(m.value)}` })),
+    width,
+  )
+  const head = places.length
+    ? LABEL_FOOT + LABEL_ROW * (1 + Math.max(...places.map((place) => place.row)))
+    : LABEL_ROW
+  const toY = (count: number) => height - (count / top) * (height - head)
 
   // The scrubber reads one bin at a time; at rest the headline reads the first marker.
   const [active, setActive] = useState<number | null>(null)
@@ -312,45 +379,44 @@ export function Histogram({
     : headline
       ? `${labels.marker[headline.marker]} ${format(headline.value)}${suffix}`
       : label
-  // The distribution as one smooth form through the bins' middles, closed to the baseline at both
-  // ends. Its hues sweep across the verdict bands, or across the Aurora hues without bands.
-  const crest = bins.map((bin) => [(toX(bin.from) + toX(bin.to)) / 2, toY(bin.count)] as const)
-  const outline = crest.length
-    ? `M0 ${height}L${toX(first).toFixed(2)} ${height}L${crest[0]![0].toFixed(2)} ${crest[0]![1].toFixed(2)}${smoothPath(crest, false)}L${toX(lastEdge).toFixed(2)} ${height}`
-    : ''
-  const flat = crest.length
-    ? `M0 ${height}L${toX(first).toFixed(2)} ${height}L${crest[0]![0].toFixed(2)} ${height}${smoothPath(
-        crest.map(([cx]) => [cx, height] as const),
-        false,
-      )}L${toX(lastEdge).toFixed(2)} ${height}`
-    : ''
-  const sweep: Array<readonly [number, string]> = bands?.length
-    ? bands.flatMap((band, at) => {
-        const from = at === 0 ? first : (bands[at - 1]?.to ?? first)
-        const to = band.to ?? lastEdge
-        const a = clamp(toX(from) / Math.max(1, width), 0, 1),
-          b = clamp(toX(to) / Math.max(1, width), 0, 1)
-        // Each verdict holds its hue through the middle of its span and blends into the next at the edge.
-        return [
-          [a + (b - a) * 0.15, TONE_FILL[band.tone]],
-          [b - (b - a) * 0.15, TONE_FILL[band.tone]],
-        ] as const
-      })
-    : AURORA_HUES.map((hue, at) => [at / (AURORA_HUES.length - 1), hue] as const)
-  // Where a marker meets the form: between the two bin middles around it.
-  const curveY = (v: number) => {
-    const x = toX(v)
-    const after = crest.findIndex(([cx]) => cx >= x)
-    if (after <= 0) return crest[Math.max(0, after)]?.[1] ?? height
-    const [x0, y0] = crest[after - 1]!,
-      [x1, y1] = crest[after]!
-    return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-9, x1 - x0)
+  const flood = surface === 'flood'
+  const tones = flood ? FLOOD_TONE : VERDICT_HUES
+  const ramp = rampDomain(bins.map((bin) => bin.count))
+  // A bar takes the verdict its middle falls in, or the ramp's colour for its count.
+  const toneOf = (bin: HistogramBin) => {
+    const middle = log ? Math.sqrt(bin.from * bin.to) : (bin.from + bin.to) / 2
+    return bands?.find((band) => middle <= (band.to ?? Infinity))?.tone
   }
+  const slots = bins.map((bin) => {
+    const slot = toX(bin.to) - toX(bin.from),
+      gap = Math.min(TILE_GAP, slot / 5)
+    return { x: toX(bin.from) + gap / 2, w: slot - gap }
+  })
+  const labelled = labelsFit(
+    bins.map((bin) => grouped.format(bin.count)),
+    Math.min(...slots.map((slot) => slot.w)),
+  )
+  const binOf = (value: number) => bins.find((bin) => value >= bin.from && value <= bin.to)
+  // At rest the flood takes the colour of the bin the headline statistic falls in.
+  const resting = headline && binOf(headline.value)
+  const step = reduced ? 0 : Math.min(stagger.item, 0.36 / Math.max(1, bins.length))
+  /** The baseline of a row of marker labels. */
+  const rowY = (row: number) => head - LABEL_FOOT - LABEL_ROW * row
+  const markMove = reduced
+    ? { duration: 0 }
+    : { ...spring.smooth, opacity: { duration: duration.standard, delay: 0.35 } }
 
   return (
     <figure
       ref={rootRef}
-      className={cn('m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-ink', className)}
+      className={cn(
+        'm-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-ink',
+        flood && FLOOD_CARD,
+        className,
+      )}
+      style={
+        flood ? floodStyle(rampShare((reading ?? resting)?.count ?? ramp.high, ramp)) : undefined
+      }
       aria-labelledby={`${id}-t`}
     >
       <figcaption id={`${id}-t`} className="sr-only">
@@ -361,7 +427,7 @@ export function Histogram({
         <span className="text-sm leading-body text-ink-2">
           {reading ? labels.inBin : headline ? labels.marker[headline.marker] : label}
         </span>
-        <span className="flex items-baseline gap-[6px] font-display text-3xl leading-display font-medium tracking-display tabular-nums">
+        <span className="flex items-baseline gap-[6px] font-display text-4xl leading-display font-semibold tracking-display tabular-nums">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={reading ? `b${index}` : 'm'}
@@ -394,132 +460,119 @@ export function Histogram({
       </div>
 
       <div className="relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[auto_22px]">
-        <AmbientLight
-          hues={bands?.length ? bands.map((band) => TONE_FILL[band.tone]) : AURORA_HUES}
-          className="-z-1"
-        />
         <div ref={plotRef} className="relative min-w-0 [grid-area:1/1]" style={{ height }}>
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden="true">
-            <defs>
-              <SweepGradient id={`${uid}-hue`} stops={sweep} />
-              <GlowFilter id={`${uid}-glow`} />
-              <FadeMask id={`${uid}-fade`} width={width} height={height} from={0.7} to={0.04} />
-              <clipPath id={`${uid}-under`}>
-                <path d={outline} />
-              </clipPath>
-            </defs>
-            {ticks.slice(1).map((t) => (
+            {ticks.map((t) => (
               <line
                 key={t}
                 x1={0}
                 x2="100%"
                 y1={Math.round(toY(t)) + 0.5}
                 y2={Math.round(toY(t)) + 0.5}
-                className="stroke-line stroke-1 opacity-60 [shape-rendering:crispEdges]"
+                className="stroke-line stroke-1 [shape-rendering:crispEdges]"
               />
             ))}
-            {/* Three layers of the same form, a little taller and fainter outward, read as a soft mountain of light. */}
-            {[1.08, 1.03, 1].map((lift, at) => (
-              <motion.path
-                key={lift}
-                fill={`url(#${uid}-hue)`}
-                mask={`url(#${uid}-fade)`}
-                style={{ originY: '100%', transformBox: 'view-box' }}
-                initial={{ d: flat, opacity: 0 }}
+            {/* A marker stands on the bar its statistic falls in. The labels come after every line, so their casing clears any that passes close. */}
+            {marks.map((m, at) => (
+              <motion.line
+                key={m.marker}
+                className={cn(
+                  'stroke-2',
+                  at === 0 ? 'stroke-ink' : 'stroke-ink-2 [stroke-dasharray:4_3]',
+                )}
+                y1={rowY(places[at]!.row) - 10}
+                initial={false}
                 animate={{
-                  d: shown ? outline : flat,
-                  opacity: shown ? 0.28 + at * 0.24 : 0,
-                  scaleY: lift,
+                  x: Math.round(toX(m.value)),
+                  y2: toY(binOf(m.value)?.count ?? 0) - TILE_GAP / 2,
+                  opacity: shown ? 1 : 0,
                 }}
-                transition={
-                  reduced
-                    ? { duration: 0 }
-                    : {
-                        d: { ...spring.morph, delay: at * 0.05 },
-                        opacity: { duration: duration.considered },
-                        scaleY: spring.morph,
-                      }
-                }
+                transition={markMove}
               />
             ))}
-            {/* The read bin lights the slice of the form above it. */}
-            {reading && (
-              <rect
-                x={toX(reading.from)}
-                y={0}
-                width={Math.max(1, toX(reading.to) - toX(reading.from))}
-                height={height}
-                clipPath={`url(#${uid}-under)`}
-                fill={`url(#${uid}-hue)`}
-                opacity={0.55}
-              />
-            )}
-            <motion.path
-              fill="none"
-              stroke={`url(#${uid}-hue)`}
-              strokeWidth={7}
-              filter={`url(#${uid}-glow)`}
-              opacity={GLOW_OPACITY}
-              initial={{ d: flat }}
-              animate={{ d: shown ? outline : flat }}
-              transition={reduced ? { duration: 0 } : spring.morph}
-            />
-            <motion.path
-              fill="none"
-              stroke={`url(#${uid}-hue)`}
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-              initial={{ d: flat }}
-              animate={{ d: shown ? outline : flat }}
-              transition={reduced ? { duration: 0 } : spring.morph}
-            />
-            <line
-              x1={0}
-              x2="100%"
-              y1={height - 0.5}
-              y2={height - 0.5}
-              className="stroke-line-strong stroke-1 [shape-rendering:crispEdges]"
-            />
-            {/* Markers: a fine line, a ring where it meets the form, and a label above that steps aside from its neighbour. */}
             {marks.map((m, at) => {
-              const x = Math.round(toX(m.value)) + 0.5
-              const prev = at > 0 ? toX(marks[at - 1]!.value) : -Infinity
-              const lift = Math.abs(x - prev) < 80 ? 14 : 0
+              const { side, row } = places[at]!
               return (
-                <motion.g
+                <motion.text
                   key={m.marker}
+                  y={rowY(row)}
+                  textAnchor={side === 'left' ? 'end' : 'start'}
+                  className={cn(
+                    'stroke-surface stroke-4 text-(length:--text-xs) tabular-nums transition-[stroke] duration-standard ease-standard [paint-order:stroke] motion-reduce:transition-none',
+                    at === 0 ? 'fill-ink font-semibold' : 'fill-ink-2',
+                  )}
                   initial={false}
-                  animate={{ x, opacity: shown ? 1 : 0 }}
-                  transition={
-                    reduced
-                      ? { duration: 0 }
-                      : { x: spring.smooth, opacity: { duration: duration.standard, delay: 0.35 } }
-                  }
+                  animate={{
+                    x: Math.round(toX(m.value)) + (side === 'left' ? -7 : 7),
+                    opacity: shown ? 1 : 0,
+                  }}
+                  transition={markMove}
                 >
-                  <line
-                    y1={TOP - 6 - lift}
-                    y2={height}
-                    className={cn('stroke-ink stroke-1', at > 0 && '[stroke-dasharray:2_3]')}
-                    strokeOpacity={at === 0 ? 0.6 : 0.4}
+                  {labels.marker[m.marker]} {format(m.value)}
+                </motion.text>
+              )
+            })}
+            {bins.map((bin, at) => {
+              if (bin.count === 0) return null
+              const { x, w } = slots[at]!
+              const lit = index === at
+              const tone = toneOf(bin)
+              const y = toY(bin.count),
+                size = Math.max(2, height - y)
+              const inside = size >= LABEL_HEIGHT
+              const move = reduced
+                ? { duration: 0 }
+                : { ...spring.morph, delay: shown ? at * step : 0 }
+              return (
+                <g key={at}>
+                  <motion.path
+                    className="transition-[fill] duration-fast ease-standard motion-reduce:transition-none"
+                    style={{
+                      fill: lit
+                        ? 'var(--ink)'
+                        : tone
+                          ? tones[tone]
+                          : rampColor(rampShare(bin.count, ramp)),
+                    }}
+                    initial={{ d: tilePath(x, height - 2, w, 2), opacity: 0 }}
+                    animate={{
+                      d: shown
+                        ? tilePath(x, height - size, w, size)
+                        : tilePath(x, height - 2, w, 2),
+                      opacity: shown ? 1 : 0,
+                    }}
+                    transition={move}
                   />
-                  <motion.circle
-                    r={at === 0 ? 5 : 4}
-                    className="fill-surface stroke-ink stroke-2"
-                    initial={false}
-                    animate={{ cy: curveY(m.value) }}
-                    transition={reduced ? { duration: 0 } : spring.smooth}
-                  />
-                  <text
-                    x={6}
-                    y={TOP - 10 - lift}
-                    className={cn(
-                      'fill-ink stroke-surface stroke-[3px] text-[length:var(--text-xs)] tabular-nums [paint-order:stroke]',
-                      at === 0 ? 'font-semibold' : 'fill-ink-2',
-                    )}
-                  >
-                    {labels.marker[m.marker]} {format(m.value)}
-                  </text>
-                </motion.g>
+                  {labelled && (
+                    <motion.text
+                      x={x + w / 2}
+                      textAnchor="middle"
+                      className={cn(
+                        'font-display text-label-sm font-semibold tabular-nums',
+                        inside
+                          ? lit
+                            ? 'fill-surface'
+                            : textOn(tone, flood)
+                          : 'fill-ink stroke-surface stroke-4 [paint-order:stroke]',
+                      )}
+                      initial={false}
+                      animate={{
+                        y: inside ? height - size + 19 : height - size - 7,
+                        opacity: shown ? 1 : 0,
+                      }}
+                      transition={
+                        reduced
+                          ? { duration: 0 }
+                          : {
+                              y: spring.smooth,
+                              opacity: { duration: duration.standard, delay: 0.2 },
+                            }
+                      }
+                    >
+                      {grouped.format(bin.count)}
+                    </motion.text>
+                  )}
+                </g>
               )
             })}
           </svg>
@@ -598,8 +651,8 @@ export function Histogram({
             return (
               <li key={band.label} className="flex items-center gap-1.5">
                 <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: TONE_FILL[band.tone] }}
+                  className="size-2 rounded-mark"
+                  style={{ backgroundColor: tones[band.tone] }}
                   aria-hidden="true"
                 />
                 <span>{band.label}</span>

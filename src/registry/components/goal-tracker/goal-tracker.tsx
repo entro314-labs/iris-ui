@@ -15,6 +15,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 import { motionTokens } from '@/lib/motion-tokens'
+import { FLOOD_CARD, floodStyle, rampColor } from '@/lib/tiles'
+import type { ChartSurface } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 
 import { AnimatedCounter } from '../animated-counter/animated-counter'
@@ -33,8 +35,8 @@ export interface GoalTrackerGoal {
 }
 
 /**
- * Use a goal tracker for a few targets over the same period, read on any day: each goal is a soft
- * bar with its share set large, and one scrubber moves every bar through the period together.
+ * Use a goal tracker for a few targets over the same period, read on any day: each goal is a solid
+ * tile with its share set large, and one scrubber moves every bar through the period together.
  */
 export interface GoalTrackerProps {
   goals: GoalTrackerGoal[]
@@ -48,6 +50,8 @@ export interface GoalTrackerProps {
   dayLabel?: (day: number) => string
   /** Called with the day being read, and with null when the reading returns to today. */
   onDayChange?: (day: number | null) => void
+  /** `flood` makes the goals a coloured card that takes the colour of the progress being read. */
+  surface?: ChartSurface
   className?: string
 }
 
@@ -85,7 +89,8 @@ function GoalRow({
   day,
   pace,
   holding,
-  dimmed,
+  pointed,
+  flood,
   onPoint,
 }: {
   goal: GoalTrackerGoal
@@ -94,7 +99,9 @@ function GoalRow({
   day: number
   pace: number
   holding: boolean
-  dimmed: boolean
+  /** The goal the pointer is on, if any. */
+  pointed: string | null
+  flood: boolean
   onPoint: (id: string | null) => void
 }) {
   const reduceMotion = !!useReducedMotion()
@@ -113,8 +120,11 @@ function GoalRow({
   )
   const stretch = useSpring(push, motionTokens.spring.snappy)
   const fill = useTransform(share, (value) => `${(Math.min(1, value) - 1) * 100}%`)
-  // The fill slides in from the left; its light is held still against it, so it always fades in from the row's start.
+  // The fill slides in from the left with its own copy of the row's text, held still against it, so
+  // the text changes colour exactly at the fill's end. The copy also undoes the stretch.
   const hold = useTransform(share, (value) => `${(1 - Math.min(1, value)) * 100}%`)
+  const level = useTransform(stretch, (value) => 1 / value)
+  const color = useTransform(share, (value) => rampColor(clamp(value, 0, 1)))
 
   const total = goal.series[Math.min(day, goal.series.length - 1)] ?? 0
   const ratio = total / goal.goal
@@ -131,51 +141,79 @@ function GoalRow({
         ? 'on pace'
         : null
 
-  return (
-    <li
+  const lit = pointed === goal.id
+  // The row's text, drawn on the track and again on each fill, in the colour that reads there.
+  const text = (tone: string, quiet: string) => (
+    <span
       className={cn(
-        'relative flex items-center gap-3 px-4 py-3 transition-opacity duration-fast ease-standard motion-reduce:transition-none',
-        dimmed && 'opacity-45',
+        'flex size-full items-center gap-3 px-4 py-3 transition-colors duration-fast ease-standard motion-reduce:transition-none',
+        tone,
       )}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(goal.id)}
     >
-      <motion.span
-        className="absolute inset-0 origin-left overflow-hidden rounded-card bg-hover"
-        style={{ scaleX: stretch }}
-        aria-hidden="true"
-      >
-        {/* Aurora: the fill is light that fades in from the start of the row and glows at its tip. */}
-        <motion.span
-          className="absolute inset-0 overflow-hidden rounded-card shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--accent)_55%,transparent),inset_-16px_0_16px_-14px_color-mix(in_oklab,var(--accent)_45%,transparent)] transition-opacity duration-standard ease-standard motion-reduce:transition-none dark:shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--accent)_70%,transparent),inset_-18px_0_18px_-14px_color-mix(in_oklab,var(--accent)_60%,transparent)]"
-          style={{ x: fill, opacity: over ? 0 : 1 }}
-        >
-          <motion.span
-            className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_3%,transparent),color-mix(in_oklab,var(--accent)_20%,transparent))] dark:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_4%,transparent),color-mix(in_oklab,var(--accent)_28%,transparent))]"
-            style={{ x: hold }}
-          />
-        </motion.span>
-        <motion.span
-          className="absolute inset-0 rounded-card bg-[linear-gradient(90deg,color-mix(in_oklab,var(--orange)_6%,transparent),color-mix(in_oklab,var(--orange)_24%,transparent))] shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--orange)_60%,transparent),inset_-16px_0_16px_-14px_color-mix(in_oklab,var(--orange)_50%,transparent)] dark:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--orange)_8%,transparent),color-mix(in_oklab,var(--orange)_30%,transparent))]"
-          initial={false}
-          animate={{ x: over ? '0%' : '100%' }}
-          transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}
-        />
-      </motion.span>
-      <span className="relative min-w-0 flex-1">
-        <span className="block truncate text-sm leading-body text-ink">{goal.label}</span>
-        <span className="mt-0.5 block truncate text-xs leading-body text-ink-2 tabular-nums">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm leading-body font-medium">{goal.label}</span>
+        <span className={cn('mt-0.5 block truncate text-xs leading-body tabular-nums', quiet)}>
           {format(total)} of {format(goal.goal)}
           {note && (
-            <span className={cn(past && 'font-medium text-ink')}>
+            <span className={cn(past && 'font-semibold')}>
               {' · '}
               {note}
             </span>
           )}
         </span>
       </span>
-      <span className="relative flex-none" aria-hidden="true">
-        <AnimatedCounter value={over ? percent : Math.min(100, percent)} suffix="%" />
+      <AnimatedCounter
+        value={over ? percent : Math.min(100, percent)}
+        suffix="%"
+        className="flex-none font-semibold text-inherit"
+      />
+    </span>
+  )
+  const onFill = flood || lit ? 'text-surface' : 'text-on-ramp'
+
+  return (
+    <li
+      className={cn(
+        'relative transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+        // Every fill on the flood surface is white already, so there the other goals step back instead.
+        flood && pointed !== null && !lit && 'opacity-45',
+      )}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(goal.id)}
+    >
+      <motion.span
+        className="absolute inset-0 origin-left rounded-control bg-hover"
+        style={{ scaleX: stretch }}
+        aria-hidden="true"
+      />
+      <span className="relative block" aria-hidden="true">
+        {text('text-ink', 'text-ink-2')}
       </span>
+      <motion.span
+        className="absolute inset-0 origin-left overflow-hidden rounded-control"
+        style={{ scaleX: stretch }}
+        aria-hidden="true"
+      >
+        <motion.span
+          className="absolute inset-0 overflow-hidden rounded-control transition-[background-color] duration-fast ease-standard motion-reduce:transition-none"
+          style={{ x: fill, backgroundColor: flood || lit ? 'var(--ink)' : color }}
+        >
+          <motion.span className="absolute inset-0 origin-left" style={{ x: hold, scaleX: level }}>
+            {text(onFill, '')}
+          </motion.span>
+        </motion.span>
+        {/* Past the goal, a second fill slides in from the right over the first. */}
+        <motion.span
+          className={cn(
+            'absolute inset-0 rounded-control transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
+            flood || lit ? 'bg-ink' : 'bg-orange',
+          )}
+          initial={false}
+          animate={{ x: over ? '0%' : '100%' }}
+          transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}
+        >
+          {text(flood || lit ? 'text-surface' : 'text-ink dark:text-on-status', '')}
+        </motion.span>
+      </motion.span>
       <span className="sr-only">
         {`${goal.label}: ${format(total)} of ${format(goal.goal)}, ${percent}%${note ? `, ${note}` : ''}`}
       </span>
@@ -190,6 +228,7 @@ export function GoalTracker({
   label,
   dayLabel = DEFAULT_DAY_LABEL,
   onDayChange,
+  surface = 'plain',
   className,
 }: GoalTrackerProps) {
   const reduceMotion = !!useReducedMotion()
@@ -292,6 +331,12 @@ export function GoalTracker({
     glideTo(clamp(next, 0, end))
   }
 
+  const flood = surface === 'flood'
+  const progress = goals
+    .filter((goal) => pointed === null || goal.id === pointed)
+    .map((goal) =>
+      Math.min(1, (goal.series[Math.min(day, goal.series.length - 1)] ?? 0) / goal.goal),
+    )
   const pace = (day + 1) / days
   const crossed = [
     ...new Set(
@@ -313,11 +358,16 @@ export function GoalTracker({
   return (
     <section
       ref={root}
-      className={cn('min-w-0 font-body tracking-body text-ink', className)}
+      className={cn('min-w-0 font-body tracking-body text-ink', flood && FLOOD_CARD, className)}
+      style={
+        flood
+          ? floodStyle(progress.reduce((sum, at) => sum + at, 0) / Math.max(1, progress.length))
+          : undefined
+      }
       aria-label={label}
       onPointerLeave={(event) => event.pointerType === 'mouse' && setPointed(null)}
     >
-      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
         {goals.map((goal) => (
           <GoalRow
             key={goal.id}
@@ -327,7 +377,8 @@ export function GoalTracker({
             day={day}
             pace={pace}
             holding={holding}
-            dimmed={pointed !== null && pointed !== goal.id}
+            pointed={pointed}
+            flood={flood}
             onPoint={setPointed}
           />
         ))}

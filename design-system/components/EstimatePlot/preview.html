@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=330 -->
+<!-- @dsCard group="Charts" height=610 -->
 <!doctype html>
 <html>
   <head>
@@ -30,6 +30,9 @@
         border: 1px solid var(--line);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow-card);
+        width: 620px;
+      }
+      .ax-flood {
         width: 620px;
       }
     </style>
@@ -76,18 +79,38 @@
       ]
       ReactDOM.createRoot(document.getElementById('root')).render(
         h(
-          'div',
-          { className: 'ax-col' },
-          h('span', { className: 'ax-label' }, 'A/B test results against control'),
+          React.Fragment,
+          null,
           h(
             'div',
-            { className: 'ax-panel' },
-            h(A.EstimatePlot, {
-              estimates: variants,
-              label: 'Lift in signups over control',
-              unit: '%',
-              referenceLabel: 'Control',
-            }),
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'A/B test results against control'),
+            h(
+              'div',
+              { className: 'ax-panel' },
+              h(A.EstimatePlot, {
+                estimates: variants,
+                label: 'Lift in signups over control',
+                unit: '%',
+                referenceLabel: 'Control',
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+            h(
+              'div',
+              { className: 'ax-flood' },
+              h(A.EstimatePlot, {
+                estimates: variants,
+                label: 'Lift in signups over control, flood',
+                unit: '%',
+                referenceLabel: 'Control',
+                surface: 'flood',
+              }),
+            ),
           ),
         ),
       )

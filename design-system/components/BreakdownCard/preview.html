@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=440 -->
+<!-- @dsCard group="Charts" height=856 -->
 <!doctype html>
 <html>
   <head>
@@ -103,6 +103,20 @@
             change: -2.4,
             limit: 4,
             defaultView: 'change',
+          }),
+          card('Bars view', {
+            title: 'Top referrers · capydb.dev',
+            items: referrers,
+            period: 'Last 7 days',
+            change: 14.6,
+            defaultView: 'bars',
+          }),
+          card('On the flood surface', {
+            title: 'Top referrers · capydb.dev',
+            items: referrers,
+            period: 'Last 7 days',
+            change: 14.6,
+            surface: 'flood',
           }),
         )
       }

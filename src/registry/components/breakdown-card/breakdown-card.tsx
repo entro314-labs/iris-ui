@@ -8,6 +8,8 @@ import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode 
 
 import { motionTokens } from '@/lib/motion-tokens'
 import { RollingNumber } from '@/lib/rolling-number'
+import { TILE_RADIUS, floodStyle, rampColor, rampDomain, rampShare, splitText } from '@/lib/tiles'
+import type { ChartSurface, RampDomain } from '@/lib/tiles'
 import { cn } from '@/lib/utils'
 import SegmentedControl from '@/registry/components/segmented-control/segmented-control'
 
@@ -22,7 +24,7 @@ export interface BreakdownItem {
 }
 
 /**
- * `list` ranks rows with proportional fills, `bars` compares shares, `change` charts each row's
+ * `list` ranks rows with proportional tiles, `bars` compares shares, `change` charts each row's
  * change.
  */
 export type BreakdownView = 'list' | 'bars' | 'change'
@@ -91,6 +93,8 @@ export interface BreakdownCardProps {
    */
   onItemAction?: (item: BreakdownItem) => void
   labels?: Partial<BreakdownLabels>
+  /** `flood` fills the card with the colour of the value being read, with the data in white. */
+  surface?: ChartSurface
   /** The card fills its container; give it a width here when it should not. */
   className?: string
 }
@@ -99,8 +103,8 @@ const isView = (value: string): value is BreakdownView =>
   value === 'list' || value === 'bars' || value === 'change'
 
 const { duration, spring, stagger } = motionTokens
-const ROW = 32
-const GAP = 6
+const ROW = 34
+const GAP = 4
 const OTHER = '__other'
 const STEPS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
 const trend = (value: number) => (value >= 0 ? 'text-green' : 'text-red')
@@ -113,6 +117,8 @@ interface Shared {
   items: BreakdownItem[]
   scope: string
   max: number
+  ramp: RampDomain
+  flood: boolean
   area: number
   focused: string | null
   reduced: boolean
@@ -134,9 +140,9 @@ interface HitHandlers {
 }
 
 /**
- * A total broken down by where it came from, such as visitors by referrer. Rows rank with fills in
+ * A total broken down by where it came from, such as visitors by referrer. Rows rank with tiles in
  * proportion; switch to bars to compare shares or to change to see what grew and shrank, and every
- * fill, icon and value glides to its place in the new view. Pointing at or focusing a row puts its
+ * tile, icon and value glides to its place in the new view. Pointing at or focusing a row puts its
  * own number and share in the header.
  */
 export function BreakdownCard({
@@ -153,6 +159,7 @@ export function BreakdownCard({
   locale = 'en-US',
   onItemAction,
   labels: givenLabels,
+  surface = 'plain',
   className,
 }: BreakdownCardProps) {
   const labels = { ...defaultLabels, ...givenLabels }
@@ -243,6 +250,8 @@ export function BreakdownCard({
     },
   })
 
+  const ramp = rampDomain(data.rows.map((item) => item.value))
+  const flood = surface === 'flood'
   const area = Math.max(180, data.rows.length * (ROW + GAP) - GAP)
   const shared: Shared = {
     act: onItemAction,
@@ -250,6 +259,8 @@ export function BreakdownCard({
     items: data.rows,
     scope,
     max: data.max,
+    ramp,
+    flood,
     area,
     focused,
     reduced,
@@ -264,7 +275,14 @@ export function BreakdownCard({
 
   return (
     <div
-      className={cn('flex w-full flex-col rounded-window bg-canvas p-1.5 shadow-card', className)}
+      className={cn(
+        'flex w-full flex-col rounded-window p-1.5',
+        flood
+          ? 'bg-surface transition-colors duration-standard ease-standard motion-reduce:transition-none'
+          : 'bg-canvas shadow-card',
+        className,
+      )}
+      style={flood ? floodStyle(rampShare(on?.value ?? data.max, ramp)) : undefined}
     >
       <div className="flex items-center justify-between gap-3 py-1 pl-3">
         <h3 className="min-w-0 truncate text-label font-medium text-ink">{title}</h3>
@@ -280,7 +298,12 @@ export function BreakdownCard({
           }}
         />
       </div>
-      <div className="mt-1.5 rounded-card bg-surface px-4 pt-3.5 pb-4 shadow-card max-[380px]:px-3">
+      <div
+        className={cn(
+          'mt-1.5 rounded-card px-4 pt-3.5 pb-4 max-[380px]:px-3',
+          !flood && 'bg-surface shadow-card',
+        )}
+      >
         <div className="mb-4 flex items-end justify-between gap-3">
           <p className="flex min-w-0 items-baseline gap-1.5">
             <span className="text-2xl leading-none font-semibold tracking-display text-ink">
@@ -367,26 +390,37 @@ function Hit({
 }
 
 /**
- * The fill behind a row, the bar in the bars view, the change bar: one shape that morphs between
- * them.
+ * The tile behind a row's label, the bar in the bars view, the change bar: one shape that morphs
+ * between them. The row being read turns to ink.
  */
 function Shape({
   item,
   index,
   shared,
-  className,
+  color,
+  outlined = false,
 }: {
   item: BreakdownItem
   index: number
   shared: Shared
-  className: string
+  color: string
+  /** Drawn as an outline, for a fall on the flood surface, where green and red are both white. */
+  outlined?: boolean
 }) {
+  const on = shared.focused === item.id
   return (
     <motion.span
       aria-hidden="true"
       layoutId={`${shared.scope}-shape-${item.id}`}
       transition={shared.move(index)}
-      className={cn('absolute rounded-control', layers, className)}
+      className={cn(
+        'absolute inset-0 transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
+        outlined && !on && 'inset-ring-2 inset-ring-ink-2',
+      )}
+      style={{
+        borderRadius: TILE_RADIUS,
+        backgroundColor: on ? 'var(--ink)' : outlined ? 'transparent' : color,
+      }}
     />
   )
 }
@@ -398,7 +432,7 @@ function Icon({ item, index, shared }: { item: BreakdownItem; index: number; sha
       layout="position"
       layoutId={`${shared.scope}-icon-${item.id}`}
       transition={shared.move(index)}
-      className="relative grid size-5.5 shrink-0 place-items-center rounded-chip bg-surface text-ink-2 shadow-hairline [&_svg]:size-3.5"
+      className="relative grid size-5.5 shrink-0 place-items-center rounded-chip bg-surface text-ink-2 inset-ring inset-ring-line [&_svg]:size-3.5"
     >
       {item.icon}
     </motion.span>
@@ -433,113 +467,99 @@ function Value({
   )
 }
 
-/**
- * Aurora: each shape is light that fades in from where its bar starts and glows at its data end, in
- * one direction per view (`--to`). `--lo` and `--hi` are how strongly the hue shows at the start
- * and at the tip, and `--on` the tip of a pointed row; the glow is a little stronger on a dark
- * surface.
- */
-const light = {
-  list: '[--to:90deg] shadow-[inset_-1px_0_0_color-mix(in_oklab,var(--hue)_50%,transparent),inset_-14px_0_14px_-10px_color-mix(in_oklab,var(--hue)_40%,transparent)]',
-  bars: '[--to:0deg] shadow-[inset_0_2px_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_0_16px_16px_-14px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
-  grew: '[--to:90deg] shadow-[inset_-2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_-12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
-  shrank:
-    '[--to:270deg] shadow-[inset_2px_0_0_color-mix(in_oklab,var(--hue)_60%,transparent),inset_12px_0_12px_-10px_color-mix(in_oklab,var(--hue)_45%,transparent)]',
-  accent:
-    '[--hue:var(--accent)] [--lo:2%] [--hi:13%] [--on:24%] dark:[--lo:3%] dark:[--hi:20%] dark:[--on:32%]',
-}
-
-/**
- * A gradient cannot ease into another, so the light at rest and a pointed row's brighter light are
- * two layers, and pointing crossfades them. Both share the hue of the shape's edge glow, so
- * painting them above it rather than beneath looks the same.
- */
-const layers = cn(
-  'before:absolute before:inset-0 before:rounded-[inherit] before:bg-[linear-gradient(var(--to),color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--hi),transparent))]',
-  'after:absolute after:inset-0 after:rounded-[inherit] after:bg-[linear-gradient(var(--to),color-mix(in_oklab,var(--hue)_var(--lo),transparent),color-mix(in_oklab,var(--hue)_var(--on),transparent))] after:opacity-0',
-  'before:transition-opacity before:duration-fast before:ease-standard group-data-on:before:opacity-0 motion-reduce:before:transition-none',
-  'after:transition-opacity after:duration-fast after:ease-standard group-data-on:after:opacity-100 motion-reduce:after:transition-none',
-)
-
 function List(shared: Shared) {
-  const { items, max, format, move, reduced, signed } = shared
+  const { items, max, ramp, focused, format, move, reduced, signed } = shared
+  const changes = items.some((item) => item.change !== undefined)
   return (
-    <div className="flex h-full flex-col" style={{ gap: GAP }}>
-      {items.map((item, index) => (
-        <Hit
-          key={item.id}
-          item={item}
-          shared={shared}
-          className="relative flex shrink-0 items-center gap-2.5 px-1.5"
-          style={{ height: ROW }}
-        >
-          <span
-            className="absolute inset-y-0 left-0"
-            style={{ width: `${Math.max(12, (item.value / max) * 100)}%` }}
+    // The rows share their columns, so every tile is measured on the same width and only its label can lie across it.
+    <div
+      className={cn(
+        'grid content-start gap-x-2.5',
+        changes
+          ? 'grid-cols-[auto_minmax(0,1fr)_auto_auto]'
+          : 'grid-cols-[auto_minmax(0,1fr)_auto]',
+      )}
+      style={{ rowGap: GAP }}
+    >
+      {items.map((item, index) => {
+        const share = (item.value / max) * 100
+        const text = focused === item.id ? '--surface' : '--on-ramp'
+        return (
+          <Hit
+            key={item.id}
+            item={item}
+            shared={shared}
+            className="col-span-full grid grid-cols-subgrid items-center"
+            style={{ height: ROW }}
           >
-            <Shape
+            <Icon item={item} index={index} shared={shared} />
+            <span className="relative flex h-full min-w-0 items-center">
+              <span className="absolute inset-y-0 left-0 min-w-1.5" style={{ width: `${share}%` }}>
+                <Shape
+                  item={item}
+                  index={index}
+                  shared={shared}
+                  color={rampColor(rampShare(item.value, ramp))}
+                />
+              </span>
+              {/* The label turns from the tile's text to ink at the tile's end, on the spring the tile moves on. */}
+              <motion.span
+                aria-hidden="true"
+                layout="position"
+                layoutId={`${shared.scope}-label-${item.id}`}
+                transition={move(index)}
+                initial={{ opacity: 0, '--fill': share }}
+                animate={{ opacity: 1, '--fill': share }}
+                className="relative min-w-0 flex-1 truncate bg-clip-text px-2.5 py-1 text-label font-medium [-webkit-text-fill-color:transparent]"
+                style={{
+                  backgroundImage: splitText(`var(${text})`),
+                }}
+              >
+                {item.label}
+              </motion.span>
+            </span>
+            {item.change !== undefined && (
+              <motion.span
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{
+                  duration: reduced ? 0 : duration.fast,
+                  // After the rows settle, so the change never rides along with a moving tile.
+                  delay: reduced ? 0 : 0.18 + index * stagger.item,
+                }}
+                className={cn(
+                  'text-right text-caption tabular-nums max-[340px]:hidden',
+                  trend(item.change),
+                )}
+              >
+                {signed(item.change)}
+              </motion.span>
+            )}
+            <Value
               item={item}
               index={index}
               shared={shared}
-              // A fill held at its least width ends beside the label, where a tip would cross the text.
+              value={item.value}
+              text={format(item.value)}
               className={cn(
-                'inset-0',
-                light.list,
-                light.accent,
-                (item.value / max) * 100 <= 12 && 'shadow-none',
+                'justify-end text-label font-semibold text-ink',
+                changes ? 'col-start-4' : 'col-start-3',
               )}
             />
-          </span>
-          <Icon item={item} index={index} shared={shared} />
-          <motion.span
-            aria-hidden="true"
-            layout="position"
-            layoutId={`${shared.scope}-label-${item.id}`}
-            transition={move(index)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="relative min-w-0 flex-1 truncate text-label text-ink"
-          >
-            {item.label}
-          </motion.span>
-          {item.change !== undefined && (
-            <motion.span
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{
-                duration: reduced ? 0 : duration.fast,
-                // After the rows settle, so the change never rides along with a moving fill.
-                delay: reduced ? 0 : 0.18 + index * stagger.item,
-              }}
-              className={cn(
-                'relative shrink-0 text-caption tabular-nums max-[340px]:hidden',
-                trend(item.change),
-              )}
-            >
-              {signed(item.change)}
-            </motion.span>
-          )}
-          <Value
-            item={item}
-            index={index}
-            shared={shared}
-            value={item.value}
-            text={format(item.value)}
-            className="min-w-12 justify-end text-label text-ink"
-          />
-        </Hit>
-      ))}
+          </Hit>
+        )
+      })}
     </div>
   )
 }
 
 function Bars(shared: Shared) {
-  const { items, max, area, share } = shared
+  const { items, max, ramp, area, share } = shared
   // Room above each bar for its share and below it for the icon.
   const tall = area - 58
   return (
-    <div className="flex h-full items-end gap-2 max-[360px]:gap-1.5">
+    <div className="flex h-full items-end gap-1">
       {items.map((item, index) => (
         <Hit
           key={item.id}
@@ -553,7 +573,7 @@ function Bars(shared: Shared) {
             shared={shared}
             value={item.value}
             text={share(item.value)}
-            className="text-xs text-ink-2"
+            className="text-xs font-semibold text-ink"
           />
           <span
             className="relative block w-full"
@@ -563,7 +583,7 @@ function Bars(shared: Shared) {
               item={item}
               index={index}
               shared={shared}
-              className={cn('inset-0', light.bars, light.accent)}
+              color={rampColor(rampShare(item.value, ramp))}
             />
           </span>
           <Icon item={item} index={index} shared={shared} />
@@ -574,7 +594,7 @@ function Bars(shared: Shared) {
 }
 
 function Change(shared: Shared) {
-  const { items, signed } = shared
+  const { items, signed, flood } = shared
   const rows = items.toSorted((a, b) => (b.change ?? 0) - (a.change ?? 0))
   const up = Math.max(0, ...rows.map((row) => row.change ?? 0))
   const down = Math.max(0, ...rows.map((row) => -(row.change ?? 0)))
@@ -602,11 +622,11 @@ function Change(shared: Shared) {
             <span className="relative h-full min-w-0 flex-1">
               <span
                 aria-hidden="true"
-                className="absolute -inset-y-0.5 w-px bg-line"
+                className="absolute -inset-y-0.5 w-px bg-line-strong"
                 style={{ left: at }}
               />
               <span
-                className="absolute inset-y-1.5"
+                className="absolute inset-y-0.5"
                 style={
                   grew ? { left: at, width: `${width}%` } : { right: from, width: `${width}%` }
                 }
@@ -615,12 +635,14 @@ function Change(shared: Shared) {
                   item={item}
                   index={index}
                   shared={shared}
-                  className={cn(
-                    'inset-0 rounded-chip [--hi:30%] [--lo:6%] [--on:48%] dark:[--hi:38%] dark:[--lo:8%] dark:[--on:56%]',
-                    grew
-                      ? cn(light.grew, '[--hue:var(--green)]')
-                      : cn(light.shrank, '[--hue:var(--red)]'),
-                  )}
+                  color={
+                    item.change === undefined
+                      ? 'var(--line-strong)'
+                      : grew
+                        ? 'var(--green)'
+                        : 'var(--red)'
+                  }
+                  outlined={flood && !grew}
                 />
               </span>
               <span

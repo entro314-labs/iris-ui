@@ -1,4 +1,4 @@
-<!-- @dsCard group="Charts" height=400 -->
+<!-- @dsCard group="Charts" height=664 -->
 <!doctype html>
 <html>
   <head>
@@ -35,6 +35,9 @@
       .ax-code {
         font-family: var(--font-code);
         font-size: var(--text-caption);
+      }
+      .ax-flood {
+        width: 290px;
       }
     </style>
   </head>
@@ -121,6 +124,21 @@
               'div',
               { className: 'ax-panel' },
               h(A.BarList, { items: [], label: 'Top countries', loading: true, loadingRows: 4 }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'ax-col' },
+            h('span', { className: 'ax-label' }, 'On the flood surface'),
+            h(
+              'div',
+              { className: 'ax-flood' },
+              h(A.BarList, {
+                items: pages.slice(0, 5),
+                label: 'Top pages, flood',
+                showPercentage: true,
+                surface: 'flood',
+              }),
             ),
           ),
         )

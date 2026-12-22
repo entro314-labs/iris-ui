@@ -157,6 +157,7 @@ export const floodStyle = (share: number) =>
     '--accent-tint': white(17),
     '--on-accent': 'var(--surface)',
     '--focus-outline': 'var(--on-flood)',
+    '--shadow-hairline': '0 0 0 1px var(--line)',
     '--ramp-low': FLOOD_TILE,
     '--ramp-mid': FLOOD_TILE,
     '--ramp-high': FLOOD_TILE,
@@ -198,6 +199,13 @@ export const rampTile = (share: number, flood: boolean): TilePaint =>
   flood
     ? floodTile(share < 0.2 ? 14 + share * 20 : 34 + (share - 0.2) * 62)
     : { fill: rampColor(share), text: 'var(--on-ramp)' }
+
+/**
+ * The background of a label that crosses the end of its tile: `inside` up to `--fill` percent of
+ * its width, ink past it. Clip it to the text and leave the text itself transparent.
+ */
+export const splitText = (inside: string) =>
+  `linear-gradient(90deg, ${inside} calc(var(--fill) * 1%), var(--ink) calc(var(--fill) * 1%))`
 
 type Point = readonly [number, number]
 
