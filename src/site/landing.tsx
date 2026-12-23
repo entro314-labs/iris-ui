@@ -388,7 +388,7 @@ function TextDemo() {
           label="Reveal style"
           options={TITLE_VARIANTS.map((v) => ({ value: v, label: v }))}
           value={variant}
-          onValueChange={(v) => setVariant(v as TitleVariant)}
+          onValueChange={setVariant}
         />
       </div>
       <div className={C.titlebox}>

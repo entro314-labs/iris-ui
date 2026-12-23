@@ -32,7 +32,7 @@ export function ProgressRing({
   }
   return (
     <span
-      className="relative inline-flex items-center justify-center"
+      className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
     >
       <svg

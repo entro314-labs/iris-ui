@@ -1423,7 +1423,7 @@ export function UserMenu({
         <Face user={user} status={showStatus ? status : undefined} size="sm" />
         {showName && (
           <>
-            <span className="max-w-44 overflow-hidden leading-none font-medium text-ellipsis whitespace-nowrap max-sm:hidden">
+            <span className="max-w-44 overflow-hidden leading-normal font-medium text-ellipsis whitespace-nowrap max-sm:hidden">
               {user.name}
             </span>
             <ChevronDown

@@ -30,9 +30,17 @@
 - `ActivityHeatmap`'s terrain draws its columns in their level colours with reduced motion on; they were all the empty grey.
 - `DonutChart` keeps its width inside a flex container. It collapsed to nothing there, so a centred ring sat off to one side.
 - `BarChart` hides a value tick wherever the average label would overlap it; a tick close to the average showed faintly behind the label.
+- `UserMenu` no longer cuts the tails of g, p and y in the name on its trigger.
+- `AnimatedCounter` keeps the space in a `suffix` or `prefix` such as " min", in `MetricCard` too; the two ran together.
+- `SiteHeader` takes `sheetFooter`, shown at the end of its menu sheet, and `SiteFooter` takes `end`, shown in its closing row, so a site can put a language switch in both.
+- Links styled as the primary button in `SiteHeader`, `CtaSection` and `HeroSection` have the primary `Button`'s darker blue, so their white text passes 4.5:1 and they match the buttons beside them.
+- `TextRow` wraps a long value, such as an ID, inside the row; it ran past the card's edge.
+- `ProgressRing` keeps its size in a tight flex row; it was squeezed there, so the ring ran past its box and its content sat off centre.
 
 ### Added
 
+- `MetricCard` takes `value={null}` and shows a dash, for a metric that has no data yet, and `decimals` for values such as "3.4 h".
+- `SegmentedControl` types `onValueChange` by its options' values, so a union of views needs no cast.
 - `ApprovalCard` works as a form with fixed answers: `customAnswer={false}` drops the typed row, `requireAll` holds Send until every question is answered, and a question takes a `hint`.
 - `OtpInput` takes `slotLabel` and `FileDropzone` takes `labels`, so a translated page no longer reads out or shows their English words.
 - `PromptBar` takes your own menus: `sources`, `commands` and `models` (with `defaultModel`), each left out of the bar when its list is empty. `attachments={false}` and `dictation={false}` drop those controls, `maxLength` limits the prompt and `footer` adds quiet text to a `tall` bar. It always offered a newsroom's sources, commands and models before, so an app could not ship it.

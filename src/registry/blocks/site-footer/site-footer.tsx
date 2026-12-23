@@ -93,6 +93,8 @@ export interface SiteFooterProps {
   newsletter?: SiteFooterNewsletter | null
   /** A system status link. Pass null to hide it. */
   status?: { label: string; tone?: 'success' | 'warning' | 'danger'; href?: string } | null
+  /** Shown at the end of the closing row, such as a language switch. */
+  end?: ReactNode
   /** Year in the copyright line. */
   year?: number
   /**
@@ -374,6 +376,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
     socials = exampleSocials,
     newsletter = DEFAULT_NEWSLETTER,
     status = DEFAULT_STATUS,
+    end,
     year = CURRENT_YEAR,
     onNavigate,
     labels: givenLabels,
@@ -455,6 +458,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
       <div className={ends}>
         {statusNode}
         {socialNode}
+        {end}
       </div>
     </div>
   )
@@ -506,6 +510,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
           <div className={ends}>
             {statusNode}
             {socialNode}
+            {end}
           </div>
         </div>
       </footer>

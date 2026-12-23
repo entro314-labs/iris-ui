@@ -12,8 +12,11 @@ import { cn } from '@/lib/utils'
 import { AnimatedCounter } from '../animated-counter/animated-counter'
 export interface MetricCardProps {
   label: string
-  value: number
+  /** The number, or null while there is none to show: the card then holds a dash. */
+  value: number | null
   suffix?: string
+  /** Fixed decimal places of the value, such as 1 for "3.4 h". */
+  decimals?: number
   context: string
   change?: string
   /** Formatting locale of the value. Fixed to en-US by default so server and client agree. */
@@ -137,13 +140,14 @@ function Swap({
 }
 
 /** Where the number sits on the ramp: a percentage at its own share, any other number in the middle. */
-const shareOf = (value: number, suffix = '') =>
-  suffix.trim() === '%' ? Math.min(1, Math.max(0, value / 100)) : 0.5
+const shareOf = (value: number | null, suffix = '') =>
+  value !== null && suffix.trim() === '%' ? Math.min(1, Math.max(0, value / 100)) : 0.5
 
 export function MetricCard({
   label,
   value,
   suffix,
+  decimals,
   context,
   change,
   locale = 'en-US',
@@ -187,13 +191,20 @@ export function MetricCard({
           )}
         </AnimatePresence>
       </div>
-      <AnimatedCounter
-        value={value}
-        suffix={suffix}
-        locale={locale}
-        animateOnView
-        className="font-semibold"
-      />
+      {value === null ? (
+        <span className="block font-display text-3xl leading-none font-semibold tracking-display text-ink-3">
+          —
+        </span>
+      ) : (
+        <AnimatedCounter
+          value={value}
+          suffix={suffix}
+          decimals={decimals}
+          locale={locale}
+          animateOnView
+          className="font-semibold"
+        />
+      )}
       <p className="mt-4 text-sm leading-body text-ink-3">
         <Swap text={context} block />
       </p>

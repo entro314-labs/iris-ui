@@ -810,7 +810,7 @@
         "export": "SegmentedControl",
         "tags": ["control", "choice"],
         "status": "updated",
-        "changes": "Segments take an icon that replaces the label, and size=\"sm\" makes the control 32px tall."
+        "changes": "onValueChange is typed by the options' values. Segments take an icon that replaces the label, and size=\"sm\" makes the control 32px tall."
       },
       "dir": "src/registry/components/segmented-control"
     },
@@ -1456,7 +1456,7 @@
         "export": "MetricCard",
         "tags": ["data", "summary"],
         "status": "updated",
-        "changes": "Takes locale for the value's number format. Takes surface=\"flood\", which fills the card with its colour."
+        "changes": "A null value shows a dash, and decimals fixes the decimal places. Takes locale for the value's number format. Takes surface=\"flood\", which fills the card with its colour."
       },
       "dir": "src/registry/components/metric-card"
     },
@@ -3105,7 +3105,7 @@
         "export": "UserMenu",
         "tags": ["motion", "product"],
         "status": "updated",
-        "changes": "Passes other button props to the trigger, so Tooltip can wrap it. Takes labels for every word it draws and announces."
+        "changes": "The name on the trigger keeps its descenders. Passes other button props to the trigger, so Tooltip can wrap it. Takes labels for every word it draws and announces."
       },
       "dir": "src/registry/components/user-menu"
     },
@@ -4064,7 +4064,7 @@
         "group": "Blocks",
         "export": "SiteHeader",
         "status": "updated",
-        "changes": "Takes controls, a slot at the end of the bar for small controls such as a theme switch, and labels for its menu button. Its desktop navigation is now NavigationMenu; items and destinations use the NavigationMenuItem and NavigationDestination types."
+        "changes": "Takes controls, a slot at the end of the bar for small controls such as a theme switch, sheetFooter, a slot at the end of the menu sheet, and labels for its menu button. Its desktop navigation is now NavigationMenu; items and destinations use the NavigationMenuItem and NavigationDestination types."
       },
       "dir": "src/registry/blocks/site-header"
     },
@@ -4080,7 +4080,7 @@
         "group": "Blocks",
         "export": "SiteFooter",
         "status": "updated",
-        "changes": "Takes labels for every word it draws and announces."
+        "changes": "Takes labels for every word it draws and announces, and end, a slot in the closing row for a control such as a language switch."
       },
       "dir": "src/registry/blocks/site-footer"
     },
@@ -4442,7 +4442,7 @@
         "group": "Feedback",
         "export": "TextRow",
         "status": "updated",
-        "changes": "className is merged with cn, so a caller can set a tighter row height."
+        "changes": "A long value such as an ID wraps inside the row. className is merged with cn, so a caller can set a tighter row height."
       },
       "dir": "src/registry/components/text-row"
     },

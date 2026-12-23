@@ -329,7 +329,7 @@ function LumenDashboard({ narrow }: { narrow: boolean }) {
               label="Date range"
               options={lumenRanges}
               value={range}
-              onValueChange={(value) => setRange(value as LumenRange)}
+              onValueChange={setRange}
               className="flex-none"
             />
           </header>

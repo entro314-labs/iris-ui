@@ -68,6 +68,8 @@ export interface SiteHeaderProps {
    * one or two icon buttons.
    */
   controls?: ReactNode
+  /** Shown at the end of the menu sheet on narrow layouts, such as a language or theme switch. */
+  sheetFooter?: ReactNode
   /** Sticks to the top of its scroll container. Defaults to true. */
   sticky?: boolean
   /** The element that scrolls, when it is not the window. The header turns solid once it scrolls. */
@@ -219,6 +221,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     secondaryAction = DEFAULT_SECONDARY_ACTION,
     primaryAction = DEFAULT_PRIMARY_ACTION,
     controls,
+    sheetFooter,
     sticky = true,
     scrollContainer,
     scrollThreshold = 8,
@@ -340,7 +343,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       'inline-flex h-9 cursor-pointer items-center justify-center rounded-button border border-transparent px-3.5 text-sm/[inherit] font-medium whitespace-nowrap no-underline transition-[transform,background-color,opacity] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-none',
       kind === 'secondary'
         ? 'bg-transparent text-ink-2 hover:bg-hover hover:text-ink'
-        : 'bg-accent text-on-accent hover:bg-accent-ink',
+        : 'border-accent-ink bg-accent-ink text-on-accent hover:shadow-resting hover:brightness-95 active:opacity-90 dark:border-accent dark:bg-accent dark:hover:border-accent-ink dark:hover:bg-accent-ink dark:hover:brightness-100',
       extra,
     )
     return (
@@ -612,6 +615,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                     {primaryAction && actionNode(primaryAction, 'primary')}
                   </motion.div>
                 )}
+                {sheetFooter && <div className="mt-5">{sheetFooter}</div>}
               </nav>
             </motion.div>
           </>

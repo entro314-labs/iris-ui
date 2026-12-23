@@ -7,8 +7,8 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { motionTokens } from '@/lib/motion-tokens'
 import { cn } from '@/lib/utils'
 
-export interface Segment {
-  value: string
+export interface Segment<Value extends string = string> {
+  value: Value
   label: string
   /** Optional content after the label, such as a badge. */ accessory?: ReactNode
   /**
@@ -17,22 +17,23 @@ export interface Segment {
    */
   icon?: ReactNode
 }
-export interface SegmentedControlProps {
-  options: Segment[]
-  value: string
-  onValueChange: (value: string) => void
+export interface SegmentedControlProps<Value extends string = string> {
+  options: Array<Segment<Value>>
+  value: Value
+  /** Called with the chosen option's value, typed as the options' values are. */
+  onValueChange: (value: Value) => void
   label?: string
   /**
    * Called when the pointer or focus reaches an option, before it is chosen. Use it to start
    * loading what that option shows.
    */
-  onOptionIntent?: (value: string) => void
+  onOptionIntent?: (value: Value) => void
   /** `sm` makes the whole control 32px tall (`control-height-sm`), for toolbars. */
   size?: 'sm' | 'md'
   className?: string
 }
 
-export default function SegmentedControl({
+export default function SegmentedControl<Value extends string = string>({
   options,
   value,
   onValueChange,
@@ -40,7 +41,7 @@ export default function SegmentedControl({
   onOptionIntent,
   size = 'md',
   className,
-}: SegmentedControlProps) {
+}: SegmentedControlProps<Value>) {
   const id = useId()
   const reduced = useReducedMotion()
   const track = useRef<HTMLDivElement>(null)

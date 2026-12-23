@@ -15,8 +15,10 @@ export function TextRow({
   return (
     <div className={cn('flex min-h-11 items-center justify-between gap-4 py-2', className)}>
       <span className="text-sm text-ink-2">{label}</span>
-      <span className="flex items-baseline gap-2 text-right">
-        <span className="text-sm font-medium text-ink tabular-nums">{value}</span>
+      <span className="flex min-w-0 items-baseline gap-2 text-right">
+        <span className="min-w-0 text-sm font-medium wrap-anywhere text-ink tabular-nums">
+          {value}
+        </span>
         {meta && <span className="text-label text-ink-2">{meta}</span>}
       </span>
     </div>
