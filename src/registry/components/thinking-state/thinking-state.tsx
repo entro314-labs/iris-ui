@@ -14,32 +14,40 @@ import { cn } from '@/lib/utils'
  *   Search     web-search trace: query + sources read
  *   Coding     tool trace: files read, edits, commands
  *
- * The trace runs once, settles, and remains expandable.
+ * The trace runs once, settles, and remains expandable. With
+ * `working` it follows your work instead of a timer.
  * ───────────────────────────────────────────────────────── */
 
 const STAGES = [800, 600, 1800, 2600, 1600]
 
-function useSequence(steps: number[]) {
+function useSequence(steps: number[], running: boolean) {
   const [stage, setStage] = useState(0)
   useEffect(() => {
-    if (stage >= steps.length - 1) return
+    if (!running || stage >= steps.length - 1) return
     const t = setTimeout(() => setStage((s) => s + 1), steps[stage])
     return () => clearTimeout(t)
-  }, [stage, steps])
+  }, [stage, steps, running])
   return stage
 }
 
-interface Row {
+export interface ThinkingRow {
+  /** Identifies the row when two share a `primary`; the `primary` otherwise. */
+  key?: string
   primary: string
   secondary?: string
   mono?: boolean
   add?: number
   del?: number
   href?: string
+  /** Background and text utilities of a Search row's dot, such as `bg-green text-on-status`. */
+  tone?: string
 }
 
 /* a CapyDB agent preparing a migration */
-const VARIANTS: Record<string, { active: string; done: string; rows: Row[]; query?: string }> = {
+const VARIANTS: Record<
+  string,
+  { active: string; done: string; rows: ThinkingRow[]; query?: string; more?: string }
+> = {
   Steps: {
     active: 'Thinking',
     done: 'Thought for 4 seconds',
@@ -62,6 +70,7 @@ const VARIANTS: Record<string, { active: string; done: string; rows: Row[]; quer
     active: 'Searching the docs',
     done: 'Searched the docs',
     query: 'point-in-time restore window',
+    more: '+7 more',
     rows: [
       { primary: 'Restore points and backups', secondary: 'docs.capydb.example', href: '#' },
       { primary: 'Preview databases', secondary: 'docs.capydb.example', href: '#' },
@@ -101,40 +110,62 @@ const TONES = ['bg-accent text-on-accent', 'bg-orange text-ink', 'bg-green text-
 
 export default function ThinkingState({
   variant = 'Steps',
+  working: workingProp,
   onSettled,
   rows,
+  query,
+  note,
+  more,
   active,
   done,
   icon,
+  className,
 }: {
   variant?: string
+  /**
+   * Whether the work is still going on. Set it to drive the trace from your own state: it is open
+   * while true and folds once false. Left out, a built-in timeline plays once.
+   */
+  working?: boolean
   onSettled?: () => void
   /** Override the built-in trace content (keeps the primitive reusable) */
-  rows?: Row[]
+  rows?: ThinkingRow[]
+  /** What was searched for, above the rows. */
+  query?: string
+  /** A quieter line under the query, such as the other terms that were tried. */
+  note?: string
+  /** A line after the rows for what they leave out, such as "+7 more". */
+  more?: string
   active?: string
   done?: string
   /** Override the header glyph (defaults to the sparkle) */
   icon?: ReactNode
+  className?: string
 }) {
-  const stage = useSequence(STAGES)
+  const live = workingProp !== undefined
+  const stage = useSequence(STAGES, !live)
   const [manualExpanded, setManualExpanded] = useState<boolean | null>(null)
   const [selectedTool, setSelectedTool] = useState<string | null>(null)
   const base = VARIANTS[variant] ?? VARIANTS.Steps
   const v = {
     ...base,
     rows: rows ?? base!.rows,
+    // the built-in query and count belong to the built-in rows
+    query: query ?? (rows ? undefined : base!.query),
+    more: more ?? (rows ? undefined : base!.more),
     active: active ?? base!.active,
     done: done ?? base!.done,
   }
-  const autoExpanded = stage >= 1 && stage < 4
+  const working = workingProp ?? stage < 3
+  const autoExpanded = live ? working : stage >= 1 && stage < 4
   const expanded = manualExpanded ?? autoExpanded
-  const working = stage < 3
-  const visible = stage < 2 ? 0 : stage === 2 ? Math.min(2, v.rows.length) : v.rows.length
+  const shownByTimeline = stage < 2 ? 0 : stage === 2 ? Math.min(2, v.rows.length) : v.rows.length
+  const visible = live ? v.rows.length : shownByTimeline
   const traceRef = useRef<HTMLDivElement>(null)
   const [lineHeight, setLineHeight] = useState(0)
   useLayoutEffect(() => {
     if (traceRef.current) setLineHeight(traceRef.current.offsetHeight)
-  }, [visible, expanded, variant, stage])
+  }, [visible, expanded, variant, stage, v.query, note])
 
   /* let embedders sequence content after the trace settles */
   const settledRef = useRef(false)
@@ -147,9 +178,10 @@ export default function ThinkingState({
   return (
     <div
       key={variant}
-      className="flex w-full max-w-95 flex-col"
+      className={cn('flex w-full max-w-95 flex-col', className)}
       style={{
-        minHeight: working || expanded ? 176 : undefined,
+        // the timeline reserves its room up front; your own trace grows with its rows
+        minHeight: !live && (working || expanded) ? 176 : undefined,
         transition: 'min-height var(--duration-considered) var(--ease-standard)',
       }}
     >
@@ -212,7 +244,7 @@ export default function ThinkingState({
           opacity: expanded ? 1 : 0,
         }}
       >
-        <div className="overflow-hidden">
+        <div className="overflow-hidden" inert={!expanded}>
           <div className="relative mt-1 ml-[5px] pl-4">
             <span
               aria-hidden
@@ -227,7 +259,7 @@ export default function ThinkingState({
               {v.query && (
                 <div
                   className={cn(
-                    'flex h-6 items-center gap-2 px-1.5',
+                    'flex min-h-6 items-start gap-2 px-1.5',
                     expanded && 'animate-thinking-state-query-in',
                   )}
                 >
@@ -239,18 +271,22 @@ export default function ThinkingState({
                     stroke="var(--ink-3)"
                     strokeWidth="2"
                     strokeLinecap="round"
-                    className="shrink-0"
+                    className="mt-0.5 shrink-0"
+                    aria-hidden="true"
                   >
                     <circle cx="11" cy="11" r="7" />
                     <path d="M21 21l-4.3-4.3" />
                   </svg>
-                  <span className="text-label-sm text-ink-2">{v.query}</span>
+                  <span className="flex min-w-0 flex-col text-label-sm text-ink-2">
+                    <span>{v.query}</span>
+                    {note && <span className="text-xs">{note}</span>}
+                  </span>
                 </div>
               )}
               {v.rows.slice(0, visible).map((row, i) => {
                 const content = (
                   <>
-                    {variant === 'Search' && <Dot tone={TONES[i % 3]!} />}
+                    {variant === 'Search' && <Dot tone={row.tone ?? TONES[i % 3]!} />}
                     {variant === 'Steps' &&
                       (i < visible - 1 || !working ? (
                         <svg
@@ -308,11 +344,11 @@ export default function ThinkingState({
                     style: animation,
                   }
                   return row.href ? (
-                    <ProvidedLink key={row.primary} {...source} href={row.href}>
+                    <ProvidedLink key={row.key ?? row.primary} {...source} href={row.href}>
                       {content}
                     </ProvidedLink>
                   ) : (
-                    <a key={row.primary} {...source}>
+                    <a key={row.key ?? row.primary} {...source}>
                       {content}
                     </a>
                   )
@@ -322,7 +358,7 @@ export default function ThinkingState({
                   const selected = selectedTool === row.primary
                   return (
                     <button
-                      key={row.primary}
+                      key={row.key ?? row.primary}
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setSelectedTool(selected ? null : row.primary)}
@@ -335,14 +371,14 @@ export default function ThinkingState({
                 }
 
                 return (
-                  <div key={row.primary} className={rowClass} style={animation}>
+                  <div key={row.key ?? row.primary} className={rowClass} style={animation}>
                     {content}
                   </div>
                 )
               })}
-              {variant === 'Search' && stage >= 3 && (
-                <span className="animate-thinking-state-more-in text-xs/[inherit] text-ink-3">
-                  +7 more
+              {v.more && !working && (
+                <span className="animate-thinking-state-more-in text-xs/[inherit] text-ink-2">
+                  {v.more}
                 </span>
               )}
             </div>

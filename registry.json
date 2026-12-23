@@ -4051,7 +4051,7 @@
         "group": "Blocks",
         "export": "SiteHeader",
         "status": "updated",
-        "changes": "Takes controls, a slot at the end of the bar for small controls such as a theme switch. Its desktop navigation is now NavigationMenu; items and destinations use the NavigationMenuItem and NavigationDestination types."
+        "changes": "Takes controls, a slot at the end of the bar for small controls such as a theme switch, and labels for its menu button. Its desktop navigation is now NavigationMenu; items and destinations use the NavigationMenuItem and NavigationDestination types."
       },
       "dir": "src/registry/blocks/site-header"
     },
@@ -4554,7 +4554,13 @@
       "description": "Retrieved knowledge chunks with their sources.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "ContextCards" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ContextCards",
+        "status": "updated",
+        "changes": "Source chips are links when a chunk has an href, the body takes marked-up text, the count follows the chunks, and columns lays them out in two."
+      },
       "dir": "src/registry/components/context-cards"
     },
     {
@@ -4642,7 +4648,13 @@
       "description": "Pixel-grid loader with shimmer and elapsed time.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "LoadingState" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "LoadingState",
+        "status": "updated",
+        "changes": "The elapsed time can be turned off with timer, and screen readers no longer read it."
+      },
       "dir": "src/registry/components/loading-state"
     },
     {
@@ -4652,7 +4664,13 @@
       "description": "Composer with @ sources, / commands, a model picker, file attachments, dictation, and a send button that turns into stop.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "PromptBar" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "PromptBar",
+        "status": "updated",
+        "changes": "The @ sources, / commands and models are props, each hidden when empty; attachments and dictation can be turned off; maxLength and footer are new."
+      },
       "dir": "src/registry/components/prompt-bar"
     },
     {
@@ -4667,7 +4685,7 @@
         "group": "AI interface",
         "export": "RecommendationCard",
         "status": "updated",
-        "changes": "Reports the accepted option with onAccept, shows progress with busy, and takes a className."
+        "changes": "Reports the accepted option with onAccept, shows progress with busy, takes accepted from your state and a footnote, and drops Alternatives when there are none."
       },
       "dir": "src/registry/components/recommendation-card"
     },
@@ -4724,7 +4742,13 @@
       "description": "Streamed answer with inline sources, actions, and follow-ups.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "StreamingText" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "StreamingText",
+        "status": "updated",
+        "changes": "Copy works, retry and rating show only with their handlers, a citation names any source, sources need no image, and paragraphs are supported."
+      },
       "dir": "src/registry/components/streaming-text"
     },
     {
@@ -4750,7 +4774,13 @@
       "description": "Expandable traces — steps, reasoning, search, coding.",
       "categories": ["ai-interface"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "AI interface", "export": "ThinkingState" },
+      "meta": {
+        "kind": "component",
+        "group": "AI interface",
+        "export": "ThinkingState",
+        "status": "updated",
+        "changes": "working drives the trace from your own request; the query, a note, the \"+7 more\" line and the dots are props."
+      },
       "dir": "src/registry/components/thinking-state"
     },
     {

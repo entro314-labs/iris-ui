@@ -27,6 +27,8 @@ const RAINBOW = accentChain([
  * Files come in from the attach row, a drop or a paste.
  * An onSend that returns a promise turns send into stop
  * until it settles; a rejection puts the message back.
+ * Sources, commands and models are yours: pass an empty
+ * list and its control is not drawn.
  * Variants: Rounded (card radius) · Pill (full radius).
  * ───────────────────────────────────────────────────────── */
 
@@ -92,44 +94,69 @@ const GLYPHS = {
 const face =
   'col-start-1 row-start-1 flex transition-[opacity,filter] duration-fast ease-standard motion-reduce:blur-none'
 
-interface Source {
+/** A row of the @ menu. */
+export interface PromptBarSource {
   key: string
   name: string
   desc: string
-  glyph: keyof typeof GLYPHS
+  icon?: React.ReactNode
+  /** Opens the file picker instead of adding a mention. */
   attach?: boolean
+  /** Carries its own Connect button. */
   connect?: boolean
 }
 
+/** A row of the / menu; `name` starts with the slash. */
+export interface PromptBarCommand {
+  key: string
+  name: string
+  desc: string
+}
+
+export interface PromptBarModel {
+  key: string
+  name: string
+  tag?: string
+  /** Choosing it plays the rainbow sweep. */
+  flagship?: boolean
+}
+
+const glyph = (name: keyof typeof GLYPHS) => <Icon size={15}>{GLYPHS[name]}</Icon>
+
 /* an ErmisAI newsroom desk: the @ menu reaches its own wire, stories and drafts */
-const SOURCES: Source[] = [
+const SOURCES: PromptBarSource[] = [
   {
     key: 'attach',
     name: 'Add photos & files',
     desc: 'Upload from your computer',
-    glyph: 'clip',
+    icon: glyph('clip'),
     attach: true,
   },
-  { key: 'wire', name: 'Wire', desc: '342 of 350 sources monitored', glyph: 'globe' },
-  { key: 'stories', name: 'Stories', desc: '46 today, 7 in review', glyph: 'layers' },
-  { key: 'drafts', name: 'Drafts', desc: 'Localized drafts with sources', glyph: 'file' },
-  { key: 'signals', name: 'Signals', desc: 'Confidence and conflicts per story', glyph: 'chart' },
+  { key: 'wire', name: 'Wire', desc: '342 of 350 sources monitored', icon: glyph('globe') },
+  { key: 'stories', name: 'Stories', desc: '46 today, 7 in review', icon: glyph('layers') },
+  { key: 'drafts', name: 'Drafts', desc: 'Localized drafts with sources', icon: glyph('file') },
+  {
+    key: 'signals',
+    name: 'Signals',
+    desc: 'Confidence and conflicts per story',
+    icon: glyph('chart'),
+  },
   {
     key: 'rules',
     name: 'Monitoring rules',
     desc: 'Alerts on the topics you follow',
-    glyph: 'bell',
+    icon: glyph('bell'),
   },
   {
     key: 'delivery',
     name: 'Delivery',
     desc: 'Send approved stories',
-    glyph: 'send',
+    icon: glyph('send'),
     connect: true,
   },
 ]
 
-const COMMANDS = [
+const COMMANDS: PromptBarCommand[] = [
   { key: 'quick-brief', name: '/quick-brief', desc: '80–160 words' },
   { key: 'full-story', name: '/full-story', desc: '320–700 words' },
   { key: 'broadcast-script', name: '/broadcast-script', desc: 'A story written to be read aloud' },
@@ -137,8 +164,8 @@ const COMMANDS = [
   { key: 'summarize', name: '/summarize', desc: 'Sum up the sources so far' },
 ]
 
-const MODELS = [
-  { key: 'large', name: 'Large', tag: 'Flagship' },
+const MODELS: PromptBarModel[] = [
+  { key: 'large', name: 'Large', tag: 'Flagship', flagship: true },
   { key: 'standard', name: 'Standard', tag: 'Default' },
   { key: 'small', name: 'Small', tag: 'Fast' },
 ]
@@ -201,9 +228,26 @@ export interface PromptBarProps {
   tall?: boolean
   /** Input placeholder; "Listening…" while dictating and "Replying…" while busy. */
   placeholder?: string
+  /** Rows of the @ menu. Defaults to a newsroom's; an empty list turns the menu off. */
+  sources?: PromptBarSource[]
+  /** Rows of the / menu. Defaults to a newsroom's; an empty list turns the menu off. */
+  commands?: PromptBarCommand[]
+  /** Models to pick from. Defaults to three samples; an empty list hides the picker. */
+  models?: PromptBarModel[]
+  /** Key of the model chosen at first; the first one when it is not in the list. */
+  defaultModel?: string
+  /** Takes files from the picker, a drop or a paste. Turn off when nothing receives them. */
+  attachments?: boolean
+  /** The dictation button, which inserts a sample phrase. Turn off in a real surface. */
+  dictation?: boolean
+  /** Longest prompt that can be typed. */
+  maxLength?: number
+  /** Quiet text beside the controls of a `tall` bar, such as what the answers draw on. */
+  footer?: React.ReactNode
   /**
-   * Called with the trimmed prompt, the attached files and the chosen model name. Return a promise
-   * to show the stop button until it settles; a rejection puts the message and files back.
+   * Called with the trimmed prompt, the attached files and the chosen model name (empty without
+   * models). Return a promise to show the stop button until it settles; a rejection puts the
+   * message and files back.
    */
   onSend?: (text: string, details: { files: File[]; model: string }) => void | Promise<unknown>
   /** A reply is being written: send turns into stop. Overrides the state a returned promise sets. */
@@ -217,6 +261,14 @@ export function PromptBar({
   demo = true,
   tall = false,
   placeholder,
+  sources = SOURCES,
+  commands = COMMANDS,
+  models = MODELS,
+  defaultModel = 'standard',
+  attachments: takesFiles = true,
+  dictation = true,
+  maxLength,
+  footer,
   onSend,
   busy: busyProp,
   onStop,
@@ -226,7 +278,10 @@ export function PromptBar({
   const [dismissed, setDismissed] = useState(false)
   const [plusOpen, setPlusOpen] = useState(false)
   const [modelOpen, setModelOpen] = useState(false)
-  const [model, setModel] = useState(MODELS[1])
+  const [model, setModel] = useState<PromptBarModel | undefined>(
+    () => models.find((m) => m.key === defaultModel) ?? models[0],
+  )
+  const hasModels = models.length > 0
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [pending, setPending] = useState(false)
   const busy = busyProp ?? pending
@@ -239,6 +294,7 @@ export function PromptBar({
   const [autoStep, setAutoStep] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const wide = expanded || tall
+  const hasPlus = takesFiles || sources.some((s) => !s.attach)
   const [rowBox, setRowBox] = useState<{ top: number; height: number } | null>(null)
   const [engaged, setEngaged] = useState(false)
   const [modelBox, setModelBox] = useState<{ top: number; height: number } | null>(null)
@@ -270,15 +326,18 @@ export function PromptBar({
     if (auto && event.target === inputRef.current) setDraft('')
   }
 
-  const token = dismissed ? null : parseToken(draft)
+  const atRows = takesFiles ? sources : sources.filter((s) => !s.attach)
+  const parsed = dismissed ? null : parseToken(draft)
+  // without rows to offer, @ and / are ordinary characters
+  const token = parsed && (parsed.kind === 'at' ? atRows : commands).length > 0 ? parsed : null
   const menu: 'at' | 'slash' | null = plusOpen ? 'at' : (token?.kind ?? null)
   const query = plusOpen ? '' : (token?.query ?? '')
 
   const rows: Array<{ key: string; name: string; desc: string }> =
     menu === 'at'
-      ? SOURCES.filter((s) => s.name.toLowerCase().includes(query))
+      ? atRows.filter((s) => s.name.toLowerCase().includes(query))
       : menu === 'slash'
-        ? COMMANDS.filter((c) => c.name.slice(1).startsWith(query))
+        ? commands.filter((c) => c.name.slice(1).startsWith(query))
         : []
 
   useEffect(() => {
@@ -296,7 +355,7 @@ export function PromptBar({
 
   /* same gliding highlight in the model menu — floats to the hovered
    * row, falling back to the currently-selected model */
-  const modelIndex = MODELS.findIndex((m) => m.key === model!.key)
+  const modelIndex = models.findIndex((m) => m.key === model?.key)
   useLayoutEffect(() => {
     if (!modelOpen) return
     const target = modelRowRefs.current[modelHovered ?? modelIndex]
@@ -313,7 +372,7 @@ export function PromptBar({
       Math.max(0, Math.min(triggerRect.left - anchorRect.left, anchorRect.width - 176)),
     )
     setModelMenuBottom(anchorRect.bottom - triggerRect.top + 8)
-  }, [modelOpen, wide, model!.name])
+  }, [modelOpen, wide, model?.name])
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- closing the model menu clears its hover
@@ -344,12 +403,13 @@ export function PromptBar({
   /* Glimm shader lives inside the composer, invisible at rest. Selecting
    * the flagship model fires a one-shot rainbow sweep across the interior. */
   useEffect(() => {
+    if (!hasModels) return
     shaderRef.current = makeShader()
     return () => {
       shaderRef.current?.destroy()
       shaderRef.current = null
     }
-  }, [])
+  }, [hasModels])
 
   const celebrate = () => {
     if (sweepingRef.current) return
@@ -378,10 +438,10 @@ export function PromptBar({
     })
   }
 
-  const selectModel = (next: (typeof MODELS)[number]) => {
+  const selectModel = (next: PromptBarModel) => {
     setModel(next)
     setModelOpen(false)
-    if (next.key === 'large') celebrate()
+    if (next.flagship) celebrate()
   }
 
   /* autoplay: apply the current step, then advance after its hold */
@@ -394,7 +454,7 @@ export function PromptBar({
     if (step.connect !== undefined) setConnected(step.connect)
     if (step.modelOpen !== undefined) setModelOpen(step.modelOpen)
     if (step.model) {
-      const next = MODELS.find((m) => m.key === step.model)
+      const next = models.find((m) => m.key === step.model)
       if (next) selectModel(next)
     }
     const t = setTimeout(() => setAutoStep((s) => s + 1), step.hold)
@@ -417,11 +477,12 @@ export function PromptBar({
     const input = inputRef.current
     const controls = controlsRef.current
     const measure = measureRef.current
-    const modelButton = modelRef.current
-    if (!input || !controls || !measure || !modelButton) return
+    if (!input || !controls || !measure) return
 
-    const fixedControlsWidth = 28 * 3 + modelButton.offsetWidth
-    const inlineGaps = 4 * 4
+    // send is always there; the others only when they are drawn
+    const buttons = 1 + Number(hasPlus) + Number(dictation)
+    const fixedControlsWidth = 28 * buttons + (modelRef.current?.offsetWidth ?? 0)
+    const inlineGaps = 4 * (buttons + Number(hasModels))
     const inlineInputWidth = controls.clientWidth - fixedControlsWidth - inlineGaps
     const needsFullWidth = draft.includes('\n') || measure.offsetWidth + 8 > inlineInputWidth
     if (needsFullWidth !== expanded) {
@@ -434,7 +495,7 @@ export function PromptBar({
     const contentHeight = input.scrollHeight
     input.style.height = `${Math.min(Math.max(contentHeight, minHeight), maxHeight)}px`
     input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden'
-  }, [draft, expanded])
+  }, [draft, expanded, hasPlus, hasModels, dictation])
 
   /* clicking anywhere outside the composer closes the open menus */
   useEffect(() => {
@@ -466,7 +527,7 @@ export function PromptBar({
   }
 
   const pick = (row: { key: string; name: string }) => {
-    const source = SOURCES.find((s) => s.key === row.key)
+    const source = menu === 'at' ? atRows.find((s) => s.key === row.key) : undefined
     if (source?.attach) {
       fileRef.current?.click()
       if (token) setDraft(draft.slice(0, token.start))
@@ -492,7 +553,7 @@ export function PromptBar({
     closeMenus()
     const result = onSend?.(sentDraft.trim(), {
       files: sentFiles.map((a) => a.file),
-      model: model!.name,
+      model: model?.name ?? '',
     })
     if (!(result instanceof Promise)) return
     const run = ++sendRun.current
@@ -547,7 +608,7 @@ export function PromptBar({
               }}
             />
             {rows.map((row, i) => {
-              const source = menu === 'at' ? SOURCES.find((s) => s.key === row.key) : undefined
+              const source = menu === 'at' ? atRows.find((s) => s.key === row.key) : undefined
               /* the row picks; a source that needs connecting carries its own Connect button beside it */
               return (
                 <div
@@ -567,9 +628,9 @@ export function PromptBar({
                     onClick={() => pick(row)}
                     className={`flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2 text-left ${source?.connect ? 'pr-2.5' : 'pr-2'}`}
                   >
-                    {source && (
+                    {source?.icon && (
                       <span className="flex size-5.5 shrink-0 items-center justify-center text-ink-2">
-                        <Icon size={15}>{GLYPHS[source.glyph]}</Icon>
+                        {source.icon}
                       </span>
                     )}
                     <span className="shrink-0 text-label-sm font-medium text-ink">{row.name}</span>
@@ -621,7 +682,7 @@ export function PromptBar({
                   'top var(--duration-standard) var(--ease-out-strong), height var(--duration-standard) var(--ease-out-strong), opacity var(--duration-fast) var(--ease-standard)',
               }}
             />
-            {MODELS.map((m, i) => (
+            {models.map((m, i) => (
               <button
                 key={m.key}
                 type="button"
@@ -640,7 +701,7 @@ export function PromptBar({
                   {m.name}
                 </span>
                 <span className="shrink-0 text-caption text-ink-3">{m.tag}</span>
-                <span className={`shrink-0 text-ink ${m.key === model!.key ? '' : 'invisible'}`}>
+                <span className={`shrink-0 text-ink ${m.key === model?.key ? '' : 'invisible'}`}>
                   <Icon size={13} strokeWidth={2.5}>
                     <path d="M20 6L9 17l-5-5" />
                   </Icon>
@@ -653,20 +714,20 @@ export function PromptBar({
         {/* ── composer ───────────────────────────────────── */}
         <div
           onDragEnter={(event) => {
-            if (!event.dataTransfer.types.includes('Files')) return
+            if (!takesFiles || !event.dataTransfer.types.includes('Files')) return
             dragDepth.current++
             setDragging(true)
           }}
           onDragLeave={(event) => {
-            if (!event.dataTransfer.types.includes('Files')) return
+            if (!takesFiles || !event.dataTransfer.types.includes('Files')) return
             dragDepth.current = Math.max(0, dragDepth.current - 1)
             if (dragDepth.current === 0) setDragging(false)
           }}
           onDragOver={(event) => {
-            if (event.dataTransfer.types.includes('Files')) event.preventDefault()
+            if (takesFiles && event.dataTransfer.types.includes('Files')) event.preventDefault()
           }}
           onDrop={(event) => {
-            if (!event.dataTransfer.types.includes('Files')) return
+            if (!takesFiles || !event.dataTransfer.types.includes('Files')) return
             event.preventDefault()
             dragDepth.current = 0
             setDragging(false)
@@ -687,12 +748,14 @@ export function PromptBar({
           {/* rainbow glimm sweep — plays across the interior on model change.
             explicit w/h: a <canvas> is a replaced element and won't stretch
             to inset-0 alone, which feeds back into the shader's ResizeObserver. */}
-          <canvas
-            ref={glimmRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-            style={{ borderRadius: 'inherit' }}
-          />
+          {hasModels && (
+            <canvas
+              ref={glimmRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+              style={{ borderRadius: 'inherit' }}
+            />
+          )}
           <input
             ref={fileRef}
             type="file"
@@ -757,34 +820,34 @@ export function PromptBar({
             </div>
           )}
 
-          <div
-            ref={controlsRef}
-            className={`grid items-end gap-x-1 gap-y-1.5 ${
-              wide
-                ? 'grid-cols-[28px_auto_minmax(0,1fr)_28px_28px]'
-                : 'grid-cols-[28px_minmax(0,1fr)_auto_28px_28px]'
-            }`}
-          >
-            <button
-              type="button"
-              aria-label="Add attachments and sources"
-              aria-expanded={plusOpen}
-              onClick={() => {
-                setModelOpen(false)
-                setPlusOpen((current) => !current)
-                inputRef.current?.focus()
-              }}
-              className={`flex size-7 shrink-0 items-center justify-center justify-self-start rounded-button text-ink-3 transition-[background-color,color,transform] duration-fast hover:bg-hover hover:text-ink active:scale-[0.94] ${plusOpen ? 'bg-hover text-ink' : ''} ${wide ? 'col-start-1 row-start-2' : 'col-start-1 row-start-1'}`}
-            >
-              <Icon size={16} strokeWidth={2}>
-                <path d="M12 5v14M5 12h14" />
-              </Icon>
-            </button>
+          <div ref={controlsRef} className="flex flex-wrap items-end gap-x-1 gap-y-1.5">
+            {hasPlus && (
+              <button
+                type="button"
+                aria-label={takesFiles ? 'Add attachments and sources' : 'Add sources'}
+                aria-expanded={plusOpen}
+                onClick={() => {
+                  setModelOpen(false)
+                  if (atRows.length === 0) {
+                    fileRef.current?.click()
+                    return
+                  }
+                  setPlusOpen((current) => !current)
+                  inputRef.current?.focus()
+                }}
+                className={`flex size-7 shrink-0 items-center justify-center rounded-button text-ink-3 transition-[background-color,color,transform] duration-fast hover:bg-hover hover:text-ink active:scale-[0.94] ${plusOpen ? 'bg-hover text-ink' : ''}`}
+              >
+                <Icon size={16} strokeWidth={2}>
+                  <path d="M12 5v14M5 12h14" />
+                </Icon>
+              </button>
+            )}
 
             <textarea
               ref={inputRef}
               rows={1}
               value={draft}
+              maxLength={maxLength}
               onChange={(event) => {
                 setDraft(event.target.value)
                 setDismissed(false)
@@ -793,7 +856,7 @@ export function PromptBar({
               }}
               onPaste={(event) => {
                 const data = event.clipboardData
-                if (data.files.length === 0) return
+                if (!takesFiles || data.files.length === 0) return
                 // rich text from a document carries an image of itself; keep the text
                 if (data.types.includes('text/html') && data.getData('text/plain').trim()) return
                 event.preventDefault()
@@ -842,83 +905,93 @@ export function PromptBar({
                     : (placeholder ?? 'Write a message…')
               }
               aria-label="Prompt"
-              className={`${tall ? 'min-h-[68px] px-2 py-2 text-sm leading-5' : 'min-h-7 px-1 py-[5px] text-label leading-4.5'} w-full min-w-0 resize-none bg-transparent wrap-anywhere text-ink outline-none placeholder:text-ink-3 ${
-                wide ? 'col-span-full col-start-1 row-start-1' : 'col-start-2 row-start-1'
+              className={`${tall ? 'min-h-[68px] px-2 py-2 text-sm leading-5' : 'min-h-7 px-1 py-[5px] text-label leading-4.5'} min-w-0 resize-none bg-transparent wrap-anywhere text-ink outline-none placeholder:text-ink-3 ${
+                wide ? 'order-first basis-full' : 'flex-1 basis-0'
               }`}
             />
 
             {/* model picker */}
-            <button
-              ref={modelRef}
-              type="button"
-              aria-expanded={modelOpen}
-              aria-label="Choose model"
-              onClick={() => {
-                setPlusOpen(false)
-                setModelOpen((current) => !current)
-              }}
-              className={`flex h-7 shrink-0 items-center gap-1 rounded-button px-1.5 text-xs font-medium text-ink-2 transition-colors duration-fast hover:bg-hover hover:text-ink ${wide ? 'col-start-2 row-start-2 justify-self-start' : 'col-start-3 row-start-1'}`}
-            >
-              {model!.name}
-              <span className="text-ink-3">
-                <Icon size={11} strokeWidth={2.4}>
-                  <path d="M6 9l6 6 6-6" />
-                </Icon>
-              </span>
-            </button>
-
-            {/* dictation */}
-            <button
-              type="button"
-              aria-label={listening ? 'Stop dictation' : 'Start dictation'}
-              aria-pressed={listening}
-              onClick={() => setListening((current) => !current)}
-              className={`flex size-7 shrink-0 items-center justify-center rounded-button transition-[background-color,color,transform] duration-fast active:scale-[0.94] ${listening ? 'bg-accent-tint text-accent-ink' : 'text-ink-3 hover:bg-hover hover:text-ink'} ${wide ? 'col-start-4 row-start-2' : 'col-start-4 row-start-1'}`}
-            >
-              {listening ? (
-                <span className="flex h-3.5 items-center gap-[2.5px]">
-                  {[0, 1, 2].map((i) => (
-                    <span
-                      key={i}
-                      className="h-full w-[2.5px] animate-prompt-bar-eq rounded-full bg-current"
-                      style={{ animationDelay: `${i * 150}ms` }}
-                    />
-                  ))}
-                </span>
-              ) : (
-                <Icon size={15} strokeWidth={2}>
-                  <g>
-                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
-                  </g>
-                </Icon>
-              )}
-            </button>
-
-            {/* send — tactile circle; while a reply is written it is the stop button */}
-            <Button
-              type="button"
-              size="xs"
-              aria-label={busy ? 'Stop' : 'Send'}
-              disabled={!busy && !canSend}
-              onClick={() => {
-                if (!busy) send()
-                else if (performance.now() >= stopArmedAt.current) stop()
-              }}
-              className={`shrink-0 ${wide ? 'col-start-5 row-start-2' : 'col-start-5 row-start-1'}`}
-            >
-              {/* the two faces crossfade, so send turning into stop reads as one control */}
-              <span className="grid size-4 place-items-center">
-                <span className={cn(face, busy && 'opacity-0 blur-[2px]')}>
-                  <Icon size={16} strokeWidth={2.4}>
-                    <path d="M12 19V5M5 12l7-7 7 7" />
+            {hasModels && (
+              <button
+                ref={modelRef}
+                type="button"
+                aria-expanded={modelOpen}
+                aria-label="Choose model"
+                onClick={() => {
+                  setPlusOpen(false)
+                  setModelOpen((current) => !current)
+                }}
+                className="flex h-7 shrink-0 items-center gap-1 rounded-button px-1.5 text-xs font-medium text-ink-2 transition-colors duration-fast hover:bg-hover hover:text-ink"
+              >
+                {model?.name}
+                <span className="text-ink-3">
+                  <Icon size={11} strokeWidth={2.4}>
+                    <path d="M6 9l6 6 6-6" />
                   </Icon>
                 </span>
-                <span className={cn(face, !busy && 'opacity-0 blur-[2px]')}>
-                  <span className="size-2.5 rounded-mark bg-current" />
+              </button>
+            )}
+
+            {tall && footer && (
+              <div className="min-w-0 flex-1 self-center px-2 text-xs text-ink-2">{footer}</div>
+            )}
+
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              {/* dictation */}
+              {dictation && (
+                <button
+                  type="button"
+                  aria-label={listening ? 'Stop dictation' : 'Start dictation'}
+                  aria-pressed={listening}
+                  onClick={() => setListening((current) => !current)}
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-button transition-[background-color,color,transform] duration-fast active:scale-[0.94] ${listening ? 'bg-accent-tint text-accent-ink' : 'text-ink-3 hover:bg-hover hover:text-ink'}`}
+                >
+                  {listening ? (
+                    <span className="flex h-3.5 items-center gap-[2.5px]">
+                      {[0, 1, 2].map((i) => (
+                        <span
+                          key={i}
+                          className="h-full w-[2.5px] animate-prompt-bar-eq rounded-full bg-current"
+                          style={{ animationDelay: `${i * 150}ms` }}
+                        />
+                      ))}
+                    </span>
+                  ) : (
+                    <Icon size={15} strokeWidth={2}>
+                      <g>
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+                      </g>
+                    </Icon>
+                  )}
+                </button>
+              )}
+
+              {/* send — tactile circle; while a reply is written it is the stop button */}
+              <Button
+                type="button"
+                size="xs"
+                aria-label={busy ? 'Stop' : 'Send'}
+                disabled={!busy && !canSend}
+                onClick={() => {
+                  if (!busy) send()
+                  else if (performance.now() >= stopArmedAt.current) stop()
+                }}
+                className="shrink-0"
+              >
+                {/* the two faces crossfade, so send turning into stop reads as one control */}
+                <span className="grid size-4 place-items-center">
+                  <span className={cn(face, busy && 'opacity-0 blur-[2px]')}>
+                    <Icon size={16} strokeWidth={2.4}>
+                      <path d="M12 19V5M5 12l7-7 7 7" />
+                    </Icon>
+                  </span>
+                  <span className={cn(face, !busy && 'opacity-0 blur-[2px]')}>
+                    <span className="size-2.5 rounded-mark bg-current" />
+                  </span>
                 </span>
-              </span>
-            </Button>
+              </Button>
+            </div>
           </div>
         </div>
       </div>

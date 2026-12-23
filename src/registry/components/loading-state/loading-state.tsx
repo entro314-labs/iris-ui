@@ -82,10 +82,13 @@ export default function LoadingState({
    * the loader and "Video unavailable"
    */
   videoSrc,
+  timer = true,
 }: {
   label?: string
   variant?: string
   videoSrc?: string
+  /** Shows the elapsed time. Turn it off for a wait whose length says nothing, such as a person's. */
+  timer?: boolean
 }) {
   const elapsed = useElapsed()
   const surfer = variant === 'Surfer'
@@ -106,8 +109,11 @@ export default function LoadingState({
       {resolvedLabel}
     </span>
   )
-  const elapsedEl = (
-    <span className="font-mono text-xs/normal text-ink-2 tabular-nums">{elapsed}</span>
+  // out of the live region: a screen reader would read every tenth of a second
+  const elapsedEl = timer && (
+    <span aria-hidden="true" className="font-mono text-xs/normal text-ink-2 tabular-nums">
+      {elapsed}
+    </span>
   )
 
   if (surfer) {

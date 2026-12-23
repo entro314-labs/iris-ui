@@ -13,7 +13,8 @@ import { ValuePill } from '@/registry/components/value-pill/value-pill'
  * The card holds its shape. Pressing "Alternatives" opens a
  * new drawer listing the other options; picking one promotes
  * it to the recommendation. The primary action confirms and
- * hands the chosen option to onAccept.
+ * hands the chosen option to onAccept. With `accepted` the
+ * app says when the button reads "Accepted".
  * ───────────────────────────────────────────────────────── */
 
 export interface RecommendationOption {
@@ -107,7 +108,9 @@ export default function RecommendationCard({
   options = OPTIONS,
   labels,
   onAccept,
+  accepted: acceptedProp,
   busy = false,
+  footnote,
   className,
 }: {
   options?: RecommendationOption[]
@@ -119,6 +122,13 @@ export default function RecommendationCard({
    */
   onAccept?: (option: RecommendationOption) => void
   /**
+   * Whether the choice has been accepted. Set it when accepting can fail or asks for something more
+   * first; left out, the card turns to "Accepted" on the press.
+   */
+  accepted?: boolean
+  /** A quiet line under the recommendation, such as where it came from. */
+  footnote?: React.ReactNode
+  /**
    * The accepted option is being carried out: the actions are disabled and the primary one shows
    * its spinner.
    */
@@ -128,9 +138,10 @@ export default function RecommendationCard({
   const t = { ...DEFAULT_LABELS, ...labels }
   const [selected, setSelected] = useState(0)
   const [open, setOpen] = useState(false)
-  const [accepted, setAccepted] = useState(false)
+  const [pressed, setPressed] = useState(false)
+  const accepted = acceptedProp ?? pressed
 
-  const active = options[selected]!
+  const active = options[selected] ?? options[0]!
   const others = options.map((o, i) => ({ o, i })).filter(({ i }) => i !== selected)
 
   return (
@@ -148,6 +159,7 @@ export default function RecommendationCard({
         >
           {active.body}
         </p>
+        {footnote && <p className="mt-1 text-xs text-ink-2">{footnote}</p>}
       </div>
 
       {/* alternatives drawer — a distinctly new section of the card */}
@@ -158,7 +170,7 @@ export default function RecommendationCard({
           opacity: open ? 1 : 0,
         }}
       >
-        <div className="overflow-hidden">
+        <div className="overflow-hidden" inert={!open}>
           <div className="border-t border-line bg-surface px-2 py-2">
             <p className="px-1.5 pb-1 text-caption font-medium text-ink-3">{t.otherOptions}</p>
             {others.map(({ o, i }) => (
@@ -167,7 +179,7 @@ export default function RecommendationCard({
                 type="button"
                 onClick={() => {
                   setSelected(i)
-                  setAccepted(false)
+                  setPressed(false)
                 }}
                 className="flex w-full items-center gap-2.5 rounded-control px-1.5 py-1.5 text-left transition-colors duration-instant hover:bg-hover"
               >
@@ -187,23 +199,25 @@ export default function RecommendationCard({
         </span>
 
         <span className="-mr-0.5 flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-expanded={open}
-            disabled={busy}
-            onClick={() => setOpen((current) => !current)}
-            className="px-2.5 text-label-sm"
-          >
-            {t.alternatives}
-          </Button>
+          {others.length > 0 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-expanded={open}
+              disabled={busy}
+              onClick={() => setOpen((current) => !current)}
+              className="px-2.5 text-label-sm"
+            >
+              {t.alternatives}
+            </Button>
+          )}
           <Button
             variant={accepted && !busy ? 'success' : active.ctaVariant}
             size="sm"
             disabled={busy}
             loading={busy}
             onClick={() => {
-              setAccepted(true)
+              setPressed(true)
               onAccept?.(active)
             }}
             className="text-label-sm"

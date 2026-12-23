@@ -76,7 +76,19 @@ export interface SiteHeaderProps {
   scrollThreshold?: number
   /** Accessible name of the navigation landmark. */
   label?: string
+  /** Names of the menu button on narrow layouts, for a translated site. */
+  labels?: Partial<SiteHeaderLabels>
   className?: string
+}
+
+export interface SiteHeaderLabels {
+  openMenu: string
+  closeMenu: string
+}
+
+export const defaultSiteHeaderLabels: SiteHeaderLabels = {
+  openMenu: 'Open menu',
+  closeMenu: 'Close menu',
 }
 
 type Bezier = [number, number, number, number]
@@ -211,10 +223,12 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     scrollContainer,
     scrollThreshold = 8,
     label = 'Main',
+    labels,
     className,
   },
   ref,
 ) {
+  const t = { ...defaultSiteHeaderLabels, ...labels }
   const id = useId()
   const reduced = !!useReducedMotion()
   const scrolled = useScrolled(scrollThreshold, scrollContainer)
@@ -398,7 +412,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
               className="relative hidden size-10 cursor-pointer place-items-center rounded-button bg-transparent text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] active:bg-hover @max-[760px]/site-header:grid"
               aria-expanded={menuOpen}
               aria-controls={`${id}-sheet`}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? t.closeMenu : t.openMenu}
               onClick={() => {
                 if (menuOpen) closeMenu()
                 else setMenuOpen(true)

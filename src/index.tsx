@@ -312,7 +312,7 @@ export { EmptyScene } from "./registry/blocks/empty-states/empty-scene";
 export { EmptyStates } from "./registry/blocks/empty-states/empty-states";
 export { defaultLoginCenteredLabels } from "./registry/blocks/login-centered/login-centered";
 export { LoginCentered } from "./registry/blocks/login-centered/login-centered";
-export { siteHeaderExampleItems } from "./registry/blocks/site-header/site-header";
+export { defaultSiteHeaderLabels, siteHeaderExampleItems } from "./registry/blocks/site-header/site-header";
 export { SiteHeader, SiteHeaderBlock } from "./registry/blocks/site-header/site-header";
 export { siteFooterExampleColumns } from "./registry/blocks/site-footer/site-footer";
 export { SiteFooter, SiteFooterBlock } from "./registry/blocks/site-footer/site-footer";

@@ -1,6 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+
+import { ProvidedLink } from '@/lib/provider'
+import { cn } from '@/lib/utils'
 
 /* ─────────────────────────────────────────────────────────
  * CONTEXT CARDS
@@ -8,10 +12,16 @@ import { useEffect, useState } from 'react'
  * ───────────────────────────────────────────────────────── */
 
 export interface ContextChunk {
+  /** Identifies the card when two chunks share a title; the title otherwise. */
+  key?: string
   title: string
+  /** Quiet text at the end of the title bar, such as the length or the rank. */
   chars: string
-  body: string
+  /** The excerpt, as text or with marks around the words that matched. */
+  body: ReactNode
   source: string
+  /** Opens the source in a new tab; without it the source chip is plain text. */
+  href?: string
   badge: string
   tone: string
 }
@@ -21,10 +31,11 @@ export interface ContextCardsLabels {
   count: string
 }
 
-const DEFAULT_LABELS: ContextCardsLabels = {
-  header: 'All chunks',
-  count: '32',
-}
+/* the demo shows two of the 32 chunks it says it found */
+const DEMO_COUNT = '32'
+
+const chipClass =
+  'inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2 text-xs font-medium text-ink-2 no-underline shadow-btn transition-[opacity,transform,background-color] duration-standard hover:bg-hover'
 
 const CHUNKS: ContextChunk[] = [
   {
@@ -48,16 +59,24 @@ const CHUNKS: ContextChunk[] = [
 export default function ContextCards({
   chunks = CHUNKS,
   labels,
+  columns = 1,
   className,
 }: {
   /** Accepted for gallery/registry parity; ContextCards has no visual variants. */
   variant?: string
   chunks?: ContextChunk[]
+  /** `header` defaults to "All chunks" and `count` to the number of chunks. */
   labels?: Partial<ContextCardsLabels>
+  /** Two columns fill the parent's width and fall back to one where it is narrow. */
+  columns?: 1 | 2
   className?: string
 } = {}) {
   const [chipsShown, setChipsShown] = useState(false)
-  const copy = { ...DEFAULT_LABELS, ...labels }
+  const copy: ContextCardsLabels = {
+    header: 'All chunks',
+    count: chunks === CHUNKS ? DEMO_COUNT : String(chunks.length),
+    ...labels,
+  }
 
   useEffect(() => {
     const chips = setTimeout(() => setChipsShown(true), 700)
@@ -65,7 +84,13 @@ export default function ContextCards({
   }, [])
 
   return (
-    <div className={`flex w-full max-w-95 flex-col gap-2${className ? ` ${className}` : ''}`}>
+    <div
+      className={cn(
+        '@container/context-cards flex w-full flex-col gap-2',
+        columns === 1 && 'max-w-95',
+        className,
+      )}
+    >
       <div
         className="flex items-center gap-2 px-0.5"
         style={{ animation: 'fade-in var(--duration-considered) var(--ease-standard) both' }}
@@ -76,44 +101,18 @@ export default function ContextCards({
         </span>
       </div>
 
-      {chunks.map((chunk, i) => (
-        <div
-          key={chunk.title}
-          className="overflow-hidden rounded-card bg-surface shadow-card"
-          style={{
-            animation: `fade-up var(--duration-considered) var(--ease-out-strong) ${i * 100}ms both`,
-          }}
-        >
-          <div className="flex items-center gap-2.5 border-b border-line px-3 py-2.5">
-            <span className="flex min-w-0 items-center gap-1.5 text-label font-medium text-ink">
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              >
-                <path d="M4 6h16M4 12h16M4 18h10" />
-              </svg>
-              <span className="truncate">{chunk.title}</span>
-            </span>
-            <span className="ml-auto shrink-0 text-xs text-ink-2 tabular-nums">{chunk.chars}</span>
-          </div>
-          <p className="px-3 pt-2 pb-1 text-label-sm leading-relaxed text-ink-2">{chunk.body}</p>
-          <div className="px-3 pb-3">
-            <span
-              className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2 text-xs font-medium text-ink-2 shadow-btn transition-[opacity,transform,background-color] duration-standard hover:bg-hover"
-              style={{
-                opacity: chipsShown ? 1 : 0,
-                transform: chipsShown ? 'scale(1)' : 'scale(0.95)',
-                transitionTimingFunction: 'var(--ease-out-strong)',
-                transitionDelay: `${i * 80}ms`,
-              }}
-            >
+      <div className={cn('grid gap-2', columns === 2 && '@[640px]/context-cards:grid-cols-2')}>
+        {chunks.map((chunk, i) => {
+          const chipStyle = {
+            opacity: chipsShown ? 1 : 0,
+            transform: chipsShown ? 'scale(1)' : 'scale(0.95)',
+            transitionTimingFunction: 'var(--ease-out-strong)',
+            transitionDelay: `${i * 80}ms`,
+          }
+          const chip = (
+            <>
               <span
-                className={`flex size-3.5 items-center justify-center rounded-chip ${chunk.tone} text-[.58em] font-bold text-on-status`}
+                className={`flex h-3.5 min-w-3.5 items-center justify-center rounded-chip px-0.5 ${chunk.tone} text-[.58em] font-bold text-on-status`}
               >
                 {chunk.badge}
               </span>
@@ -127,13 +126,63 @@ export default function ContextCards({
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <path d="M7 17L17 7M7 7h10v10" />
               </svg>
-            </span>
-          </div>
-        </div>
-      ))}
+            </>
+          )
+          return (
+            <div
+              key={chunk.key ?? chunk.title}
+              className="flex min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card"
+              style={{
+                animation: `fade-up var(--duration-considered) var(--ease-out-strong) ${i * 100}ms both`,
+              }}
+            >
+              <div className="flex items-center gap-2.5 border-b border-line px-3 py-2.5">
+                <span className="flex min-w-0 items-center gap-1.5 text-label font-medium text-ink">
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  >
+                    <path d="M4 6h16M4 12h16M4 18h10" />
+                  </svg>
+                  <span className="truncate">{chunk.title}</span>
+                </span>
+                <span className="ml-auto shrink-0 text-xs text-ink-2 tabular-nums">
+                  {chunk.chars}
+                </span>
+              </div>
+              <div className="flex-1 px-3 pt-2 pb-2 text-label-sm leading-relaxed text-ink-2">
+                {chunk.body}
+              </div>
+              <div className="px-3 pb-3">
+                {chunk.href ? (
+                  <ProvidedLink
+                    href={chunk.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(chipClass, 'hover:text-ink')}
+                    style={chipStyle}
+                  >
+                    {chip}
+                  </ProvidedLink>
+                ) : (
+                  <span className={chipClass} style={chipStyle}>
+                    {chip}
+                  </span>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

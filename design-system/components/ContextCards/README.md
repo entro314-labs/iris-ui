@@ -14,13 +14,14 @@ A stack of retrieved knowledge chunks, each with a title, size, excerpt and a so
 const { ContextCards } = window.Iris
 
 h(ContextCards, {
-  labels: { header: 'All chunks', count: '24' },
+  labels: { header: 'All chunks' },
   chunks: [
     {
       title: 'FairRent scoring rule',
       chars: '290 characters',
       body: 'Score = 50 − 50·log2(price ratio)…',
       source: 'FairRent API guide.pdf',
+      href: '/files/fairrent-api-guide.pdf',
       badge: 'PDF',
       tone: 'bg-red',
     },
@@ -38,16 +39,17 @@ h(ContextCards, {
 
 ## Props
 
-| Prop        | Type                                                                                            | Default                       | Description                                                                                                                                                                     |
-| ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chunks`    | `{ title: string; chars: string; body: string; source: string; badge: string; tone: string }[]` | 2 FairRent and dataset chunks | One card per chunk. `badge` is the short file-type label in the chip, and `tone` is a background utility class for the badge (for example `bg-red`, `bg-green` or `bg-accent`). |
-| `labels`    | `Partial<{ header: string; count: string }>`                                                    | `All chunks` / `32`           | Header text and the count pill.                                                                                                                                                 |
-| `className` | `string`                                                                                        | —                             | Extra classes on the outer column (max 380px wide).                                                                                                                             |
-| `variant`   | `string`                                                                                        | —                             | Accepted for gallery parity. It has no effect.                                                                                                                                  |
+| Prop        | Type                                                                                                                            | Default                             | Description                                                                                                                                                                                                                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chunks`    | `{ key?: string; title: string; chars: string; body: ReactNode; source: string; href?: string; badge: string; tone: string }[]` | 2 FairRent and dataset chunks       | One card per chunk. `chars` is the quiet text at the end of the title bar, `body` the excerpt, as text or with marks around the words that matched. `href` opens the source in a new tab from its chip. `badge` is the short file-type label in the chip, and `tone` is a background utility class for the badge (for example `bg-red`, `bg-green` or `bg-accent`). |
+| `labels`    | `Partial<{ header: string; count: string }>`                                                                                    | `All chunks` / the number of chunks | Header text and the count pill.                                                                                                                                                                                                                                                                                                                                     |
+| `columns`   | `1 \| 2`                                                                                                                        | `1`                                 | Two columns fill the parent's width and fall back to one below 640px of it.                                                                                                                                                                                                                                                                                         |
+| `className` | `string`                                                                                                                        | —                                   | Extra classes on the outer column (max 380px wide with one column).                                                                                                                                                                                                                                                                                                 |
+| `variant`   | `string`                                                                                                                        | —                                   | Accepted for gallery parity. It has no effect.                                                                                                                                                                                                                                                                                                                      |
 
 ## Notes
 
-- `title` doubles as the React key, so keep titles unique.
+- `title` doubles as the React key unless a chunk has a `key`.
 - Cards fade up in sequence, and the source chips pop in after about 700ms.
-- The source chip is a styled `<span>`, not a link. Wrap it or swap it if the source should open.
+- The source chip is a link when the chunk has an `href`, rendered with the app's link component from `IrisProvider`, and plain text otherwise.
 - Reads `--surface`, `--inset`, `--line`, `--ink`, `--ink-2` and `--ink-3`, plus `shadow-card` and `shadow-btn`.

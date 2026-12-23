@@ -15,19 +15,22 @@ const { LoadingState } = window.Iris
 
 h(LoadingState, { variant: 'Drive', label: 'Scanning ~/Documents' })
 h(LoadingState, { variant: 'Orbit', label: 'Clustering stories' })
+// waiting on a person: how long it takes says nothing
+h(LoadingState, { label: 'Waiting for your phone', timer: false })
 ```
 
 ## Props
 
-| Prop       | Type                                       | Default                                                            | Description                                                         |
-| ---------- | ------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `label`    | `string`                                   | `"Clustering stories"` (`"Transcribing the recording"` for Surfer) | The shimmering status text. Pass your own.                          |
-| `variant`  | `"Drive" \| "Dots" \| "Orbit" \| "Surfer"` | `"Drive"`                                                          | Grid pattern. `Surfer` adds a video card below the Drive loader.    |
-| `videoSrc` | `string`                                   | —                                                                  | Video for the `Surfer` variant's card: muted, looping, autoplaying. |
+| Prop       | Type                                       | Default                                                            | Description                                                                                   |
+| ---------- | ------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `label`    | `string`                                   | `"Clustering stories"` (`"Transcribing the recording"` for Surfer) | The shimmering status text. Pass your own.                                                    |
+| `variant`  | `"Drive" \| "Dots" \| "Orbit" \| "Surfer"` | `"Drive"`                                                          | Grid pattern. `Surfer` adds a video card below the Drive loader.                              |
+| `timer`    | `boolean`                                  | `true`                                                             | Shows the elapsed time. Turn it off for a wait whose length says nothing, such as a person's. |
+| `videoSrc` | `string`                                   | —                                                                  | Video for the `Surfer` variant's card: muted, looping, autoplaying.                           |
 
 ## Notes
 
 - `Surfer` needs a `videoSrc`. Without one, or if the video fails to load, its card shows the loader and "Video unavailable".
-- The root is an `<output>` (`role="status"` on the `Surfer` wrapper, which holds block content). The timer counts up from mount in tenths of a second (`12.4s`, then `1m 3.2s`) and restarts when the component remounts.
+- The root is an `<output>` (`role="status"` on the `Surfer` wrapper, which holds block content). The timer counts up from mount in tenths of a second (`12.4s`, then `1m 3.2s`) and restarts when the component remounts. It is hidden from screen readers, which hear the label once.
 - The bundle's global reduced-motion rule stops the grid on its dim frame and stops the label shimmer, but the timer keeps ticking.
-- The grid cells use `--ink` at low opacity. The label shimmer runs between `--ink-3` and `--ink`, and the timer uses `--font-code` in `--ink-3`.
+- The grid cells use `--ink` at low opacity. The label shimmer runs between `--ink-3` and `--ink`, and the timer uses `--font-code` in `--ink-2`.

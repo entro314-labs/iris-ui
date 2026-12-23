@@ -96,7 +96,10 @@
       var content = words(
         'Six sources cover the ECB story, and five agree that rates will move again as eurozone inflation settles below target.',
       )
-        .concat([{ text: '', cite: true }])
+        .concat([
+          { text: '', cite: 0 },
+          { text: '', break: true },
+        ])
         .concat(words('One quotes an older inflation figure, so it is flagged as a conflict.'))
 
       var props = {
@@ -105,6 +108,8 @@
         followUps: ['Which source disagrees on inflation', 'Draft a quick brief from the five'],
         labels: { sources: '6 sources' },
         loop: false,
+        onRetry: function () {},
+        onFeedback: function () {},
       }
 
       // Second instance: opens the sources list (it appears once the stream has finished).

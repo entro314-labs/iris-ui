@@ -56,7 +56,24 @@
           null,
           Cell('Steps', h(A.ThinkingState, { variant: 'Steps' })),
           Cell('Reasoning', h(A.ThinkingState, { variant: 'Reasoning' })),
-          Cell('Search', h(A.ThinkingState, { variant: 'Search' })),
+          Cell(
+            'Search, driven by your request',
+            h(A.ThinkingState, {
+              variant: 'Search',
+              working: true,
+              query: 'How long do restore points last?',
+              note: 'Also searched: retention, backups',
+              rows: [
+                {
+                  primary: 'Restore points and backups',
+                  secondary: 'docs.capydb.example',
+                  href: '#',
+                  tone: 'bg-green text-on-status',
+                },
+                { primary: 'Pause when idle', secondary: 'docs.capydb.example', href: '#' },
+              ],
+            }),
+          ),
           Cell('Coding', h(A.ThinkingState, { variant: 'Coding' })),
         )
       }
