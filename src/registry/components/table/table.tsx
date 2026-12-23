@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowUp } from 'lucide-react'
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useId, useState } from 'react'
 import type {
   CSSProperties,
   HTMLAttributes,
@@ -58,7 +58,7 @@ const SectionContext = createContext<'head' | 'body' | 'foot'>('body')
 /**
  * A semantic table built from parts: `TableHead`, `TableBody` and `TableFoot` hold `TableRow`s of
  * `TableHeading` and `TableCell`. It scrolls sideways inside its frame when its columns need more
- * room than they have.
+ * room than they have, and is then a tab stop, so the arrow keys scroll it.
  */
 export function Table({
   framed = false,
@@ -72,6 +72,23 @@ export function Table({
   children,
   ...props
 }: TableProps) {
+  const captionId = useId()
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const [scrolls, setScrolls] = useState(false)
+
+  useEffect(() => {
+    if (!scroller || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      setScrolls(
+        scroller.scrollWidth > scroller.clientWidth ||
+          scroller.scrollHeight > scroller.clientHeight,
+      )
+    })
+    observer.observe(scroller)
+    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild)
+    return () => observer.disconnect()
+  }, [scroller])
+
   return (
     <TableContext.Provider value={{ framed, columnBorders, density, stickyHead }}>
       {/* The tray pads the scroll container rather than sitting inside it, since a scroller drops
@@ -83,8 +100,13 @@ export function Table({
         )}
       >
         <div
+          ref={setScroller}
+          tabIndex={scrolls ? 0 : undefined}
+          role={scrolls && caption ? 'region' : undefined}
+          aria-labelledby={scrolls && caption ? captionId : undefined}
           className={cn(
-            'relative w-full max-w-full overflow-auto overscroll-x-contain',
+            // The ring sits inside: a frame around the table would clip it.
+            'relative w-full max-w-full overflow-auto overscroll-x-contain focus-visible:[--focus-outline-offset:-2px]',
             framed && 'rounded-card',
             containerClassName,
           )}
@@ -103,6 +125,7 @@ export function Table({
           >
             {caption ? (
               <caption
+                id={captionId}
                 className={cn(
                   'caption-top pb-3 text-left text-sm font-medium text-ink',
                   framed && 'px-3 pt-3',

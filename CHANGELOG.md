@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `Table` can be scrolled from the keyboard: while its columns or rows overflow, the scroll container is a tab stop named by the caption.
 - `ApprovalCard` moves focus to the next question when it takes over from the one that had it; focus stayed on a hidden option.
 - `StreamingText`'s copy button copies the answer. It and the retry and rating buttons did nothing and were all named "Action"; retry and rating now show only with `onRetry` and `onFeedback`.
 - The closed drawers of `RecommendationCard`, `ThinkingState` and `StreamingText` are out of the tab order.

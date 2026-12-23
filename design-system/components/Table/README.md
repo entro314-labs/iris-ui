@@ -45,14 +45,14 @@ h(
 
 **Table**
 
-| Prop                 | Type                     | Default     | Description                                                                     |
-| -------------------- | ------------------------ | ----------- | ------------------------------------------------------------------------------- |
-| `framed`             | `boolean`                | `false`     | A rounded tray: the head on the tray, the rows on a card inside it.             |
-| `columnBorders`      | `boolean`                | `false`     | Hairlines between columns too.                                                  |
-| `density`            | `"compact" \| "default"` | `"default"` | 36px or 44px rows.                                                              |
-| `stickyHead`         | `boolean`                | `false`     | Head row stays in view; give the container a height with `containerClassName`.  |
-| `caption`            | `ReactNode`              | –           | The table's caption; `captionHidden` keeps it for screen readers only.          |
-| `containerClassName` | `string`                 | –           | Classes for the scroll container, which scrolls sideways when columns overflow. |
+| Prop                 | Type                     | Default     | Description                                                                                                     |
+| -------------------- | ------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `framed`             | `boolean`                | `false`     | A rounded tray: the head on the tray, the rows on a card inside it.                                             |
+| `columnBorders`      | `boolean`                | `false`     | Hairlines between columns too.                                                                                  |
+| `density`            | `"compact" \| "default"` | `"default"` | 36px or 44px rows.                                                                                              |
+| `stickyHead`         | `boolean`                | `false`     | Head row stays in view; give the container a height with `containerClassName`.                                  |
+| `caption`            | `ReactNode`              | –           | The table's caption; `captionHidden` keeps it for screen readers only.                                          |
+| `containerClassName` | `string`                 | –           | Classes for the scroll container, which scrolls sideways when columns overflow and is a tab stop while it does. |
 
 **TableRow**: `highlighted` tints it, `selected` gives an accent tint and `aria-selected`, `onClick` makes the row a target that takes focus and runs on Enter or Space.
 
