@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -24,6 +24,8 @@ export interface ApprovalQuestion {
   q: ReactNode
   type: 'radio' | 'check'
   options: string[]
+  /** A quieter line under the question, such as an example of what counts. */
+  hint?: ReactNode
 }
 
 const QUESTIONS: ApprovalQuestion[] = [
@@ -200,6 +202,13 @@ export interface ApprovalCardProps {
    * Enter sends.
    */
   customMultiline?: boolean
+  /**
+   * The row for a typed answer. Turn it off when only the listed options count, as on a form with a
+   * fixed set of answers.
+   */
+  customAnswer?: boolean
+  /** Holds Send until every question has an answer, whichever way people step through them. */
+  requireAll?: boolean
   /** The close button in the corner. */
   dismissible?: boolean
   /** The quiet Skip beside the main button. */
@@ -235,6 +244,8 @@ export default function ApprovalCard({
   autoAdvance = true,
   customAlongside = false,
   customMultiline = false,
+  customAnswer = true,
+  requireAll = false,
   dismissible = true,
   skippable = true,
   submitting = false,
@@ -250,6 +261,7 @@ export default function ApprovalCard({
   const [custom, setCustom] = useState<Record<number, string>>({})
   const [sent, setSent] = useState(false)
   const [open, setOpen] = useState(true)
+  const id = useId()
 
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const questionRefs = useRef<Array<HTMLDivElement | null>>([])
@@ -263,8 +275,10 @@ export default function ApprovalCard({
   const [ready, setReady] = useState(false)
 
   const last = qi === questions.length - 1
-  const selected = answers[qi] ?? []
-  const hasAnswer = selected.length > 0 || Boolean(custom[qi]?.trim())
+  const answered = (index: number) =>
+    (answers[index] ?? []).length > 0 || Boolean(custom[index]?.trim())
+  const hasAnswer = answered(qi)
+  const canAdvance = hasAnswer && !(last && requireAll && !questions.every((_, i) => answered(i)))
 
   const sync = (withAnim: boolean) => {
     const item = questionRefs.current[qi]
@@ -288,6 +302,15 @@ export default function ApprovalCard({
     const id = requestAnimationFrame(() => sync(measured.current))
     return () => cancelAnimationFrame(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qi])
+
+  // Focus follows the question: a control of the one that left is hidden, so it cannot keep it.
+  const shownQi = useRef(qi)
+  useEffect(() => {
+    const left = questionRefs.current[shownQi.current]
+    if (shownQi.current !== qi && left?.contains(document.activeElement))
+      questionRefs.current[qi]?.focus({ preventScroll: true })
+    shownQi.current = qi
   }, [qi])
 
   // The active question can change height without a state of this card changing: its container
@@ -342,6 +365,8 @@ export default function ApprovalCard({
       if (!customAlongside) setCustom((current) => ({ ...current, [qi]: '' }))
       if (!autoAdvance) return
       if (advanceTimer.current) clearTimeout(advanceTimer.current)
+      // With `requireAll` the last pick waits for the button, which knows whether a question was left open.
+      if (last && requireAll) return
       advanceTimer.current = setTimeout(() => {
         if (last) send()
         else setQi((current) => Math.min(questions.length - 1, current + 1))
@@ -470,10 +495,16 @@ export default function ApprovalCard({
                     ref={(el) => {
                       questionRefs.current[qIdx] = el
                     }}
+                    role="group"
+                    aria-labelledby={`${id}-${qIdx}`}
+                    aria-describedby={question.hint ? `${id}-${qIdx}-hint` : undefined}
+                    tabIndex={-1}
                     aria-hidden={active ? undefined : true}
+                    className="outline-none"
                     style={questionStyle}
                   >
                     <div
+                      id={`${id}-${qIdx}`}
                       className={cn(
                         'font-medium whitespace-pre-line text-ink',
                         dismissible && 'pr-7',
@@ -482,6 +513,14 @@ export default function ApprovalCard({
                     >
                       {question.q}
                     </div>
+                    {question.hint ? (
+                      <div
+                        id={`${id}-${qIdx}-hint`}
+                        className={cn('mt-1 text-ink-2', lg ? 'text-sm/normal' : 'text-xs/normal')}
+                      >
+                        {question.hint}
+                      </div>
+                    ) : null}
                     <GlideMenu
                       className={cn('flex flex-col gap-1', lg ? 'mt-4' : 'mt-2.5')}
                       highlightClassName="inset-x-0 rounded-control bg-hover"
@@ -532,47 +571,49 @@ export default function ApprovalCard({
                           </button>
                         )
                       })}
-                      <label data-menu-row className={row}>
-                        {customMultiline ? (
-                          <textarea
-                            value={custom[qIdx] ?? ''}
-                            // Where the field cannot size itself to its content, it starts at two lines and scrolls.
-                            rows={2}
-                            tabIndex={active ? 0 : -1}
-                            disabled={submitting}
-                            onChange={(event) => change(event.target.value)}
-                            onKeyDown={(event) => {
-                              if (
-                                event.key === 'Enter' &&
-                                (event.metaKey || event.ctrlKey) &&
-                                hasAnswer
-                              ) {
-                                event.preventDefault()
-                                advance()
-                              }
-                            }}
-                            placeholder={t.customPlaceholder}
-                            aria-label={t.customLabel}
-                            className={cn(field, '[field-sizing:content] resize-none')}
-                          />
-                        ) : (
-                          <input
-                            value={custom[qIdx] ?? ''}
-                            tabIndex={active ? 0 : -1}
-                            disabled={submitting}
-                            onChange={(event) => change(event.target.value)}
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter' && hasAnswer) {
-                                event.preventDefault()
-                                advance()
-                              }
-                            }}
-                            placeholder={t.customPlaceholder}
-                            aria-label={t.customLabel}
-                            className={field}
-                          />
-                        )}
-                      </label>
+                      {customAnswer ? (
+                        <label data-menu-row className={row}>
+                          {customMultiline ? (
+                            <textarea
+                              value={custom[qIdx] ?? ''}
+                              // Where the field cannot size itself to its content, it starts at two lines and scrolls.
+                              rows={2}
+                              tabIndex={active ? 0 : -1}
+                              disabled={submitting}
+                              onChange={(event) => change(event.target.value)}
+                              onKeyDown={(event) => {
+                                if (
+                                  event.key === 'Enter' &&
+                                  (event.metaKey || event.ctrlKey) &&
+                                  canAdvance
+                                ) {
+                                  event.preventDefault()
+                                  advance()
+                                }
+                              }}
+                              placeholder={t.customPlaceholder}
+                              aria-label={t.customLabel}
+                              className={cn(field, '[field-sizing:content] resize-none')}
+                            />
+                          ) : (
+                            <input
+                              value={custom[qIdx] ?? ''}
+                              tabIndex={active ? 0 : -1}
+                              disabled={submitting}
+                              onChange={(event) => change(event.target.value)}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' && canAdvance) {
+                                  event.preventDefault()
+                                  advance()
+                                }
+                              }}
+                              placeholder={t.customPlaceholder}
+                              aria-label={t.customLabel}
+                              className={field}
+                            />
+                          )}
+                        </label>
+                      ) : null}
                     </GlideMenu>
                   </div>
                 )
@@ -628,7 +669,7 @@ export default function ApprovalCard({
             ) : null}
             <Button
               size={lg ? 'md' : 'sm'}
-              disabled={!hasAnswer || submitting}
+              disabled={!canAdvance || submitting}
               loading={submitting}
               onClick={advance}
             >

@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- `ApprovalCard` moves focus to the next question when it takes over from the one that had it; focus stayed on a hidden option.
 - `StreamingText`'s copy button copies the answer. It and the retry and rating buttons did nothing and were all named "Action"; retry and rating now show only with `onRetry` and `onFeedback`.
 - The closed drawers of `RecommendationCard`, `ThinkingState` and `StreamingText` are out of the tab order.
 - `LoadingState`'s elapsed time is hidden from screen readers, which could read it every tenth of a second.
@@ -32,6 +33,8 @@
 
 ### Added
 
+- `ApprovalCard` works as a form with fixed answers: `customAnswer={false}` drops the typed row, `requireAll` holds Send until every question is answered, and a question takes a `hint`.
+- `OtpInput` takes `slotLabel` and `FileDropzone` takes `labels`, so a translated page no longer reads out or shows their English words.
 - `PromptBar` takes your own menus: `sources`, `commands` and `models` (with `defaultModel`), each left out of the bar when its list is empty. `attachments={false}` and `dictation={false}` drop those controls, `maxLength` limits the prompt and `footer` adds quiet text to a `tall` bar. It always offered a newsroom's sources, commands and models before, so an app could not ship it.
 - `ThinkingState` takes `working`: the trace is open while your request runs and folds when it is done, with no timer. `query`, `note` and `more` set the lines that were fixed text, rows take a `key` and a `tone` for their dot, and `className` widens it. With your own `rows`, the sample query and "+7 more" no longer show.
 - `StreamingText` cites any source: `cite` takes the index of one. A `break` token starts a paragraph, a source without an `image` shows a dot in its `tone`, `wordMs` sets the pace, and the sources label counts them unless you set it. With reduced motion the answer is there at once.

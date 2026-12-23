@@ -754,7 +754,14 @@
       "description": "A generous target for dropping one or more files.",
       "categories": ["inputs"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "component", "group": "Inputs", "export": "FileDropzone", "tags": ["field", "files"] },
+      "meta": {
+        "kind": "component",
+        "group": "Inputs",
+        "export": "FileDropzone",
+        "status": "updated",
+        "changes": "labels sets every word of the file list, for a translated page.",
+        "tags": ["field", "files"]
+      },
       "dir": "src/registry/components/file-dropzone"
     },
     {
@@ -3848,7 +3855,13 @@
       "description": "A six digit verification flow with paste support and keyboard navigation.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
-      "meta": { "kind": "block", "group": "Inputs", "export": "OtpInput" },
+      "meta": {
+        "kind": "block",
+        "group": "Inputs",
+        "export": "OtpInput",
+        "status": "updated",
+        "changes": "slotLabel translates the name of each slot."
+      },
       "dir": "src/registry/components/otp-input"
     },
     {
@@ -4465,7 +4478,7 @@
         "group": "AI interface",
         "export": "ApprovalCard",
         "status": "updated",
-        "changes": "onSubmitted also gets what was typed. New props: autoAdvance, customAlongside, customMultiline, dismissible, skippable, submitting, confirmation, counter, size and className, for one long question at a time."
+        "changes": "onSubmitted also gets what was typed. New props: autoAdvance, customAlongside, customMultiline, dismissible, skippable, submitting, confirmation, counter, size and className, for one long question at a time. customAnswer={false} drops the typed row, requireAll holds Send until everything is answered, and questions take a hint."
       },
       "dir": "src/registry/components/approval-card"
     },

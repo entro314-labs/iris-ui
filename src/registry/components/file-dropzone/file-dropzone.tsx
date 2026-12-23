@@ -55,6 +55,59 @@ export type FileDropzoneUpload = (
   options: { onProgress: (percent: number) => void; signal: AbortSignal },
 ) => Promise<void>
 
+export interface FileDropzoneLabels {
+  /** Names the list of files. */
+  files: string
+  /** The row's status words. */
+  uploading: string
+  uploaded: string
+  /** Read before a failed row's reason. */
+  failed: string
+  /** The reason of an upload that failed without one. */
+  uploadFailed: string
+  retry: string
+  remove: string
+  /** Name the row's buttons and progress bar, given the file's name. */
+  uploadingFile: (name: string) => string
+  retryFile: (name: string) => string
+  removeFile: (name: string) => string
+  /** The reason a file over `maxSize` is refused, given the limit. */
+  tooLarge: (limit: string) => string
+  /** Shown when files are refused for their type: one by name, or several. */
+  notAccepted: (name: string) => string
+  someNotAccepted: string
+  /** Shown when the list is full. */
+  tooMany: (max: number) => string
+  /** Announced as files are added, sent and removed. */
+  addedFiles: (count: number) => string
+  uploadedFile: (name: string) => string
+  failedFile: (name: string, reason: string) => string
+  removedFile: (name: string) => string
+  retryingFile: (name: string) => string
+}
+
+export const defaultFileDropzoneLabels: FileDropzoneLabels = {
+  files: 'Files',
+  uploading: 'Uploading',
+  uploaded: 'Uploaded',
+  failed: 'Failed',
+  uploadFailed: 'Upload failed',
+  retry: 'Retry',
+  remove: 'Remove',
+  uploadingFile: (name) => `Uploading ${name}`,
+  retryFile: (name) => `Retry ${name}`,
+  removeFile: (name) => `Remove ${name}`,
+  tooLarge: (limit) => `File is larger than ${limit}`,
+  notAccepted: (name) => `${name} is not an accepted file type.`,
+  someNotAccepted: 'Some files were not added because their type is not accepted.',
+  tooMany: (max) => `You can add up to ${max} ${max === 1 ? 'file' : 'files'}.`,
+  addedFiles: (count) => `${count} ${count === 1 ? 'file' : 'files'} added.`,
+  uploadedFile: (name) => `${name} uploaded`,
+  failedFile: (name, reason) => `${name} failed. ${reason}`,
+  removedFile: (name) => `${name} removed`,
+  retryingFile: (name) => `Retrying ${name}`,
+}
+
 export interface FileDropzoneProps {
   accept?: string
   multiple?: boolean
@@ -91,6 +144,8 @@ export interface FileDropzoneProps {
    * file dragged over brings the icon back.
    */
   compactAt?: number
+  /** Every other word the list shows or announces. */
+  labels?: Partial<FileDropzoneLabels>
 }
 
 const MB = 1024 * 1024
@@ -332,6 +387,7 @@ function DrawnCheck({ reduce }: { reduce: boolean }) {
 
 interface RowProps {
   item: FileDropzoneItem
+  labels: FileDropzoneLabels
   reduce: boolean
   delay: number
   fresh: boolean
@@ -365,7 +421,17 @@ function Thumb({ item }: { item: FileDropzoneItem }) {
   )
 }
 
-function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, removeRef }: RowProps) {
+function FileRow({
+  item,
+  labels: t,
+  reduce,
+  delay,
+  fresh,
+  canRetry,
+  onRemove,
+  onRetry,
+  removeRef,
+}: RowProps) {
   const { status } = item
   const rowRef = useRef<HTMLDivElement>(null)
   // A failure shakes the row once: a file refused on arrival after it lands, an upload that fails at the moment it fails.
@@ -487,12 +553,13 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                     >
                       {phase === 'uploading' ? (
                         <span>
-                          Uploading <motion.span className="tabular-nums">{percent}</motion.span>
+                          {t.uploading}{' '}
+                          <motion.span className="tabular-nums">{percent}</motion.span>
                         </span>
                       ) : phase === 'uploaded' ? (
                         <>
                           <DrawnCheck reduce={reduce} />
-                          <span>Uploaded</span>
+                          <span>{t.uploaded}</span>
                         </>
                       ) : (
                         <>
@@ -506,8 +573,8 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                             className="min-w-0 overflow-hidden text-ellipsis"
                             title={item.error}
                           >
-                            <span className="sr-only">Failed: </span>
-                            {item.error || 'Upload failed'}
+                            <span className="sr-only">{t.failed}: </span>
+                            {item.error || t.uploadFailed}
                           </span>
                         </>
                       )}
@@ -543,7 +610,7 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                 <span
                   className="mt-[7px] mb-0.5 block h-1 overflow-hidden rounded-full bg-line"
                   role="progressbar"
-                  aria-label={`Uploading ${item.name}`}
+                  aria-label={t.uploadingFile(item.name)}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(clamp(target))}
@@ -597,11 +664,11 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                       'flex h-[30px] items-center gap-[5px] rounded-button border border-line bg-surface pr-3 pl-2.5 text-xs/[inherit] font-medium tracking-body whitespace-nowrap text-ink hover:border-line-strong hover:bg-hover @max-[440px]/dropzone-list:w-[30px] @max-[440px]/dropzone-list:justify-center @max-[440px]/dropzone-list:p-0',
                     )}
                     onClick={onRetry}
-                    aria-label={`Retry ${item.name}`}
-                    title="Retry"
+                    aria-label={t.retryFile(item.name)}
+                    title={t.retry}
                   >
                     <RotateCw size={14} strokeWidth={2} aria-hidden="true" />
-                    <span className="@max-[440px]/dropzone-list:hidden">Retry</span>
+                    <span className="@max-[440px]/dropzone-list:hidden">{t.retry}</span>
                   </button>
                 </motion.span>
               </motion.span>
@@ -616,8 +683,8 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
               'grid size-8 place-items-center rounded-button border-0 bg-transparent text-ink-2 hover:bg-hover hover:text-ink',
             )}
             onClick={onRemove}
-            aria-label={`Remove ${item.name}`}
-            title="Remove"
+            aria-label={t.removeFile(item.name)}
+            title={t.remove}
           >
             <X size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -812,7 +879,9 @@ export function FileDropzone({
   dropLabel,
   compactAt,
   illustration = 'sheets',
+  labels,
 }: FileDropzoneProps) {
+  const t = { ...defaultFileDropzoneLabels, ...labels }
   const [items, setItems] = useState<FileDropzoneItem[]>(() => defaultItems ?? [])
   const [dragging, setDragging] = useState(false)
   const [dragCount, setDragCount] = useState(1)
@@ -966,18 +1035,18 @@ export function FileDropzone({
         () => {
           if (controller.signal.aborted) return
           patch(item.id, (current) => ({ ...current, status: 'uploaded', progress: 100 }))
-          setAnnouncement(`${item.name} uploaded`)
+          setAnnouncement(t.uploadedFile(item.name))
         },
         (err: unknown) => {
           if (controller.signal.aborted) return
-          const message = err instanceof Error && err.message ? err.message : 'Upload failed'
+          const message = err instanceof Error && err.message ? err.message : t.uploadFailed
           patch(item.id, (current) => ({
             ...current,
             status: 'failed',
             error: message,
             retryable: true,
           }))
-          setAnnouncement(`${item.name} failed. ${message}`)
+          setAnnouncement(t.failedFile(item.name, message))
         },
       )
       .finally(() => {
@@ -1028,7 +1097,7 @@ export function FileDropzone({
         preview,
         status: tooLarge ? 'failed' : onUpload ? 'uploading' : undefined,
         progress: 0,
-        error: tooLarge ? `File is larger than ${formatFileSize(maxSize)}` : undefined,
+        error: tooLarge ? t.tooLarge(formatFileSize(maxSize)) : undefined,
         retryable: !tooLarge,
       }
     })
@@ -1037,10 +1106,10 @@ export function FileDropzone({
     setError(
       rejected
         ? list.length - matching.length === 1 && list.length === 1
-          ? `${list[0]!.name} is not an accepted file type.`
-          : 'Some files were not added because their type is not accepted.'
+          ? t.notAccepted(list[0]!.name)
+          : t.someNotAccepted
         : overflow
-          ? `You can add up to ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}.`
+          ? t.tooMany(maxFiles)
           : '',
     )
     if (rejected || overflow) shakeZone()
@@ -1056,7 +1125,7 @@ export function FileDropzone({
     onFilesChange?.(filesOf(next))
     const failed = added.filter((item) => item.status === 'failed')
     setAnnouncement(
-      `${added.length} ${added.length === 1 ? 'file' : 'files'} added.${failed.length ? ` ${failed.map((item) => `${item.name}: ${item.error}`).join('. ')}.` : ''}`,
+      `${t.addedFiles(added.length)}${failed.length ? ` ${failed.map((item) => `${item.name}: ${item.error}`).join('. ')}.` : ''}`,
     )
     added.filter((item) => item.status === 'uploading').forEach(startUpload)
   }
@@ -1076,7 +1145,7 @@ export function FileDropzone({
     }
     setItems((current) => current.filter((item) => item.id !== target.id))
     setError('')
-    setAnnouncement(`${target.name} removed`)
+    setAnnouncement(t.removedFile(target.name))
     if (target.file) onFilesChange?.(filesOf(next))
     requestAnimationFrame(() =>
       (neighbor ? removeRefs.current.get(neighbor.id) : dropRef.current)?.focus(),
@@ -1085,7 +1154,7 @@ export function FileDropzone({
 
   // The retry button leaves with the failure, so focus moves to the row's remove button.
   function retryItem(item: FileDropzoneItem) {
-    setAnnouncement(`Retrying ${item.name}`)
+    setAnnouncement(t.retryingFile(item.name))
     startUpload(item)
     requestAnimationFrame(() => removeRefs.current.get(item.id)?.focus())
   }
@@ -1161,7 +1230,7 @@ export function FileDropzone({
   const list = (
     <motion.ul
       className={cn('@container/dropzone-list m-0 grid min-w-0 list-none p-0', inside && 'px-3')}
-      aria-label="Files"
+      aria-label={t.files}
       aria-hidden={items.length ? undefined : true}
       onKeyDown={moveFocus}
       initial={false}
@@ -1176,6 +1245,7 @@ export function FileDropzone({
           <FileRow
             key={item.id}
             item={item}
+            labels={t}
             reduce={reduce}
             delay={
               reduce

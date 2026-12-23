@@ -13,6 +13,8 @@ export interface OtpInputProps {
   value?: string
   onChange?: (value: string) => void
   label: string
+  /** Names one slot for screen readers. "Verification code, digit 1 of 6" by default. */
+  slotLabel?: (label: string, position: number, length: number) => string
   description?: string
   error?: string
   autoFocus?: boolean
@@ -163,11 +165,15 @@ function MessageRow({
   )
 }
 
+const digitLabel = (label: string, position: number, length: number) =>
+  `${label}, digit ${position} of ${length}`
+
 export function OtpInput({
   length = 6,
   value = '',
   onChange,
   label,
+  slotLabel = digitLabel,
   description,
   error,
   autoFocus = false,
@@ -338,7 +344,7 @@ export function OtpInput({
               }}
               // The native text is transparent (the caret stays visible); the glyph span draws the digit so it can rise in.
               className="peer size-full min-w-0 rounded-control border border-line bg-surface text-center text-lg/[inherit] text-transparent tabular-nums caret-accent transition-[border-color,background-color] duration-fast ease-standard outline-none focus-visible:outline-none hover:enabled:not-data-[filled=true]:not-aria-invalid:border-line-strong hover:enabled:not-data-[filled=true]:not-aria-invalid:bg-hover disabled:cursor-not-allowed disabled:bg-hover disabled:opacity-48 aria-invalid:border-red aria-invalid:enabled:bg-[color-mix(in_srgb,var(--red)_7%,var(--surface))] data-[filled=true]:not-aria-invalid:border-accent data-[filled=true]:not-aria-invalid:enabled:bg-accent-tint motion-reduce:transition-none forced-colors:text-[CanvasText] forced-colors:focus-visible:[outline:2px_solid_CanvasText] forced-colors:focus-visible:outline-offset-2"
-              aria-label={`${label}, digit ${index + 1} of ${length}`}
+              aria-label={slotLabel(label, index + 1, length)}
               aria-describedby={describedBy}
               aria-invalid={error ? true : undefined}
               value={character}
