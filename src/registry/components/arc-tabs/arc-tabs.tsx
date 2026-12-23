@@ -230,7 +230,7 @@ export function ArcTabsTrigger({
   // Flat: a hairline centred in the gap before every tab but the first, dropped beside a tab that has a shape of its own
   // (hovered or selected). The gap is one notch wide, so a selected tab's flare fills it and never reaches a neighbour.
   const divider =
-    "before:absolute before:inset-y-1/4 before:left-[calc(var(--arc-notch)/-2-0.5px)] before:w-px before:bg-line before:transition-opacity before:duration-fast before:content-[''] first:before:hidden hover:before:opacity-0 data-active:before:opacity-0 [:hover+&]:before:opacity-0 [[data-active]+&]:before:opacity-0"
+    "before:absolute before:inset-y-1/4 before:start-[calc(var(--arc-notch)/-2-0.5px)] before:w-px before:bg-line before:transition-opacity before:duration-fast before:content-[''] first:before:hidden hover:before:opacity-0 data-active:before:opacity-0 [:hover+&]:before:opacity-0 [[data-active]+&]:before:opacity-0"
   return (
     <TabsPrimitive.Tab
       {...props}
@@ -285,14 +285,15 @@ export function ArcTabsContent({
   const reduced = useReducedMotion()
   // The frame stays put; only what is inside it rises in. Nothing enters on first mount.
   // With the selected tab hidden in a collapsed group, no card bridges the seam, so a hairline closes it.
+  // The strip ends where the panel starts, so its tone runs on behind the panel's rounded top corners.
   return (
     <TabsPrimitive.Panel
       {...props}
       value={value}
       className={cn(
-        'relative rounded-b-(--arc-radius) border border-t-0 border-line bg-surface p-4 text-sm leading-body text-ink-2 focus-visible:[--focus-outline-offset:-3px]',
-        shape.first ? 'rounded-tl-none' : 'rounded-tl-(--arc-panel-radius)',
-        shape.last ? 'rounded-tr-none' : 'rounded-tr-(--arc-panel-radius)',
+        "relative rounded-b-(--arc-radius) border border-t-0 border-line bg-surface p-4 text-sm leading-body text-ink-2 before:absolute before:inset-x-0 before:top-0 before:-z-1 before:h-(--arc-panel-radius) before:bg-hover before:content-[''] focus-visible:[--focus-outline-offset:-3px]",
+        shape.first ? 'rounded-ss-none' : 'rounded-ss-(--arc-panel-radius)',
+        shape.last ? 'rounded-se-none' : 'rounded-se-(--arc-panel-radius)',
         shape.hidden && 'border-t',
         className,
       )}
