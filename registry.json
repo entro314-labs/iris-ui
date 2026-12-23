@@ -1855,7 +1855,7 @@
         "export": "AnimatedCounter",
         "tags": ["data", "motion"],
         "status": "updated",
-        "changes": "Takes className, merged onto its root, so a caller can set another size for the digits."
+        "changes": "A space in prefix or suffix, such as \" min\", is kept. Takes className, merged onto its root, so a caller can set another size for the digits."
       },
       "dir": "src/registry/components/animated-counter"
     },
@@ -4095,7 +4095,9 @@
         "kind": "block",
         "group": "Blocks",
         "export": "HeroSection",
-        "variants": ["HeroCadence", "HeroLumen", "HeroMesh", "HeroRelay"]
+        "variants": ["HeroCadence", "HeroLumen", "HeroMesh", "HeroRelay"],
+        "status": "updated",
+        "changes": "The primary link has the primary Button's darker blue."
       },
       "dir": "src/registry/blocks/hero-section"
     },
@@ -4208,7 +4210,7 @@
         "export": "CtaSection",
         "variants": ["CtaHorizon"],
         "status": "updated",
-        "changes": "New horizon variant: a closing band that stays dark in both themes, over an arc that draws itself in view."
+        "changes": "The primary link has the primary Button's darker blue. New horizon variant: a closing band that stays dark in both themes, over an arc that draws itself in view."
       },
       "dir": "src/registry/blocks/cta-section"
     },
@@ -4342,7 +4344,7 @@
         "group": "Feedback",
         "export": "ProgressRing",
         "status": "updated",
-        "changes": "New indeterminate state: a short arc spins around the step number while work of unknown length runs."
+        "changes": "Keeps its size in a tight flex row. New indeterminate state: a short arc spins around the step number while work of unknown length runs."
       },
       "dir": "src/registry/components/progress-ring"
     },
