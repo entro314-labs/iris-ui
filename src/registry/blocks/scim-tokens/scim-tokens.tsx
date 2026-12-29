@@ -573,6 +573,8 @@ export function ScimTokens({
     minute: '2-digit',
     hourCycle: 'h23',
   })
+  /** A token on show is not replaced unseen: no second one is made while it is up. */
+  const canRotate = !!onRotate && !secret
   const tone = { active: 'green', expired: 'neutral', revoked: 'red', removing: 'orange' } as const
 
   function facts(token: ScimToken) {
@@ -720,10 +722,10 @@ export function ScimTokens({
                       )}
                       <ItemDescription lines={false}>{facts(token)}</ItemDescription>
                     </ItemContent>
-                    {((onRotate && token.state === 'active') ||
+                    {((canRotate && token.state === 'active') ||
                       (onRevoke && (token.state === 'active' || token.state === 'removing'))) && (
                       <ItemActions className="@max-[480px]/scim:basis-full @max-[480px]/scim:pl-12">
-                        {onRotate && token.state === 'active' && (
+                        {canRotate && token.state === 'active' && (
                           <AlertDialog
                             trigger={
                               <Button
@@ -742,7 +744,7 @@ export function ScimTokens({
                             onConfirm={async () => {
                               setStatus('')
                               setCreating(false)
-                              setSecret(await onRotate(token.id))
+                              if (onRotate) setSecret(await onRotate(token.id))
                             }}
                           />
                         )}

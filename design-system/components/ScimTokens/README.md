@@ -57,7 +57,7 @@ h(ScimTokens, {
 ## Notes
 
 - A new token lives in the block's state only while it is shown. The panel takes focus, is ruled in orange with a warning icon, and says it will not be shown again; Done stays off until "I have stored the token" is ticked, and the browser asks before the page is left while it is up. Done drops the token: nothing can show it again, and `tokens` never carries it.
-- The create button is hidden while a token is on show, so a second one cannot replace it unseen.
+- The create button and every New token button are hidden while a token is on show, so a second one cannot replace it unseen.
 - A handler shows a message under the name or the expiry by throwing an `Error` named `FieldError` with `field: 'name'` or `'expiry'`; any other error shows under the form.
 - Revoking asks in an `AlertDialog` and says it cannot be undone; only active tokens can be revoked.
 - `state: 'removing'` reads "Being removed" in orange: the server is still taking the connection out. It keeps its remove button and has no New token.
