@@ -32,8 +32,8 @@ export type SecondFactorMethod = 'totp' | 'otp' | 'backup-code' | 'passkey'
  * What a sign-in handler resolves with.
  *
  * - `{ account }`, or an empty object: signed in.
- * - `{ secondFactor }`: the credential was right and one more step is needed; the list is the ways to
- *   take it, the first one shown first.
+ * - `{ secondFactor }`: the credential was right and one more step is needed; the list is the ways
+ *   to take it, the first one shown first.
  * - Nothing: signed in, except from a single sign-on handler, where it means the browser is leaving
  *   for the provider and the block keeps its button busy.
  */
@@ -50,8 +50,8 @@ export function isSecondFactor(
  *
  * - `{ account }`, an empty object or nothing: the account is ready. From a single sign-on handler,
  *   nothing means the browser is leaving for the provider.
- * - `{ confirmEmail }`: the account waits for its address to be confirmed, by the `link` in the email
- *   or by the `code` it carries, which the block then asks for.
+ * - `{ confirmEmail }`: the account waits for its address to be confirmed, by the `link` in the
+ *   email or by the `code` it carries, which the block then asks for.
  */
 export type SignUpResult = void | { account?: AuthAccount } | { confirmEmail: 'link' | 'code' }
 
@@ -145,11 +145,11 @@ export interface OwnedOrganization {
  * What a delete-account handler resolves with.
  *
  * - Nothing: the account is deleted.
- * - `{ confirmByEmail }`: a link went to the account's address, and the account is deleted once it is
- *   opened.
- * - `{ soleOwnerOf }`: nothing is deleted yet. The account is the only owner of these organizations,
- *   which would be left with nobody to manage them. The block shows them, and calls the handler
- *   again with their ids once the person accepts that.
+ * - `{ confirmByEmail }`: a link went to the account's address, and the account is deleted once it
+ *   is opened.
+ * - `{ soleOwnerOf }`: nothing is deleted yet. The account is the only owner of these
+ *   organizations, which would be left with nobody to manage them. The block shows them, and calls
+ *   the handler again with their ids once the person accepts that.
  */
 export type DeleteAccountResult =
   | void
