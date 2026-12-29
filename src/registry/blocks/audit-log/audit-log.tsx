@@ -41,9 +41,9 @@ export interface AuditLogEntry {
   type: string
   /**
    * Who acted, as seen from the person the entry is about: themselves, someone else, or nobody
-   * signed in (provisioning, server code).
+   * signed in (provisioning, server code). Leave it out when the log does not record who acted.
    */
-  actor: 'self' | 'other' | null
+  actor?: 'self' | 'other' | null
   /** The one who acted, by id, when the reader may know it. */
   actorId?: string
   /** Their name or address, when the data names them. */
@@ -562,8 +562,15 @@ export function AuditLog({
     hourCycle: 'h23',
   })
   const zone = timeZone
+  /** What kind of actor it was, or nothing when the log does not say. */
   const actorWords = (entry: AuditLogEntry) =>
-    entry.actor === 'self' ? labels.self : entry.actor === 'other' ? labels.other : labels.nobody
+    entry.actor === undefined
+      ? undefined
+      : entry.actor === 'self'
+        ? labels.self
+        : entry.actor === 'other'
+          ? labels.other
+          : labels.nobody
 
   async function saveAs(format: AuditLogExportFormat) {
     if (onExport) {
@@ -600,6 +607,8 @@ export function AuditLog({
   /** The actor: who, when the data says; what kind of actor, always. */
   function actorCell(entry: AuditLogEntry) {
     const who = entry.actorName ?? entry.actorId
+    const kind = actorWords(entry)
+    if (!who && !kind) return <Absent label={labels.absent} />
     return (
       <span className="grid min-w-0 gap-0.5">
         {who ? (
@@ -609,9 +618,9 @@ export function AuditLog({
             <Id>{who}</Id>
           )
         ) : (
-          <span className="text-ink">{actorWords(entry)}</span>
+          <span className="text-ink">{kind}</span>
         )}
-        {who && <span className="text-xs text-ink-2">{actorWords(entry)}</span>}
+        {who && kind && <span className="text-xs text-ink-2">{kind}</span>}
       </span>
     )
   }
@@ -655,12 +664,14 @@ export function AuditLog({
           <Fact term={labels.entryId}>
             <span className="font-code text-xs">{entry.id}</span>
           </Fact>
-          <Fact term={labels.actor}>
-            {entry.actorName && <span className="block">{entry.actorName}</span>}
-            <span className={entry.actorName ? 'text-xs text-ink-2' : undefined}>
-              {actorWords(entry)}
-            </span>
-          </Fact>
+          {(entry.actorName || actorWords(entry)) && (
+            <Fact term={labels.actor}>
+              {entry.actorName && <span className="block">{entry.actorName}</span>}
+              <span className={entry.actorName ? 'text-xs text-ink-2' : undefined}>
+                {actorWords(entry)}
+              </span>
+            </Fact>
+          )}
           {entry.actorId && (
             <Fact term={labels.actorId}>
               <span className="font-code text-xs">{entry.actorId}</span>

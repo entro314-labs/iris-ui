@@ -23,7 +23,7 @@ h(AuditLog, {
 })
 ```
 
-An entry is `{ id, occurredAt, type, actor: 'self' | 'other' | null, actorId?, actorName?, impersonatorId?, agentId?, user?: { id, name? }, organization?: { id, name? }, ipAddress?, userAgent?, payload?, truncated? }`. Leave out what the reader may not see: an absent field is drawn as absent, never as an empty value.
+An entry is `{ id, occurredAt, type, actor?: 'self' | 'other' | null, actorId?, actorName?, impersonatorId?, agentId?, user?: { id, name? }, organization?: { id, name? }, ipAddress?, userAgent?, payload?, truncated? }`. Leave out what the reader may not see: an absent field is drawn as absent, never as an empty value.
 
 ## Props
 
@@ -47,6 +47,7 @@ An entry is `{ id, occurredAt, type, actor: 'self' | 'other' | null, actorId?, a
 - The search runs in the browser over the entries loaded, and says so under the field; "Load earlier entries" widens it. The event and date filters go to `onLoad`. With `searchOnServer` the search goes to `onLoad` too, the line under the field is left out, and "Load earlier entries" carries the search with its `cursor`.
 - With `onExport` the buttons stay on while the log is empty or still loading, since the file is the server's: the pressed one shows its progress and the other waits. A failure shows its message under the buttons.
 - `initialPage` is read once, when the block mounts: a page given later is not shown. Going back to no filter reads the log again through `onLoad`, so the first page is not shown stale. Give the block a new `key` to start it over with another page.
+- `actor` left out means the log does not record who acted: the cell shows the actor's name or id when there is one, and a dash otherwise. `null` means nobody was signed in.
 - An address, an actor's identity or a payload the entry does not have reads as a dash, announced as "None", in `ink-2`. Details list only the fields an entry has.
 - A row's details open from its own button (`aria-expanded`, named after the event and time): the full time in ISO 8601, ids, the user agent, and the payload as a list of keys and values with Copy as JSON. `truncated` adds a line saying the server shortened the payload.
 - A CSV cell that a spreadsheet would run as a formula (text starting with `=`, `+`, `-` or `@`, as a user agent or a reason can) starts with an apostrophe, so it opens as text.
