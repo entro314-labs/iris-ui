@@ -3966,7 +3966,7 @@
       "name": "scim-tokens",
       "type": "registry:block",
       "title": "SCIM tokens",
-      "description": "Directory sync over SCIM: the base URL to copy, tokens that are shown once when created, when each was last used, and revoking one.",
+      "description": "Directory sync over SCIM: the base URL to copy, tokens that are shown once when created, when each was last used, and revoking one. Or a connection per directory, with a token that is replaced.",
       "categories": ["blocks"],
       "registryDependencies": ["foundation"],
       "meta": {

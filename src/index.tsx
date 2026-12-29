@@ -301,7 +301,7 @@ export { defaultOrganizationMembersLabels } from "./registry/blocks/organization
 export { OrganizationMembers } from "./registry/blocks/organization-members/organization-members";
 export { defaultSsoConnectionsLabels } from "./registry/blocks/sso-connections/sso-connections";
 export { SsoConnections } from "./registry/blocks/sso-connections/sso-connections";
-export { defaultScimTokensLabels } from "./registry/blocks/scim-tokens/scim-tokens";
+export { defaultScimTokensLabels, defaultScimConnectionsLabels } from "./registry/blocks/scim-tokens/scim-tokens";
 export { ScimTokens } from "./registry/blocks/scim-tokens/scim-tokens";
 export { defaultAuditLogLabels } from "./registry/blocks/audit-log/audit-log";
 export { AuditLog } from "./registry/blocks/audit-log/audit-log";

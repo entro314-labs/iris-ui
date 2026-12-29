@@ -73,6 +73,8 @@ export interface AuditLogEventType {
 /** What a reading of the log asks for. Absent keys do not narrow it. */
 export interface AuditLogQuery {
   type?: string
+  /** What the person searched for, with `searchOnServer`. */
+  search?: string
   /** The first instant included. */
   from?: Date
   /** The last instant included. */
@@ -107,6 +109,8 @@ export interface AuditLogLabels {
   searchHint: (loaded: number) => string
   clearFilters: string
   exportAs: (format: string) => string
+  /** `onExport` failed without a message of its own. */
+  exportFailed: string
   /** The table's caption, read by screen readers. */
   caption: string
   /** The time column's heading, with the time zone the times are in. */
@@ -163,6 +167,7 @@ export const defaultAuditLogLabels: AuditLogLabels = {
     `Searches the ${loaded === 1 ? 'entry' : `${loaded} entries`} loaded. Load earlier ones to search further back.`,
   clearFilters: 'Clear filters',
   exportAs: (format) => `Export ${format}`,
+  exportFailed: 'The log was not exported. Try again.',
   caption: 'Audit log entries, newest first',
   time: (zone) => `Time (${zone})`,
   event: 'Event',
@@ -206,12 +211,24 @@ export const defaultAuditLogLabels: AuditLogLabels = {
 /**
  * The block reads the log through `onLoad`, one page at a time, newest first: again from the top
  * when a filter changes, and the entries before the last one with "Load earlier entries". The
- * search looks through the entries loaded. Handlers follow `@/lib/auth-flow`: throw an `Error` to
- * show its message.
+ * search looks through the entries loaded, or goes to `onLoad` with `searchOnServer`. Handlers
+ * follow `@/lib/auth-flow`: throw an `Error` to show its message.
  */
 export interface AuditLogProps {
   /** Reads a page of the log for a filter. */
   onLoad: (query: AuditLogQuery) => Promise<AuditLogPage>
+  /**
+   * The first page of the log without a filter, when it is already read (by a route's loader, on
+   * the server). The block shows it at once and asks `onLoad` only for what comes after.
+   */
+  initialPage?: AuditLogPage
+  /**
+   * Send the search to `onLoad` as `query.search`, once typing rests, and read the log again from
+   * the top. Without it the search looks through the entries loaded, in the browser.
+   */
+  searchOnServer?: boolean
+  /** Shown above the filters: the log in numbers, or a note about it. */
+  summary?: ReactNode
   /** The kinds of event, and how each reads. Shows the event filter. */
   eventTypes?: AuditLogEventType[]
   /** The IANA time zone every time is shown in and the date filter counts days in. UTC by default. */
@@ -222,6 +239,11 @@ export interface AuditLogProps {
   exportFormats?: AuditLogExportFormat[]
   /** The name of a saved file, before its extension. */
   fileName?: string
+  /**
+   * Take the log away yourself, for a file the server writes: the export buttons call this with the
+   * filter in force and save nothing in the browser. Throw an `Error` to show its message.
+   */
+  onExport?: (format: AuditLogExportFormat, query: AuditLogQuery) => Promise<void>
   /** Replace any of the block's words. */
   labels?: Partial<AuditLogLabels>
   className?: string
@@ -395,16 +417,31 @@ type Reading =
   | { key: string; error: string }
 
 const noEntries: AuditLogEntry[] = []
+/** How long typing rests before a search goes to the server. */
+const SEARCH_REST_MS = 250
+/** Names one reading of the log. */
+const readingKey = (
+  type: string,
+  from: number | undefined,
+  to: number | undefined,
+  term: string,
+  attempt: number,
+) => `${type}|${from ?? ''}|${to ?? ''}|${term}|${attempt}`
+const firstKey = readingKey('', undefined, undefined, '', 0)
 /** The event filter's value for every event: a Select cannot hold an empty one. */
 const ALL = '*'
 
 export function AuditLog({
   onLoad,
+  initialPage,
+  searchOnServer = false,
+  summary,
   eventTypes = noTypes,
   timeZone = 'UTC',
   locale = 'en-GB',
   exportFormats = bothFormats,
   fileName = 'audit-log',
+  onExport,
   labels: labelOverrides,
   className,
 }: AuditLogProps) {
@@ -413,9 +450,19 @@ export function AuditLog({
   const [type, setType] = useState('')
   const [range, setRange] = useState<DateRange | null>(null)
   const [search, setSearch] = useState('')
+  /** The search as last sent to the server, with `searchOnServer`. */
+  const [sent, setSent] = useState('')
   const [attempt, setAttempt] = useState(0)
   /** The last reading's answer, for the filter it was read with. */
-  const [reading, setReading] = useState<Reading | null>(null)
+  const [reading, setReading] = useState<Reading | null>(() =>
+    initialPage
+      ? { key: firstKey, entries: initialPage.entries, cursor: initialPage.nextCursor ?? null }
+      : null,
+  )
+  /** The reading `initialPage` already answered, until another one is asked for. */
+  const given = useRef(initialPage ? firstKey : null)
+  const [exporting, setExporting] = useState<AuditLogExportFormat | null>(null)
+  const [exportError, setExportError] = useState('')
   const [more, setMore] = useState<{ key: string; error: string; busy: boolean } | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
@@ -424,11 +471,18 @@ export function AuditLog({
   useEffect(() => {
     latest.current = { onLoad, failed: labels.failed }
   })
+  useEffect(() => {
+    if (!searchOnServer) return
+    const timer = setTimeout(() => setSent(search.trim()), SEARCH_REST_MS)
+    return () => clearTimeout(timer)
+  }, [search, searchOnServer])
+  const term = searchOnServer ? sent : ''
   // Counts the readings asked for, so an answer that arrives late is not shown over a newer one.
   const asked = useRef(0)
 
   const query: AuditLogQuery = {
     ...(type ? { type } : {}),
+    ...(term ? { search: term } : {}),
     ...(range
       ? { from: dayEdge(range.start, timeZone, false), to: dayEdge(range.end, timeZone, true) }
       : {}),
@@ -436,7 +490,7 @@ export function AuditLog({
   const from = query.from?.getTime()
   const to = query.to?.getTime()
   /** Names one reading: a new filter, or "Try again", is a new one. */
-  const key = `${type}|${from ?? ''}|${to ?? ''}|${attempt}`
+  const key = readingKey(type, from, to, term, attempt)
   const current = reading?.key === key ? reading : null
   const status: Status = !current ? 'loading' : 'error' in current ? 'error' : 'ready'
   const entries = current && 'entries' in current ? current.entries : noEntries
@@ -444,11 +498,14 @@ export function AuditLog({
   const moreNow = more?.key === key ? more : null
 
   useEffect(() => {
+    if (given.current === key) return
+    given.current = null
     const mine = ++asked.current
     const read = async () => {
       try {
         const page = await latest.current.onLoad({
           ...(type ? { type } : {}),
+          ...(term ? { search: term } : {}),
           ...(from !== undefined ? { from: new Date(from) } : {}),
           ...(to !== undefined ? { to: new Date(to) } : {}),
         })
@@ -460,7 +517,7 @@ export function AuditLog({
       }
     }
     void read()
-  }, [key, type, from, to])
+  }, [key, type, term, from, to])
 
   async function loadEarlier() {
     if (!cursor || moreNow?.busy) return
@@ -485,14 +542,14 @@ export function AuditLog({
 
   const typeLabel = (value: string) =>
     eventTypes.find((item) => item.value === value)?.label ?? value
-  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const words = searchOnServer ? [] : search.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const shown = words.length
     ? entries.filter((entry) => {
         const text = haystack(entry, typeLabel(entry.type))
         return words.every((word) => text.includes(word))
       })
     : entries
-  const filtered = !!type || !!range || words.length > 0
+  const filtered = !!type || !!range || words.length > 0 || !!term
 
   const clock = new Intl.DateTimeFormat(locale, {
     timeZone,
@@ -508,7 +565,19 @@ export function AuditLog({
   const actorWords = (entry: AuditLogEntry) =>
     entry.actor === 'self' ? labels.self : entry.actor === 'other' ? labels.other : labels.nobody
 
-  function saveAs(format: AuditLogExportFormat) {
+  async function saveAs(format: AuditLogExportFormat) {
+    if (onExport) {
+      setExporting(format)
+      setExportError('')
+      try {
+        await onExport(format, query)
+      } catch (err) {
+        setExportError(authErrorMessage(err, labels.exportFailed))
+      } finally {
+        setExporting(null)
+      }
+      return
+    }
     const stamp = new Date().toISOString().slice(0, 10)
     if (format === 'json')
       saveFile(
@@ -664,6 +733,7 @@ export function AuditLog({
       )}
     >
       <AccountSection title={labels.title} intro={labels.intro}>
+        {summary}
         <div className="grid gap-2">
           <div className="grid gap-2 @min-[560px]/audit:flex @min-[560px]/audit:flex-wrap @min-[560px]/audit:items-center">
             {eventTypes.length > 0 && (
@@ -694,12 +764,14 @@ export function AuditLog({
                 value={search}
                 onValueChange={setSearch}
                 aria-describedby={
-                  status === 'ready' && entries.length > 0 ? `${id}-search-hint` : undefined
+                  !searchOnServer && status === 'ready' && entries.length > 0
+                    ? `${id}-search-hint`
+                    : undefined
                 }
               />
             </div>
           </div>
-          {status === 'ready' && entries.length > 0 && (
+          {!searchOnServer && status === 'ready' && entries.length > 0 && (
             <p id={`${id}-search-hint`} className="m-0 text-xs leading-body text-ink-2">
               {labels.searchHint(entries.length)}
             </p>
@@ -722,6 +794,7 @@ export function AuditLog({
                 setType('')
                 setRange(null)
                 setSearch('')
+                setSent('')
               }}
             >
               {labels.clearFilters}
@@ -733,14 +806,27 @@ export function AuditLog({
               type="button"
               variant="secondary"
               size="sm"
-              disabled={status !== 'ready' || shown.length === 0}
-              onClick={() => saveAs(format)}
+              loading={exporting === format}
+              disabled={
+                onExport
+                  ? exporting !== null && exporting !== format
+                  : status !== 'ready' || shown.length === 0
+              }
+              onClick={() => {
+                void saveAs(format)
+              }}
             >
               <Download size={14} strokeWidth={1.75} aria-hidden="true" />
               {labels.exportAs(format.toUpperCase())}
             </Button>
           ))}
         </div>
+
+        {exportError && (
+          <p role="alert" className="m-0 text-sm leading-body text-red">
+            {exportError}
+          </p>
+        )}
 
         {status === 'loading' && <Skeleton label={labels.loading} lines={6} />}
 

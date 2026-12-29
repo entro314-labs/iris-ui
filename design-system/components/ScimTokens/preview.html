@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blocks" height=860 -->
+<!-- @dsCard group="Blocks" height=1340 -->
 <!doctype html>
 <html>
   <head>
@@ -120,7 +120,75 @@
           }),
         )
       }
-      ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+      // One connection per directory: made without a form, its token replaced, removed in steps.
+      function Connections() {
+        var state = React.useState([
+          { id: 'c1', createdAt: '2026-11-03T10:05:00Z', state: 'active' },
+        ])
+        var list = state[0],
+          setList = state[1]
+        function secret() {
+          return {
+            token: 'scim_cred_' + random(7) + '.' + random(40),
+            expiresAt: new Date(Date.now() + 365 * 86400000).toISOString(),
+          }
+        }
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'ax-label' },
+            'mode="connections" · a large directory takes two presses to remove',
+          ),
+          h(A.ScimTokens, {
+            mode: 'connections',
+            tokens: list,
+            onCreate:
+              list.length === 0
+                ? function () {
+                    return soon().then(function () {
+                      setList([
+                        {
+                          id: 'c' + Date.now(),
+                          createdAt: new Date().toISOString(),
+                          state: 'active',
+                        },
+                      ])
+                      return secret()
+                    })
+                  }
+                : undefined,
+            onRotate: function () {
+              return soon().then(secret)
+            },
+            onRevoke: function (id) {
+              return soon().then(function () {
+                var item = list.find(function (each) {
+                  return each.id === id
+                })
+                if (item && item.state === 'active') {
+                  setList(
+                    list.map(function (each) {
+                      return each.id === id ? Object.assign({}, each, { state: 'removing' }) : each
+                    }),
+                  )
+                  return { done: false }
+                }
+                setList(
+                  list.filter(function (each) {
+                    return each.id !== id
+                  }),
+                )
+                return { done: true }
+              })
+            },
+          }),
+        )
+      }
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        h(React.Fragment, null, h(Demo), h(Connections)),
+      )
     </script>
   </body>
 </html>

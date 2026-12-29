@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `AuditLog` takes `searchOnServer`, which sends the search to `onLoad` as `query.search` once typing rests; `summary`, shown above the filters; `initialPage`, a first page that is already read and shown at once; and `onExport`, which hands the export buttons to a file the server writes.
+- `ScimTokens` takes `mode="connections"` for a backend that keeps one connection per directory: a connection is made without a form and reads as a connection (`defaultScimConnectionsLabels`). `onRotate` replaces an item's token and shows the new one once, `onRevoke` may answer `{ done: false }` for a removal that is not finished, an item can be `removing`, and `onCreate` and `onRotate` may answer `expiresAt` to say when the token stops working.
+
 ### Fixed
 
 - `Table` can be scrolled from the keyboard: while its columns or rows overflow, the scroll container is a tab stop named by the caption.

@@ -28,9 +28,13 @@ import { Skeleton } from '@/registry/components/skeleton/skeleton'
 import { StatusPill } from '@/registry/components/status-pill/status-pill'
 import { TagInput } from '@/registry/components/tag-input/tag-input'
 
-export type ScimTokenState = 'active' | 'expired' | 'revoked'
+/** `removing`: a connection the server is still taking out, with what it accounted for. */
+export type ScimTokenState = 'active' | 'expired' | 'revoked' | 'removing'
 
-/** A token a directory signs its SCIM requests with. Never the token itself. */
+/**
+ * A token a directory signs its SCIM requests with, or in `connections` mode a directory's
+ * connection. Never the token itself.
+ */
 export interface ScimToken {
   id: string
   /** What it was made for: "Production directory". Without one the token reads by its `hint`. */
@@ -52,8 +56,23 @@ export interface ScimToken {
 export interface ScimTokenInput {
   /** Left out when the form asks for no name. */
   name?: string
-  /** Days it works for, or `null` for a token that never expires. */
+  /**
+   * Days it works for, or `null` for a token that never expires. In `connections` mode nothing is
+   * asked and this is `null`: the server sets the expiry.
+   */
   expiresInDays: number | null
+}
+
+/** What a removal answered: whether it is finished. */
+export interface ScimRemoval {
+  done: boolean
+}
+
+/** A token as it is answered, whole, to be shown once. */
+export interface ScimTokenSecret {
+  token: string
+  /** When it stops working, to say so beside it. */
+  expiresAt?: Date | string | null
 }
 
 /** The fields of the form, as a `FieldError` names them. */
@@ -86,6 +105,7 @@ export interface ScimTokensLabels {
   active: string
   expired: string
   revoked: string
+  removing: string
   created: (date: string) => string
   expires: (date: string) => string
   expiredOn: (date: string) => string
@@ -98,9 +118,17 @@ export interface ScimTokensLabels {
   revokeQuestion: (name: string) => string
   revokeWarning: string
   revokedStatus: (name: string) => string
+  /** `onRevoke` answered that the removal is not finished. */
+  revokePending: (name: string) => string
+  rotate: string
+  rotateOf: (name: string) => string
+  rotateQuestion: (name: string) => string
+  rotateWarning: string
   onceTitle: string
   onceIntro: string
   onceToken: string
+  /** Under the token, when the handler answered `expiresAt`. */
+  onceUntil: (date: string) => string
   onceStored: string
   onceDone: string
   domainsTitle: string
@@ -138,6 +166,7 @@ export const defaultScimTokensLabels: ScimTokensLabels = {
   active: 'Active',
   expired: 'Expired',
   revoked: 'Revoked',
+  removing: 'Being removed',
   created: (date) => `Created ${date}`,
   expires: (date) => `Expires ${date}`,
   expiredOn: (date) => `Expired ${date}`,
@@ -151,10 +180,17 @@ export const defaultScimTokensLabels: ScimTokensLabels = {
   revokeWarning:
     'The directory can no longer sync with this token. People it created stay. This cannot be undone.',
   revokedStatus: (name) => `${name} is revoked.`,
+  revokePending: (name) => `${name} is still being removed. Press Revoke again in a moment.`,
+  rotate: 'New token',
+  rotateOf: (name) => `New token for ${name}`,
+  rotateQuestion: (name) => `Make a new token for ${name}?`,
+  rotateWarning:
+    'Give the new token to your directory. The one it uses now stops working, so it cannot sync until you do.',
   onceTitle: 'Copy this token now',
   onceIntro:
     'This is the only time it is shown. Once you close this, nobody can see it again, not even you. If it is lost, revoke it and create another.',
   onceToken: 'Token',
+  onceUntil: (date) => `It works until ${date}.`,
   onceStored: 'I have stored the token in my directory or a password manager',
   onceDone: 'Done, hide the token',
   domainsTitle: 'Allowed email domains',
@@ -166,16 +202,43 @@ export const defaultScimTokensLabels: ScimTokensLabels = {
   domainsSaved: 'Domains saved.',
 }
 
+/** The words that differ when the list holds connections (`mode="connections"`). */
+export const defaultScimConnectionsLabels: Partial<ScimTokensLabels> = {
+  baseUrlDescription: 'Paste it into your directory with the token of a connection below.',
+  tokensTitle: 'Connections',
+  tokensIntro: 'A connection holds the token the directory signs every request with.',
+  loading: 'Loading the connections',
+  empty: 'No directory is connected yet.',
+  create: 'Connect a directory',
+  unnamed: 'Directory connection',
+  active: 'Connected',
+  revoke: 'Remove',
+  revokeOf: (name) => `Remove ${name}`,
+  revokeQuestion: (name) => `Remove ${name}?`,
+  revokeWarning: 'Its token stops working, and the directory can no longer sync.',
+  revokedStatus: (name) => `${name} is removed.`,
+  revokePending: (name) => `${name} is still being removed. Press Remove again in a moment.`,
+  onceIntro:
+    'This is the only time it is shown. Once you close this, nobody can see it again, not even you. If it is lost, make a new token for the connection.',
+}
+
 /**
  * The block draws the tokens it is given and calls a handler for every change; it keeps no token
  * data of its own. A new token is held only while it is shown, once, and dropped when the person
- * closes it. Handlers follow `@/lib/auth-flow`: throw an `Error` to show its message, or a
- * `FieldError` naming one of `ScimTokenField` to show it under that field.
+ * closes it. With `mode="connections"` an item is a directory's connection: it is made without a
+ * form, its token is replaced with `onRotate`, and it can be `removing` while the server takes it
+ * out. Handlers follow `@/lib/auth-flow`: throw an `Error` to show its message, or a `FieldError`
+ * naming one of `ScimTokenField` to show it under that field.
  */
 export interface ScimTokensProps {
   /** The address the directory sends its requests to. Shown to copy. */
   baseUrl?: string
   tokens: ScimToken[]
+  /**
+   * What the list holds. `tokens` (the default) are made with a form. `connections` are made at
+   * once, without one, and read as connections: `defaultScimConnectionsLabels` holds their words.
+   */
+  mode?: 'tokens' | 'connections'
   /** The tokens are on their way: a placeholder stands in for the list. */
   loading?: boolean
   /** The tokens could not be read. Shown in place of the list, with `onRetry`. */
@@ -188,9 +251,18 @@ export interface ScimTokensProps {
   /** Offer a token that never expires. On by default. */
   neverExpires?: boolean
   /** Make a token and answer it, whole. Shows "Create a token". */
-  onCreate?: (input: ScimTokenInput) => Promise<{ token: string }>
-  /** Revoke a token, after a confirmation. */
-  onRevoke?: (id: string) => Promise<void>
+  onCreate?: (input: ScimTokenInput) => Promise<ScimTokenSecret>
+  /**
+   * Replace the token of an active item and answer the new one, whole. Shows "New token" on each,
+   * after a confirmation.
+   */
+  onRotate?: (id: string) => Promise<ScimTokenSecret>
+  /**
+   * Revoke a token, or remove a connection, after a confirmation. Answer `{ done: false }` when the
+   * removal is not finished and has to be asked for again: the block says so, and offers it on an
+   * item that is `removing`.
+   */
+  onRevoke?: (id: string) => Promise<ScimRemoval | undefined | void>
   /** The email domains the directory may create people at. Shows that setting. */
   allowedDomains?: string[]
   /** Save them. Without it the domains are shown read-only. */
@@ -215,10 +287,13 @@ const normalizeDomain = (value: string) => value.trim().toLowerCase().replace(/^
 function ShownOnce({
   labels,
   token,
+  until,
   onDone,
 }: {
   labels: ScimTokensLabels
   token: string
+  /** The day it stops working, written out. */
+  until?: string
   onDone: () => void
 }) {
   const [stored, setStored] = useState(false)
@@ -255,7 +330,11 @@ function ShownOnce({
           <p className="m-0 text-sm leading-body text-pretty text-ink">{labels.onceIntro}</p>
         </div>
       </div>
-      <CopyField label={labels.onceToken} value={token} />
+      <CopyField
+        label={labels.onceToken}
+        value={token}
+        description={until ? labels.onceUntil(until) : undefined}
+      />
       <Checkbox
         label={labels.onceStored}
         checked={stored}
@@ -288,7 +367,7 @@ function CreateTokenForm({
   expiries: number[]
   neverExpires: boolean
   onCreate: NonNullable<ScimTokensProps['onCreate']>
-  onCreated: (token: string) => void
+  onCreated: (secret: ScimTokenSecret) => void
   onCancel: () => void
 }) {
   const task = useFieldTask<ScimTokenField>(labels.failed, tokenFields)
@@ -316,11 +395,11 @@ function CreateTokenForm({
       ...(names ? { name: name.trim() } : {}),
       expiresInDays: expiry === 'never' ? null : Number(expiry),
     }
-    const made: { token?: string } = {}
+    const made: { secret?: ScimTokenSecret } = {}
     const done = await task.run('create', async () => {
-      made.token = (await onCreate(input)).token
+      made.secret = await onCreate(input)
     })
-    if (done && made.token) onCreated(made.token)
+    if (done && made.secret) onCreated(made.secret)
   }
 
   return (
@@ -448,6 +527,7 @@ function AllowedDomains({
 export function ScimTokens({
   baseUrl,
   tokens,
+  mode = 'tokens',
   loading = false,
   loadError,
   onRetry,
@@ -455,6 +535,7 @@ export function ScimTokens({
   expiryOptions = defaultExpiries,
   neverExpires = true,
   onCreate,
+  onRotate,
   onRevoke,
   allowedDomains,
   onChangeAllowedDomains,
@@ -463,10 +544,16 @@ export function ScimTokens({
   labels: labelOverrides,
   className,
 }: ScimTokensProps) {
-  const labels = { ...defaultScimTokensLabels, ...labelOverrides }
+  const connections = mode === 'connections'
+  const labels = {
+    ...defaultScimTokensLabels,
+    ...(connections ? defaultScimConnectionsLabels : {}),
+    ...labelOverrides,
+  }
+  const connect = useAuthTask(labels.failed)
   const [creating, setCreating] = useState(false)
   /** The new token, only while it is shown. Nothing else holds it. */
-  const [secret, setSecret] = useState<string | null>(null)
+  const [secret, setSecret] = useState<ScimTokenSecret | null>(null)
   const [status, setStatus] = useState('')
   const createButton = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -486,7 +573,7 @@ export function ScimTokens({
     minute: '2-digit',
     hourCycle: 'h23',
   })
-  const tone = { active: 'green', expired: 'neutral', revoked: 'red' } as const
+  const tone = { active: 'green', expired: 'neutral', revoked: 'red', removing: 'orange' } as const
 
   function facts(token: ScimToken) {
     const parts = [labels.created(day.format(new Date(token.createdAt)))]
@@ -534,9 +621,17 @@ export function ScimTokens({
               type="button"
               variant="secondary"
               size="sm"
+              loading={connect.busy === 'create'}
               onClick={() => {
                 setStatus('')
-                setCreating(true)
+                if (!connections) {
+                  setCreating(true)
+                  return
+                }
+                // A connection is made at once: there is nothing to ask.
+                void connect.run('create', async () => {
+                  setSecret(await onCreate({ expiresInDays: null }))
+                })
               }}
             >
               {labels.create}
@@ -547,7 +642,8 @@ export function ScimTokens({
         {secret && (
           <ShownOnce
             labels={labels}
-            token={secret}
+            token={secret.token}
+            until={secret.expiresAt ? day.format(new Date(secret.expiresAt)) : undefined}
             onDone={() => {
               setSecret(null)
               list.current?.focus()
@@ -561,15 +657,20 @@ export function ScimTokens({
             expiries={expiryOptions}
             neverExpires={neverExpires}
             onCreate={onCreate}
-            onCreated={(token) => {
+            onCreated={(made) => {
               setCreating(false)
-              setSecret(token)
+              setSecret(made)
             }}
             onCancel={() => {
               setCreating(false)
               requestAnimationFrame(() => createButton.current?.focus())
             }}
           />
+        )}
+        {connect.error && (
+          <p role="alert" className="m-0 text-sm leading-body text-red">
+            {connect.error}
+          </p>
         )}
         {status && (
           <p role="status" className="m-0 text-sm leading-body text-ink-2">
@@ -619,32 +720,62 @@ export function ScimTokens({
                       )}
                       <ItemDescription lines={false}>{facts(token)}</ItemDescription>
                     </ItemContent>
-                    {onRevoke && token.state === 'active' && (
+                    {((onRotate && token.state === 'active') ||
+                      (onRevoke && (token.state === 'active' || token.state === 'removing'))) && (
                       <ItemActions className="@max-[480px]/scim:basis-full @max-[480px]/scim:pl-12">
-                        <AlertDialog
-                          tone="danger"
-                          trigger={
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              aria-label={labels.revokeOf(name)}
-                            >
-                              {labels.revoke}
-                            </Button>
-                          }
-                          title={labels.revokeQuestion(name)}
-                          description={labels.revokeWarning}
-                          confirmLabel={labels.revoke}
-                          cancelLabel={labels.cancel}
-                          onConfirm={async () => {
-                            setStatus('')
-                            await onRevoke(token.id)
-                            setStatus(labels.revokedStatus(name))
-                            // Its button goes: focus lands on the list, not the page.
-                            setTimeout(() => list.current?.focus())
-                          }}
-                        />
+                        {onRotate && token.state === 'active' && (
+                          <AlertDialog
+                            trigger={
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                aria-label={labels.rotateOf(name)}
+                              >
+                                {labels.rotate}
+                              </Button>
+                            }
+                            title={labels.rotateQuestion(name)}
+                            description={labels.rotateWarning}
+                            confirmLabel={labels.rotate}
+                            cancelLabel={labels.cancel}
+                            onConfirm={async () => {
+                              setStatus('')
+                              setCreating(false)
+                              setSecret(await onRotate(token.id))
+                            }}
+                          />
+                        )}
+                        {onRevoke && (
+                          <AlertDialog
+                            tone="danger"
+                            trigger={
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                aria-label={labels.revokeOf(name)}
+                              >
+                                {labels.revoke}
+                              </Button>
+                            }
+                            title={labels.revokeQuestion(name)}
+                            description={labels.revokeWarning}
+                            confirmLabel={labels.revoke}
+                            cancelLabel={labels.cancel}
+                            onConfirm={async () => {
+                              setStatus('')
+                              const removal = await onRevoke(token.id)
+                              setStatus(
+                                removal && !removal.done
+                                  ? labels.revokePending(name)
+                                  : labels.revokedStatus(name),
+                              )
+                              // Its button goes: focus lands on the list, not the page.
+                              setTimeout(() => list.current?.focus())
+                            }}
+                          />
+                        )}
                       </ItemActions>
                     )}
                   </Item>
